@@ -947,7 +947,7 @@ body {
   .app-page-learn .lesson-copy h3 { font-size: 16px; line-height: 1.25; }
   .app-page-learn .lesson-copy p { max-width: none; font-size: 13px; line-height: 1.4; }
   .app-page-learn .lesson-row > button { min-width: 82px; min-height: 48px; padding: 8px 10px; font-size: 14px; }
-  .app-page-shop .shop-tabs { gap: 8px; }
+  .app-page-shop .shop-tabs { flex-wrap: wrap; justify-content: center; gap: 7px; overflow: visible; }
   .app-page-shop .shop-tabs button { min-height: 48px; padding: 9px 13px; font-size: 14px; }
   .app-page-shop .shop-item { min-height: 240px; }
   .app-page-shop .shop-item-copy { padding: 10px; }
@@ -1006,7 +1006,7 @@ body {
 @media (max-width: 420px) {
   .app-page-home .home-world-title { max-width: 43%; }
   .app-page-home .home-world-bubble { max-width: 42%; }
-  .app-page-home .home-world-actions button { font-size: 12px; }
+  .app-page-home .home-world-actions button { font-size: 13px; }
   .app-page-home .home-dashboard .care-tile { min-height: 78px; }
   .app-page-home .home-dashboard .care-tile strong { font-size: 12px; }
   .app-page-home .home-dashboard .strip-label { display: none; }
@@ -1042,6 +1042,8 @@ body {
 
 @media (max-width: 520px) {
   .welcome-screen:has(.adopt-panel) { min-height: 100svh; overflow-x: hidden; overflow-y: auto; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+  .welcome-screen:has(.adopt-panel) .welcome-content,
+  .welcome-screen:has(.adopt-panel) .welcome-footer { display: none; }
   .welcome-screen:has(.adopt-panel) .adopt-panel { flex-shrink: 0; }
   .welcome-screen .adopt-heading h2 { font-size: 19px; }
   .welcome-screen .adopt-heading p { font-size: 14px; line-height: 1.4; }

@@ -416,6 +416,7 @@
 
 @media (max-width: 680px) and (orientation: portrait) {
   .care-scene-bubble small { font-size: 13px; line-height: 1.35; }
+  .care-scene-repeat { min-height: 44px; font-size: 13px; touch-action: manipulation; }
   .care-scene-word-hint { font-size: 13px; line-height: 1.4; }
   .care-scene-panel-heading p { font-size: 13px; line-height: 1.4; }
   .care-scene-play-prompt, .care-scene-speak-action { min-height: 44px; font-size: 13px; touch-action: manipulation; }
