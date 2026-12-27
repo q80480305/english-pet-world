@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
 import { IslandSceneCanvas } from './IslandSceneCanvas.jsx';
-import { PetArtwork } from './PetArtwork.jsx';
+import { PetPortrait } from './PetPortrait.jsx';
 import './careScene.css';
 
 const ACTION_COPY = {
@@ -15,7 +15,7 @@ const ACTION_COPY = {
 };
 
 function Pet({ pet, state, className = '' }) {
-  return <PetArtwork species={pet?.species || 'puppy'} state={state || 'idle'} className={className} label={pet?.name || '宠物伙伴'} />;
+  return <PetPortrait pet={pet} state={state || 'idle'} className={className} label={pet?.name || '宠物伙伴'} />;
 }
 
 function SceneBackdrop({ action }) {

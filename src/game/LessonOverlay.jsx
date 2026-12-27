@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { IslandSceneCanvas } from './IslandSceneCanvas.jsx';
-import { PetArtwork } from './PetArtwork.jsx';
+import { PetPortrait } from './PetPortrait.jsx';
 import './lessonStage.css';
 
 const questionTypeLabel = {
@@ -43,7 +43,7 @@ function PetSidekick({ pet, state, english, chinese, onPlay }) {
         {chinese && <small>{chinese}</small>}
         <button className="speech-repeat" onClick={() => onPlay(english)} aria-label="播放小伙伴的话"><SoundIcon /></button>
       </div>
-      <div className="lesson-pet-ground"><i /><PetArtwork species={pet?.species || 'puppy'} state={state} className="lesson-pet-art" label={pet?.name || '小伙伴'} /></div>
+      <div className="lesson-pet-ground"><i /><PetPortrait pet={pet} state={state} className="lesson-pet-art" label={pet?.name || '小伙伴'} /></div>
       <span className="pet-name-tag">{pet?.name || 'Puppy'} <b>♥</b></span>
     </aside>
   );
@@ -136,10 +136,10 @@ export function LessonOverlay({ activity, lesson, question, questionCount, setti
 
   if (!lesson) return null;
   if (activity.stage === 'paused') {
-    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="room" /></div><section className="pause-screen lesson-pause-screen"><PetArtwork species={pet?.species} state="sleep" className="pause-pet-art" label={pet?.name || '小伙伴'} /><span className="mini-kicker">TAKE YOUR TIME</span><h1>休息一下</h1><p>准备好后，继续刚才的小课堂。</p><button className="primary-button" onClick={onResume}>继续课堂 <span>→</span></button><button className="quiet-button" onClick={onClose}>回宠物屋</button></section></div>;
+    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="room" /></div><section className="pause-screen lesson-pause-screen"><PetPortrait pet={pet} state="sleep" className="pause-pet-art" label={pet?.name || '小伙伴'} /><span className="mini-kicker">TAKE YOUR TIME</span><h1>休息一下</h1><p>准备好后，继续刚才的小课堂。</p><button className="primary-button" onClick={onResume}>继续课堂 <span>→</span></button><button className="quiet-button" onClick={onClose}>回宠物屋</button></section></div>;
   }
   if (activity.stage === 'reward') {
-    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="reward" /></div><section className="reward-screen lesson-reward-screen"><button className="overlay-close" onClick={onClose} aria-label="回到宠物屋">×</button><div className="reward-burst"><span>✦</span><span>✧</span><span>✦</span><PetArtwork species={pet?.species} state="celebrate" className="reward-pet-art" label={pet?.name || '小伙伴'} /></div><span className="mini-kicker">A LOVELY LITTLE WIN</span><h1>做得真棒！</h1><p>{lesson.titleZh} 完成了</p><div className="reward-coins"><img src={assetUrl('coin')} alt="" /><strong>+{activity.earned}</strong><span>金币</span></div><div className="reward-word-row">{lesson.teachingWords.slice(0, 5).map((word) => <span key={word.id}><img src={assetUrl(word.assetKey)} alt="" />{word.en}</span>)}</div><button className="primary-button" onClick={onClose}>回宠物屋 <span>→</span></button></section></div>;
+    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="reward" /></div><section className="reward-screen lesson-reward-screen"><button className="overlay-close" onClick={onClose} aria-label="回到宠物屋">×</button><div className="reward-burst"><span>✦</span><span>✧</span><span>✦</span><PetPortrait pet={pet} state="celebrate" className="reward-pet-art" label={pet?.name || '小伙伴'} /></div><span className="mini-kicker">A LOVELY LITTLE WIN</span><h1>做得真棒！</h1><p>{lesson.titleZh} 完成了</p><div className="reward-coins"><img src={assetUrl('coin')} alt="" /><strong>+{activity.earned}</strong><span>金币</span></div><div className="reward-word-row">{lesson.teachingWords.slice(0, 5).map((word) => <span key={word.id}><img src={assetUrl(word.assetKey)} alt="" />{word.en}</span>)}</div><button className="primary-button" onClick={onClose}>回宠物屋 <span>→</span></button></section></div>;
   }
 
   const questionMode = activity.stage === 'question';
@@ -227,7 +227,7 @@ function QuestionBody({ question, answered, hinted, settings, pet, onAnswer, onP
         if (option && !visibleOptionIds.has(option.id)) return null;
         return <button key={key + index} className={'scene-object object-' + index + (answered && option?.id === question.correctOptionId ? ' correct' : '')} onClick={() => option && onAnswer(option.id)} aria-label={option?.label || key}><img src={assetUrl(key)} alt="" /></button>;
       })}{!question.scene.objects && <img src={assetUrl(question.scene.assetKey)} alt="场景目标" className="scene-feature" />}</div>}
-      {action && <div className="action-stage"><PetArtwork species={pet?.species} state={answered ? question.action?.animationKey === 'sleep' ? 'sleep' : 'play' : 'idle'} label={pet?.name || '小伙伴'} /><span>♫</span></div>}
+      {action && <div className="action-stage"><PetPortrait pet={pet} state={answered ? question.action?.animationKey === 'sleep' ? 'sleep' : 'play' : 'idle'} className="action-pet-art" label={pet?.name || '小伙伴'} /><span>♫</span></div>}
       {question.type === 'match' && <button className={'match-source ' + (matchReady ? 'selected' : '')} draggable onDragStart={(event) => event.dataTransfer.setData('text/plain', question.pairSource?.audioText || question.prompt.en)} aria-pressed={matchReady} onClick={() => { setMatchReady(true); onPlay(question.pairSource?.audioText || question.prompt.en); }}><span>♫</span><strong>声音卡</strong><small>{matchReady ? '把声音和图片配起来' : '先听一听，再点图片'}</small></button>}
       <div className={'answer-options ' + (find ? 'scene-options-hidden ' : '') + (count ? 'count-options ' : '') + (story ? 'story-options ' : '') + (action ? 'action-options' : '')}>
         {visibleOptions.map((option, index) => <button key={option.id} type="button" data-option-id={option.id} className={'answer-option answer-option-color-' + (index % 4) + (answered && option.id === question.correctOptionId ? ' correct' : '') + (hinted && option.id === question.correctOptionId ? ' hint-highlight' : '')} onClick={() => chooseOption(option.id)} onDragOver={(event) => question.type === 'match' && event.preventDefault()} onDrop={(event) => handleDrop(event, option.id)} disabled={answered} aria-label={option.en || option.label}>

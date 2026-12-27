@@ -243,7 +243,7 @@ button:disabled { cursor: default; }
 .app-page-wardrobe .wardrobe-preview, .app-page-wardrobe .wardrobe-items { border: 2px solid white; border-radius: 23px; background: rgba(255,251,239,.93); box-shadow: 0 5px 0 rgba(47,125,158,.13),0 14px 30px rgba(34,86,112,.11); backdrop-filter: blur(8px); }
 .app-page-wardrobe .wardrobe-preview { min-height: 480px; padding: 20px; }
 .app-page-wardrobe .wardrobe-mirror { width: min(100%,380px); height: 315px; border-width: 12px; border-color: #f3c178; background: radial-gradient(ellipse at 50% 35%,#fff5cf,#b9eafa 67%,#76cce8); box-shadow: inset 0 0 0 4px rgba(255,255,255,.8),0 7px 0 #b97b44,0 15px 28px rgba(36,92,121,.13); }
-.app-page-wardrobe .wardrobe-mirror .pet-illustration { width: 245px; height: 260px; }
+.app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 245px; height: 260px; }
 .app-page-wardrobe .wardrobe-items { padding: 22px; }
 .app-page-wardrobe .wardrobe-item { min-height: 70px; background: linear-gradient(145deg,#fffefa,#e9f8ff); border: 2px solid white; box-shadow: 0 3px 0 rgba(51,137,175,.11); }
 .app-page-wardrobe .empty-wardrobe { padding: 68px 18px; }
@@ -374,7 +374,7 @@ button:disabled { cursor: default; }
   .app-page-wardrobe .wardrobe-layout { grid-template-columns: 1fr; gap: 10px; }
   .app-page-wardrobe .wardrobe-preview { min-height: 380px; padding: 13px; }
   .app-page-wardrobe .wardrobe-mirror { height: 245px; }
-  .app-page-wardrobe .wardrobe-mirror .pet-illustration { width: 200px; height: 210px; }
+.app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 200px; height: 210px; }
   .app-page-wardrobe .wardrobe-items { padding: 15px; }
   .app-page-collection .word-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
   .app-page-collection .word-card { min-height: 160px; }
@@ -797,8 +797,18 @@ body {
 .pet-state-eating { animation: petNibble .4s ease-in-out infinite alternate; }
 .home-player-chip .pet-illustration { width: 42px; height: 42px; }
 .species-card .pet-illustration { width: 64px; height: 59px; margin: 0 auto; }
-.pet-switcher .pet-illustration, .pet-selector .pet-illustration { width: 100%; height: 100%; object-fit: contain; }
-.wardrobe-mirror .pet-illustration { width: 190px; height: 205px; z-index: 1; }
+.pet-switcher .pet-illustration { width: 100%; height: 100%; object-fit: contain; }
+.pet-portrait { position: relative; display: block; overflow: visible; flex: 0 0 auto; }
+.pet-portrait-image { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pet-portrait-accessory { position: absolute; z-index: 4; top: 25%; left: 50%; width: 42%; max-height: 27%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(37,61,77,.25)); transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; }
+.pet-portrait[data-species="rabbit"] .pet-portrait-accessory { top: 34%; width: 36%; }
+.pet-portrait[data-species="hamster"] .pet-portrait-accessory { top: 30%; width: 38%; }
+.pet-portrait[data-species="turtle"] .pet-portrait-accessory { top: 40%; width: 30%; }
+.pet-portrait[data-species="bird"] .pet-portrait-accessory { top: 28%; width: 34%; }
+.wardrobe-mirror .wardrobe-pet { z-index: 1; }
+.pet-selector { flex-wrap: wrap; align-items: center; justify-content: center; }
+.pet-selector button { min-width: 72px; min-height: 44px; flex: 0 0 auto; font-size: 12px; }
+.pet-selector .pet-portrait { width: 28px; height: 28px; }
 @keyframes petHappy { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-5px) rotate(1deg); } }
 @keyframes petNibble { from { transform: translateY(0) scale(1); } to { transform: translateY(2px) scale(1.025,.97); } }
 @keyframes petSmile { from { transform: scaleY(.94); } to { transform: scaleY(1.04); } }
@@ -863,7 +873,6 @@ body {
 .app-page-home .home-world-title small { font-size: 11px; }
 .app-page-home .home-world-callout { top: clamp(190px, 32vh, 315px); left: clamp(34px, 8vw, 150px); padding: 11px 16px; font-size: 15px; }
 .app-page-home .home-world-pet { left: 47%; bottom: 6%; width: min(47%, 500px); height: 82%; }
-.app-page-home .home-world-accessory { left: 63%; bottom: 59%; }
 .app-page-home .home-world-bubble { top: clamp(90px, 17vh, 170px); right: clamp(30px, 8vw, 145px); max-width: 255px; }
 .app-page-home .home-world-actions { right: clamp(20px, 5vw, 78px); bottom: clamp(22px, 4vh, 42px); left: auto; width: min(43%, 590px); gap: 12px; }
 .app-page-home .home-world-actions button { min-height: 86px; max-width: 125px; border-radius: 24px; }
@@ -1041,6 +1050,34 @@ body {
 }
 
 @media (max-width: 520px) {
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-parent { min-width: 110px; min-height: 46px; top: max(18px, env(safe-area-inset-top)); right: 14px; justify-content: center; gap: 7px; padding: 0 12px; font-size: 13px; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-parent .icon { width: 19px; height: 19px; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-copy .eyebrow { font-size: 10px; letter-spacing: .13em; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-copy h1 { max-width: 280px; font-size: clamp(46px, 12.5vw, 54px); line-height: .94; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-copy > p { max-width: 265px; font-size: 14px; line-height: 1.45; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-badges { gap: 6px; margin-top: 14px; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-badges span { min-height: 36px; padding: 8px 9px; font-size: 11px; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-start { min-width: 0; width: min(280px, calc(100% - 56px)); min-height: 54px; margin-bottom: 17px; font-size: 18px; }
+  .welcome-screen:not(:has(.adopt-panel)) .speech-pop { top: 20px; right: 1px; padding: 11px 12px; font-size: 14px; }
+  .welcome-screen:not(:has(.adopt-panel)) .welcome-footer { font-size: 10px; line-height: 1.35; }
+
+  .dialogue-backdrop { padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
+  .dialogue-card { width: 100%; max-height: calc(100dvh - 24px); overflow-y: auto; padding: 14px 13px 12px; border-radius: 22px; }
+  .dialogue-close { top: 8px; right: 8px; width: 40px; height: 40px; font-size: 25px; }
+  .dialogue-pet { width: 102px; height: 94px; margin: 0 auto 5px; border-radius: 31px; }
+  .dialogue-pet .pet-image { width: 84px; height: 88px; }
+  .dialogue-copy .mini-kicker { display: inline-block; font-size: 10px; line-height: 1.3; letter-spacing: .14em; }
+  .dialogue-copy h2 { max-width: 100%; margin: 7px auto 5px; font-size: 19px; line-height: 1.35; }
+  .dialogue-copy p { font-size: 12px; line-height: 1.4; }
+  .dialogue-repeat { min-height: 42px; margin: 7px auto 10px; padding: 9px 12px; font-size: 12px; }
+  .dialogue-repeat .icon { width: 17px; height: 17px; }
+  .dialogue-options { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .dialogue-options button { min-height: 46px; gap: 8px; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.25; }
+  .dialogue-options button b { font-size: 15px; }
+  .option-heart { font-size: 20px; }
+  .dialogue-footer { margin-top: 9px; font-size: 11px; line-height: 1.4; }
+  .muted-hint { margin-top: 7px; font-size: 11px; line-height: 1.4; }
+
   .welcome-screen:has(.adopt-panel) { min-height: 100svh; overflow-x: hidden; overflow-y: auto; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
   .welcome-screen:has(.adopt-panel) .welcome-content,
   .welcome-screen:has(.adopt-panel) .welcome-footer { display: none; }
@@ -1051,4 +1088,36 @@ body {
   .welcome-screen .species-card strong { font-size: 15px; line-height: 1.2; }
   .welcome-screen .species-card small { font-size: 13px; }
   .welcome-screen .adopt-button { min-height: 52px; font-size: 16px; }
+}
+
+.pet-portrait { vertical-align: middle; }
+.home-world-pet { position: absolute; }
+.pet-portrait-accessory { width: 42%; }
+.pet-portrait[data-species="puppy"] .pet-portrait-accessory { top: 27%; width: 40%; }
+.pet-portrait[data-species="cat"] .pet-portrait-accessory { top: 27%; width: 40%; }
+.pet-portrait[data-species="rabbit"] .pet-portrait-accessory { top: 35%; width: 36%; }
+.pet-portrait[data-species="hamster"] .pet-portrait-accessory { top: 30%; width: 38%; }
+.pet-portrait[data-species="turtle"] .pet-portrait-accessory { top: 40%; width: 30%; }
+.pet-portrait[data-species="bird"] .pet-portrait-accessory { top: 29%; width: 34%; }
+.wardrobe-mirror .wardrobe-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
+.pet-selector button { overflow: visible; }
+.pet-selector .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
+.pet-selector .pet-portrait-accessory { max-height: 38%; }
+.dialogue-pet .pet-portrait { width: 84px; height: 88px; }
+.dialogue-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
+.home-world-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
+.care-scene-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.lesson-pet-art .pet-portrait-image, .pause-pet-art .pet-portrait-image, .reward-pet-art .pet-portrait-image, .action-pet-art .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
+.action-stage .action-pet-art { width: 82px; height: 86px; }
+
+@media (max-width: 620px) {
+  .app-page-wardrobe .wardrobe-preview { min-height: 395px; }
+  .app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 200px; height: 210px; }
+  .app-page-wardrobe .wardrobe-items { padding: 15px; }
+  .app-page-wardrobe .wardrobe-item { min-height: 66px; }
+  .app-page-wardrobe .wardrobe-item > span { max-width: 108px; white-space: normal; text-align: right; line-height: 1.25; }
+  .app-page-wardrobe .empty-wardrobe { padding: 24px 12px; }
+  .app-page-wardrobe .empty-wardrobe > div { width: 58px; height: 58px; font-size: 31px; }
+  .app-page-home .home-dashboard .care-tile strong { font-size: 13px; }
+  .app-page-home .home-dashboard .extra-care-row button { min-height: 44px; font-size: 13px; }
 }
