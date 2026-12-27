@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="coin illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#f8f0da"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><circle cx="100" cy="101" r="56" fill="#edbd4e"/><circle cx="100" cy="101" r="42" fill="#f5d66f"/><path d="M113 78q-8-11-24-5-13 5-6 16 4 6 18 10 19 5 14 17-5 12-23 11-12-1-20-10m28-51v64" fill="none" stroke="#c58b37" stroke-width="7" stroke-linecap="round"/></g>
+</svg>

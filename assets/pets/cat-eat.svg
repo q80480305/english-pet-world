@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">Cat eat</title>
+  <style>
+    .pet { transform-box: fill-box; transform-origin: center; animation: petNod .8s ease-in-out infinite; }
+    @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
+    @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    @keyframes petNod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(2deg) translateY(2px); } }
+    @keyframes petSleep { 0%,100% { transform: translateY(1px) scaleY(.99); } 50% { transform: translateY(3px) scaleY(1.01); } }
+    @keyframes petShimmer { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+    @media (prefers-reduced-motion: reduce) { .pet { animation: none; } }
+  </style>
+  <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
+  <g class="pet">
+    <path d="M60 67 L61 24 Q82 36 87 55 Z" fill="#A96842"/><path d="M140 67 L139 24 Q118 36 113 55 Z" fill="#A96842"/><path d="M66 57 L66 35 L80 52 Z" fill="#E5947F"/><path d="M134 57 L134 35 L120 52 Z" fill="#E5947F"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#F0B866"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#F9D9A4"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#F9D9A4"/>
+    <circle cx="100" cy="84" r="46" fill="#F0B866" stroke="#A96842" stroke-width="3"/>
+    <path d="M80 65 Q100 79 120 65" fill="none" stroke="#A96842" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><path d="M91 99 L100 106 L109 99 Z" fill="#E5947F"/><path d="M100 106 Q93 116 85 111 M100 106 Q107 116 115 111" fill="none" stroke="#A96842" stroke-width="3" stroke-linecap="round"/><path d="M72 103 L48 98 M73 110 L49 114 M128 103 L152 98 M127 110 L151 114" stroke="#A96842" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="100" cy="170" rx="31" ry="11" fill="#8EC7D6" stroke="#5799AA" stroke-width="3"/><path d="M74 165 Q100 186 126 165" fill="#B7E0E9"/><circle cx="100" cy="162" r="7" fill="#E2A86A" stroke="#A96E42" stroke-width="2"/>
+  </g>
+</svg>

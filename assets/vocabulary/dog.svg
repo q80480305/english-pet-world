@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="dog illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#eaf5ec"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M62 79 48 61q-7-18 4-22 14-4 28 20 20-9 40 0 14-23 27-20 12 3 4 22l-14 18q9 15 4 39-7 32-42 32t-42-32q-5-23 3-39z" fill="#d79b66"/><path d="M58 52q-1 13 13 22l9-7q-8-14-22-15m62 15 9 7q14-9 13-22-14 1-22 15" fill="#8e604e" stroke="none"/><path d="M81 105h1m37 0h1" stroke="#37485e" stroke-width="6"/><ellipse cx="100" cy="119" rx="11" ry="8" fill="#5b4844"/><path d="M91 132q9 7 18 0" fill="none" stroke="#754a42" stroke-width="4"/></g>
+</svg>

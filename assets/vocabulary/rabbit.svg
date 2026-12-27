@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="rabbit illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#eaf3f7"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M79 85Q54 48 70 28q17-16 29 13l1 42m22 2q25-37 9-57-17-16-29 13l-1 45" fill="#f2e7d7"/><path d="M79 85Q68 57 77 42q9-9 14 7l3 40m28-4q11-28 2-43-9-9-14 7l-3 40" fill="#e9a6a6" stroke="none"/><circle cx="100" cy="111" r="42" fill="#f2e7d7"/><path d="M82 105h1m34 0h1" stroke="#35455c" stroke-width="6"/><circle cx="100" cy="116" r="6" fill="#e68489"/><path d="M93 125q7 7 14 0m-15-7-23 3m24 2-20 10m33-15 23 3m-24 2 20 10" fill="none" stroke="#826b63" stroke-width="3"/></g>
+</svg>

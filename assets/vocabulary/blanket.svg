@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="blanket illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#eaf3f7"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M57 51h87v109H57z" fill="#b39acd"/><path d="M57 51h87v25H57z" fill="#8879b7"/><path d="M73 77v83m24-83v83m24-83v83" stroke="#ded3ec" stroke-width="5"/><path d="M57 148h87m-73 12v9m21-9v9m22-9v9m21-9v9" stroke="#e7d6ec" stroke-width="4"/></g>
+</svg>
