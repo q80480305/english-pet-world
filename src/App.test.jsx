@@ -123,4 +123,13 @@ describe('game entry and lesson loop', () => {
     await act(async () => { await new Promise((resolve) => setTimeout(resolve, 450)); });
     expect((await loadGame()).progress.sessionId).toBe(1);
   });
+
+  it('opens the locked parent gate from the welcome and pet selection screens', async () => {
+    await click(buttonWithText(container, '开始玩'));
+    expect(container.querySelector('.adopt-panel')).toBeTruthy();
+    await click(buttonWithText(container, '家长入口'));
+    await waitForElement(container, '.parent-gate-page');
+    expect(container.querySelector('[aria-label="加法答案"]')).toBeTruthy();
+    expect(container.querySelector('.adopt-panel')).toBeNull();
+  });
 });

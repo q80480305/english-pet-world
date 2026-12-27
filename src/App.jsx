@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { assetUrl } from './assets/manifest.js';
 import { IslandSceneCanvas } from './game/IslandSceneCanvas.jsx';
 import { PetArtwork } from './game/PetArtwork.jsx';
@@ -81,6 +81,11 @@ export default function App() {
     ? activity.questionIds.map((id) => allLessonQuestions.find((item) => item.id === id)).filter(Boolean)
     : allLessonQuestions;
   const question = activity?.stage === 'question' ? questions[activity.questionIndex] : null;
+
+  useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [page, onboarding]);
 
   useEffect(() => {
     let mounted = true;
@@ -247,7 +252,7 @@ export default function App() {
     const node = directorRef.current?.getNext({ firstVisit: true, pet, now: Date.now() });
     if (node) {
       updateSnapshot((current) => ({ ...current, dialogueState: directorRef.current.getState() }));
-      window.setTimeout(() => openDialogue(node), 450);
+      openDialogue(node);
     }
   };
   const askPet = () => {
@@ -517,15 +522,31 @@ export default function App() {
   };
   const resetProgress = async () => {
     if (!window.confirm('这会清除本设备上的游戏存档。确定继续吗？')) return;
-    await resetGameStorage({ confirmed: true });
-    setSnapshot(initialSnapshot()); setActivity(null); setCare(null); setPage('home'); setParentUnlocked(false); setOnboarding('welcome');
+    try {
+      await resetGameStorage({ confirmed: true });
+    } catch {
+      notify('重置失败，请稍后再试。');
+      return;
+    }
+    const fresh = initialSnapshot();
+    directorRef.current = new PetDialogueDirector({ settings: fresh.settings });
+    automaticInviteRef.current = false;
+    setSnapshot(fresh);
+    setActivity(null);
+    setCare(null);
+    setDialogue(null);
+    setSelectedSpecies('puppy');
+    setCollectionFilter('all');
+    setShopCategory('all');
+    setPage('home');
+    setParentUnlocked(false);
+    setOnboarding('welcome');
     setSaveAllowed(true);
-    notify('存档已清除。');
   };
 
   if (!loaded) return <div className="loading-screen"><div className="loading-orbit"><span>🐾</span></div><p>小伙伴正在准备游戏…</p></div>;
   const sceneStyle = { '--island-scene': `url("${import.meta.env.BASE_URL}assets/scenes/island-plaza.svg")` };
-  if (onboarding) return <WelcomeScreen onboarding={onboarding} selectedSpecies={selectedSpecies} setSelectedSpecies={setSelectedSpecies} onStart={() => setOnboarding('petSelect')} onAdopt={finishOnboarding} onParent={openParent} onSpeak={play} sceneStyle={sceneStyle} />;
+  if (onboarding && page === 'home') return <WelcomeScreen onboarding={onboarding} selectedSpecies={selectedSpecies} setSelectedSpecies={setSelectedSpecies} onStart={() => setOnboarding('petSelect')} onAdopt={finishOnboarding} onParent={openParent} onSpeak={play} sceneStyle={sceneStyle} />;
 
   return <div className={'app-shell app-page-' + page} style={sceneStyle}>
     <aside className="sidebar">
@@ -537,8 +558,16 @@ export default function App() {
     </aside>
     <main className="main-area">
       {page !== 'home' && !activity && !care && !dialogue && <div className={'page-world-scene scene-' + page} aria-hidden="true"><IslandSceneCanvas className="page-world-canvas" variant={page === 'learn' ? 'learn' : page === 'shop' ? 'shop' : page === 'wardrobe' ? 'wardrobe' : page === 'collection' ? 'plaza' : 'room'} /></div>}
-      <header className="topbar"><div className="mobile-brand"><span>🐾</span><strong>萌宠乐园</strong></div><div className="course-status"><span className="status-dot" />学前听说预备 <span className="demo-pill">演示课程</span></div><div className="top-actions"><button className="coin-pill" onClick={() => setPage('shop')}><img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}</button><button className={'sound-toggle ' + (snapshot.settings.muted ? 'muted' : '')} aria-label={snapshot.settings.muted ? '打开声音' : '静音'} onClick={() => toggleSetting('muted', !snapshot.settings.muted)}><Icon name={snapshot.settings.muted ? 'pause' : 'speaker'} /></button></div></header>
-      {page === 'home' && <HomePage pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onGo={setPage} onSpeak={play} />}
+      {!onboarding && <header className="topbar">
+        <div className="mobile-brand"><span>🐾</span><strong>萌宠乐园</strong></div>
+        <div className="course-status"><span className="status-dot" />学前听说 <span className="demo-pill">演示课程</span></div>
+        <div className="top-actions">
+          <button className="coin-pill" aria-label={'商店，' + snapshot.wallet.coins + ' 金币'} onClick={() => setPage('shop')}><img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}</button>
+          <button className={'sound-toggle ' + (snapshot.settings.muted ? 'muted' : '')} aria-label={snapshot.settings.muted ? '打开声音' : '静音'} onClick={() => toggleSetting('muted', !snapshot.settings.muted)}><Icon name={snapshot.settings.muted ? 'pause' : 'speaker'} /></button>
+          {page === 'home' && <button className="home-settings" onClick={openParent}><span aria-hidden="true">⚙</span>设置</button>}
+        </div>
+      </header>}
+      {page === 'home' && <HomePage pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onGo={setPage} onParent={openParent} onSpeak={play} />}
       {page === 'learn' && <LearnPage progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
       {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} />}
       {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} onEquip={equip} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
@@ -547,7 +576,10 @@ export default function App() {
       {page === 'parents' && parentUnlocked && <ParentPage snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
       {page === 'parents' && !parentUnlocked && <ParentGate answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => parentAnswer === '7' && setParentUnlocked(true)} unlocked={false} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
     </main>
-    <nav className="mobile-nav" aria-label="主导航">{NAV_ITEMS.map(([id, label, icon]) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><Icon name={icon} size={21} /><span>{label}</span></button>)}<button onClick={openParent}><Icon name="parents" size={21} /><span>家长</span></button></nav>
+    {!onboarding && <nav className="mobile-nav" aria-label="主导航">
+      {NAV_ITEMS.map(([id, label, icon]) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><Icon name={icon} size={21} /><span>{label}</span></button>)}
+      <button className={page === 'parents' || page === 'parentGate' ? 'active' : ''} onClick={openParent}><Icon name="parents" size={21} /><span>家长</span></button>
+    </nav>}
       {activity && <LessonOverlay activity={activity} lesson={lesson} question={question} questionCount={questions.length} settings={snapshot.settings} pet={activePet} onPlay={play} onBeginQuestions={beginQuestions} onAnswer={answerQuestion} onNext={nextQuestion} onClose={endActivity} onPause={pauseActivity} onResume={resumeActivity} onTeachNext={teachNextWord} onHint={() => { setLessonActivity((current) => ({ ...current, hinted: true })); play(question?.prompt.en, { rate: snapshot.settings.difficulty === 'beginner' ? 0.68 : 0.84 }); }} onToggleMute={() => toggleSetting('muted', !snapshot.settings.muted)} speaking={isSpeaking} />}
     {care && <CareOverlay care={care} pet={activePet} settings={snapshot.settings} onPlay={play} onClose={() => setCare(null)} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.line)} />}
     {dialogue && <DialogueOverlay node={dialogue} pet={activePet} muted={snapshot.settings.muted} onPlay={play} onChoose={handleDialogue} onClose={() => { setDialogue(null); audioRef.current?.stop(); }} />}
@@ -559,7 +591,7 @@ function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStar
   return <div className="welcome-screen" style={sceneStyle}><IslandSceneCanvas className="welcome-scene-layer" species={selectedSpecies} state="happy" label="海岛乐园和萌宠" /><PetImage pet={{ species: selectedSpecies }} state="happy" className="welcome-pet-sprite" /><button className="welcome-parent" onClick={onParent}><Icon name="parents" />家长入口</button><div className="welcome-content"><div className="welcome-copy"><div className="eyebrow"><span />PLAY · LISTEN · GROW</div><h1>英语萌宠<br /><em>乐园</em></h1><p>和小伙伴一起，听见第一个英语词。</p><div className="welcome-badges"><span>🎧 先听一听</span><span>🧸 再玩一玩</span><span>🌱 慢慢长大</span></div></div><div className="welcome-art"><div className="speech-pop">Hello! <span>👋</span></div></div></div>{onboarding === 'welcome' ? <button className="primary-button welcome-start" onClick={onStart}>开始玩 <span>→</span></button> : <section className="adopt-panel"><div className="adopt-heading"><span>01</span><div><h2>选一位小伙伴</h2><p>轻轻点一下，听听它的名字</p></div></div><div className="species-grid">{Object.values(PET_SPECIES).map((pet) => <button key={pet.id} className={'species-card ' + (selectedSpecies === pet.id ? 'selected' : '')} onClick={() => { setSelectedSpecies(pet.id); onSpeak(pet.name); }}><PetImage pet={pet} state={selectedSpecies === pet.id ? 'happy' : 'idle'} /><strong>{pet.name}</strong><small>{pet.zhName}</small></button>)}</div><button className="primary-button adopt-button" onClick={() => onAdopt(selectedSpecies)}>和它一起开始 <span>→</span></button></section>}<div className="welcome-footer"><span>学前听说预备 · 原创演示内容</span><span>教材课程等待家长核验</span></div></div>;
 }
 
-function HomePage({ pet, pets, wallet, progress, summary, showScene = true, onSwitchPet, onCare, onLearn, onGo, onSpeak }) {
+function HomePage({ pet, pets, wallet, progress, summary, showScene = true, onSwitchPet, onCare, onLearn, onGo, onParent, onSpeak }) {
   const labels = { hunger: ['food', '饥饿'], cleanliness: ['clean', '洁净'], play: ['play', '游玩'], energy: ['energy', '精力'], connection: ['connection', '陪伴'], dressUp: ['dress', '装扮'] };
   const needs = getPetNeedSummary(pet);
   const low = needs.find((need) => need.band === 'gentle_reminder' || need.band === 'needs_attention');
@@ -613,7 +645,14 @@ function HomePage({ pet, pets, wallet, progress, summary, showScene = true, onSw
         </section>
       </section>
 
-      <section className="bottom-strip"><div className="pet-switcher"><span className="strip-label">我的伙伴</span>{pets.map((item) => <button key={item.id} className={item.id === pet?.id ? 'chosen' : ''} onClick={() => onSwitchPet(item.id)}><PetImage pet={item} state="idle" /></button>)}<button className="add-pet" onClick={() => onGo('shop')}>+</button></div><button className="progress-link" onClick={() => onGo('parentGate')}><span className="progress-star">✦</span><span><small>我的学习旅程</small><strong>{summary.mastered} 个词已经掌握</strong></span><b>→</b></button></section>
+      <section className="bottom-strip">
+        <div className="pet-switcher">
+          <span className="strip-label">我的伙伴</span>
+          {pets.map((item) => <button key={item.id} className={item.id === pet?.id ? 'chosen' : ''} onClick={() => onSwitchPet(item.id)}><PetImage pet={item} state="idle" /></button>)}
+          <button className="add-pet" aria-label="去商店找新伙伴" onClick={() => onGo('shop')}>+</button>
+        </div>
+        <button className="progress-link" onClick={onParent}><span className="progress-star">✦</span><span><small>我的学习旅程</small><strong>{summary.mastered} 个词已经掌握</strong></span><b>→</b></button>
+      </section>
     </div>
   );
 }

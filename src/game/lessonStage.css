@@ -582,202 +582,362 @@
 @keyframes lesson-star-pop { from { opacity: 0; transform: scale(.5) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
 @keyframes lesson-mic-pulse { from { box-shadow: 0 3px 0 rgba(164, 130, 70, .15); } to { box-shadow: 0 3px 0 rgba(164, 130, 70, .15), 0 0 0 5px rgba(255, 192, 89, .2); } }
 
-@media (max-height: 760px) and (min-width: 761px) {
-  .lesson-backdrop .lesson-overlay { padding-top: 8px; padding-bottom: 10px; }
-  .lesson-backdrop .lesson-top { height: 47px; }
-  .lesson-backdrop .lesson-top > .overlay-close,
-  .lesson-backdrop .audio-round { width: 39px; height: 39px; }
-  .lesson-progress-rail { margin: 5px auto 8px; }
-  .lesson-pet-side { min-height: 0; }
-  .lesson-speech-bubble { min-height: 86px; padding-top: 10px; padding-bottom: 10px; }
-  .lesson-pet-ground { height: min(43vh, 335px); min-height: 155px; }
-  .lesson-pet-art { height: min(40vh, 315px); }
-  .teaching-word-card { min-height: min(47vh, 350px); }
-  .teaching-art { height: min(34vh, 265px); }
-  .lesson-footer-card { min-height: 55px; }
-  .answer-option { min-height: clamp(92px, 15vh, 125px); }
-  .option-image { width: clamp(52px, 8vh, 78px); height: clamp(52px, 8vh, 78px); }
-  .question-stage-layout .lesson-pet-ground { height: min(37vh, 270px); min-height: 155px; }
-  .question-stage-layout .lesson-pet-art { height: min(35vh, 258px); }
-}
-
+/* Responsive lesson layouts keep the prompt and primary controls reachable. */
 @media (max-width: 900px) {
-  .lesson-backdrop .lesson-overlay { padding: 8px 12px max(12px, env(safe-area-inset-bottom)); }
-  .lesson-backdrop .lesson-top { width: 100%; height: 48px; }
-  .lesson-backdrop .lesson-top > .overlay-close, .lesson-backdrop .audio-round { width: 40px; height: 40px; }
-  .lesson-header-center { min-width: 0; min-height: 40px; gap: 6px; padding: 4px 8px; border-radius: 14px; }
-  .lesson-breadcrumb { font-size: 9px; }.lesson-header-center > strong { font-size: 11px; }
-  .lesson-count-pill { min-width: 43px; padding: 5px 6px; font-size: 10px; }
-  .lesson-tools { gap: 5px; }.lesson-progress-rail { margin: 5px 0 9px; }
-  .lesson-stage-layout, .question-stage-layout { width: 100%; grid-template-columns: minmax(130px, .58fr) minmax(0, 1.45fr); gap: 10px; }
-  .lesson-pet-side { min-height: 0; padding: 0 0 8px; }
-  .lesson-speech-bubble { width: 100%; min-height: 70px; margin-bottom: 2px; padding: 8px 34px 8px 11px; border-width: 3px; border-radius: 16px 16px 16px 5px; }
-  .speech-eyebrow { margin-bottom: 3px; font-size: 7px; }.lesson-speech-bubble strong { font-size: clamp(12px, 2.6vw, 17px); }.lesson-speech-bubble small { font-size: 9px; margin-top: 3px; }
-  .speech-repeat { right: 4px; width: 27px; height: 27px; padding: 5px; }.speech-repeat .lesson-sound-icon { width: 16px; height: 16px; }
-  .lesson-pet-ground { width: 100%; height: min(42vh, 290px); min-height: 145px; }
-  .lesson-pet-art { width: 100%; height: min(40vh, 272px); }
-  .pet-name-tag { padding: 4px 10px; font-size: 9px; }
-  .lesson-scene-kicker { margin-bottom: 7px; font-size: 8px; }.lesson-scene-kicker b { padding: 4px 7px; font-size: 7px; }
-  .teaching-word-card { min-height: min(43vh, 320px); border-width: 5px; border-radius: 25px; }
-  .teaching-art { width: min(42vw, 280px); height: min(34vh, 250px); }
-  .teaching-art img { width: min(74%, 190px); height: min(74%, 190px); }
-  .teaching-word-audio { width: 43px; height: 43px; border-width: 3px; }.teaching-word-audio img { width: 21px; height: 21px; }
-  .teaching-word-copy h1 { margin-top: 5px; font-size: clamp(28px, 7vw, 42px); }.teaching-word-copy p { font-size: 12px; }.teaching-word-copy .listen-hint { margin-top: 4px; font-size: 9px; }
-  .lesson-footer-card { min-height: 52px; padding: 6px 9px 6px 12px; border-radius: 16px; }
-  .lesson-dots { gap: 4px; }.lesson-dots i { width: 8px; height: 8px; }.lesson-dots i.active { width: 20px; }
-  .lesson-next-button, .question-bottom .primary-button { min-height: 39px; padding: 0 11px; border-radius: 13px; font-size: 11px; }
-  .question-stage-layout { grid-template-columns: minmax(120px, .48fr) minmax(0, 1.7fr); }
-  .question-stage-layout .lesson-pet-ground { height: min(37vh, 245px); min-height: 125px; }.question-stage-layout .lesson-pet-art { height: min(34vh, 230px); }
-  .question-main { padding: 10px; border-width: 3px; border-radius: 23px; }
-  .question-instruction h1 { margin-top: 5px; font-size: clamp(15px, 2.5vw, 22px); }.question-instruction p { font-size: 9px; }
-  .question-label-row { gap: 5px; }.type-label { font-size: 7px; }.prompt-audio { min-height: 27px; padding: 3px 6px; font-size: 8px; }.prompt-audio .lesson-sound-icon { width: 14px; height: 14px; }
-  .answer-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr)); gap: 5px; margin: 7px auto 4px; padding: 2px; }
-  .answer-option { min-height: clamp(77px, 14vh, 112px); padding: 5px 3px; gap: 3px; border-width: 3px; border-radius: 16px; }
-  .option-image { width: clamp(43px, 7vh, 62px); height: clamp(43px, 7vh, 62px); padding: 3px; border-radius: 13px; }.answer-option strong { font-size: clamp(8px, 1.6vw, 11px); }
-  .question-scene { height: min(15vh, 105px); min-height: 75px; margin-top: 5px; border-width: 3px; border-radius: 15px; }.scene-object { width: clamp(44px, 8vw, 67px); height: min(10vh, 68px); min-height: 47px; border-width: 2px; border-radius: 10px; }
-  .scene-feature { width: 60px; height: 60px; }.story-strip { gap: 5px; margin-top: 5px; }.story-strip button { height: min(9vh, 58px); min-height: 45px; border-width: 2px; border-radius: 11px; padding: 4px; }.story-strip small { font-size: 7px; }
-  .sentence-frame { margin-top: 5px; padding: 6px 8px; border-width: 2px; border-radius: 11px; font-size: 12px; }.sentence-frame strong { min-width: 38px; }
-  .sort-item-card { min-width: 160px; margin-top: 5px; padding: 4px 7px; grid-template-columns: 40px auto; column-gap: 6px; border-width: 2px; }.sort-item-card img { width: 38px; height: 38px; }.sort-item-card strong { font-size: 11px; }.sort-item-card span { font-size: 8px; }
-  .phonics-card { min-height: 50px; margin-top: 4px; padding: 4px 8px; }.phonics-card strong { font-size: 23px; }.phonics-card i { font-size: 10px; }
-  .match-source { margin-top: 4px; padding: 4px 7px; gap: 5px; border-width: 2px; }.match-source > span { width: 24px; height: 24px; font-size: 15px; }.match-source strong { font-size: 9px; }.match-source small { font-size: 7px; }
-  .action-stage { width: 102px; height: 64px; margin-top: 4px; }.action-stage .pet-image { width: 56px; height: 58px; }.action-stage > span { font-size: 15px; }
-  .counted-objects { min-height: 44px; }.counted-objects img { width: 20px; height: 20px; }.count-options .answer-option { min-height: 76px; }
-  .answer-feedback { min-height: 22px; font-size: 10px; }.answer-feedback > span { font-size: 17px; }.feedback-stars { letter-spacing: 1px; }
-  .question-bottom { min-height: 38px; gap: 5px; padding-top: 4px; }.repeat-prompt, .hint-button { min-height: 31px; padding: 4px 7px; border-radius: 10px; font-size: 8px; }.repeat-prompt .lesson-sound-icon { width: 15px; height: 15px; }
-  .mic-optional { min-height: 29px; margin-top: 5px; padding: 4px 6px; font-size: 8px; }.mic-optional small { font-size: 7px; }
+  .lesson-backdrop .lesson-overlay {
+    padding: max(8px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .lesson-backdrop .lesson-top {
+    width: 100%;
+    height: 50px;
+    grid-template-columns: 46px minmax(0, 1fr) 96px;
+    gap: 8px;
+  }
+
+  .lesson-backdrop .lesson-top > .overlay-close,
+  .lesson-backdrop .audio-round {
+    width: 44px;
+    height: 44px;
+  }
+
+  .lesson-backdrop .lesson-header-center {
+    min-width: 0;
+    min-height: 44px;
+    gap: 7px;
+    padding: 5px 9px;
+  }
+
+  .lesson-backdrop .lesson-breadcrumb {
+    max-width: 120px;
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lesson-backdrop .lesson-header-center > strong { font-size: 13px; }
+  .lesson-backdrop .lesson-count-pill { min-width: 45px; padding: 5px 7px; font-size: 12px; }
+  .lesson-backdrop .lesson-tools { gap: 6px; }
+  .lesson-backdrop .lesson-progress-rail { height: 8px; margin: 5px 0 9px; }
+
+  .lesson-backdrop .lesson-stage-layout,
+  .lesson-backdrop .question-stage-layout {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(150px, .46fr) minmax(0, 1.54fr);
+    gap: 12px;
+  }
+
+  .lesson-backdrop .lesson-pet-side { min-height: 0; padding: 0 0 6px; }
+  .lesson-backdrop .lesson-speech-bubble { width: 100%; min-height: 68px; padding: 9px 42px 9px 12px; border-width: 3px; border-radius: 17px 17px 17px 6px; }
+  .lesson-backdrop .speech-eyebrow { margin-bottom: 4px; font-size: 9px; }
+  .lesson-backdrop .lesson-speech-bubble strong { font-size: clamp(14px, 2.2vw, 18px); line-height: 1.18; }
+  .lesson-backdrop .lesson-speech-bubble small { margin-top: 3px; font-size: 12px; }
+  .lesson-backdrop .speech-repeat { right: 5px; width: 40px; height: 40px; padding: 8px; }
+  .lesson-backdrop .speech-repeat .lesson-sound-icon { width: 21px; height: 21px; }
+  .lesson-backdrop .lesson-pet-ground { width: 100%; height: min(42vh, 270px); min-height: 145px; }
+  .lesson-backdrop .lesson-pet-art { width: 100%; height: min(40vh, 255px); }
+  .lesson-backdrop .pet-name-tag { padding: 5px 10px; font-size: 12px; }
+
+  .lesson-backdrop .lesson-scene-kicker { margin-bottom: 8px; font-size: 11px; }
+  .lesson-backdrop .lesson-scene-kicker b { padding: 5px 8px; font-size: 10px; }
+  .lesson-backdrop .teaching-word-card { min-height: min(44vh, 335px); border-width: 5px; border-radius: 26px; }
+  .lesson-backdrop .teaching-art { width: min(42vw, 300px); height: min(34vh, 255px); }
+  .lesson-backdrop .teaching-art img { width: min(76%, 205px); height: min(76%, 205px); }
+  .lesson-backdrop .teaching-word-audio { width: 48px; height: 48px; border-width: 3px; }
+  .lesson-backdrop .teaching-word-audio img { width: 23px; height: 23px; }
+  .lesson-backdrop .teaching-word-copy h1 { margin-top: 5px; font-size: clamp(30px, 6.5vw, 46px); }
+  .lesson-backdrop .teaching-word-copy p { font-size: 14px; }
+  .lesson-backdrop .teaching-word-copy .listen-hint { margin-top: 4px; font-size: 12px; }
+  .lesson-backdrop .lesson-footer-card { min-height: 54px; padding: 6px 10px 6px 14px; border-radius: 17px; }
+  .lesson-backdrop .lesson-next-button,
+  .lesson-backdrop .question-bottom .primary-button { min-height: 44px; padding: 0 14px; border-radius: 13px; font-size: 14px; }
+
+  .lesson-backdrop .question-stage-layout { grid-template-columns: minmax(142px, .39fr) minmax(0, 1.61fr); align-items: stretch; }
+  .lesson-backdrop .question-stage-layout .lesson-pet-ground { height: min(38vh, 245px); min-height: 130px; }
+  .lesson-backdrop .question-stage-layout .lesson-pet-art { height: min(35vh, 225px); }
+  .lesson-backdrop .question-main { min-height: 0; padding: 12px; border-width: 3px; border-radius: 24px; }
+  .lesson-backdrop .question-instruction h1 { margin: 5px 0 3px; font-size: clamp(19px, 2.5vw, 25px); line-height: 1.2; }
+  .lesson-backdrop .question-instruction p { margin: 3px 0 5px; font-size: 13px; line-height: 1.3; }
+  .lesson-backdrop .type-label { font-size: 10px; }
+  .lesson-backdrop .prompt-audio { min-height: 42px; padding: 6px 10px; font-size: 13px; }
+  .lesson-backdrop .prompt-audio .lesson-sound-icon { width: 19px; height: 19px; }
+  .lesson-backdrop .answer-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 8px; margin: 9px auto 6px; padding: 3px; }
+  .lesson-backdrop .answer-option { min-height: 102px; padding: 8px 5px; gap: 5px; border-width: 3px; border-radius: 17px; }
+  .lesson-backdrop .answer-option strong { font-size: 15px; line-height: 1.2; }
+  .lesson-backdrop .answer-option small { font-size: 13px; line-height: 1.25; }
+  .lesson-backdrop .option-image { width: 58px; height: 58px; padding: 4px; border-radius: 16px; }
+  .lesson-backdrop .question-scene { width: min(100%, 410px); height: 96px; min-height: 78px; margin-top: 7px; border-width: 3px; border-radius: 18px; }
+  .lesson-backdrop .scene-object { width: clamp(48px, 7vw, 70px); height: 62px; min-height: 48px; border-width: 2px; border-radius: 12px; }
+  .lesson-backdrop .scene-feature { width: 68px; height: 68px; }
+  .lesson-backdrop .story-strip { gap: 7px; margin-top: 7px; }
+  .lesson-backdrop .story-strip button { height: 58px; min-height: 52px; border-width: 2px; border-radius: 12px; }
+  .lesson-backdrop .story-strip small { font-size: 11px; }
+  .lesson-backdrop .sentence-frame { margin-top: 7px; padding: 8px 10px; font-size: 15px; line-height: 1.3; }
+  .lesson-backdrop .sort-item-card { min-width: 160px; margin-top: 7px; padding: 6px 9px; grid-template-columns: 42px auto; column-gap: 7px; }
+  .lesson-backdrop .sort-item-card img { width: 40px; height: 40px; }
+  .lesson-backdrop .sort-item-card strong { font-size: 14px; }
+  .lesson-backdrop .sort-item-card span { font-size: 12px; }
+  .lesson-backdrop .phonics-card { min-height: 50px; margin-top: 6px; }
+  .lesson-backdrop .phonics-card strong { font-size: 24px; }
+  .lesson-backdrop .phonics-card i { font-size: 13px; }
+  .lesson-backdrop .match-source { min-height: 44px; margin-top: 6px; padding: 5px 8px; }
+  .lesson-backdrop .match-source > span { width: 28px; height: 28px; }
+  .lesson-backdrop .match-source strong { font-size: 13px; }
+  .lesson-backdrop .match-source small { font-size: 11px; }
+  .lesson-backdrop .action-stage { width: 112px; height: 72px; min-height: 54px; margin-top: 6px; }
+  .lesson-backdrop .action-stage .pet-image { width: 66px; height: 64px; }
+  .lesson-backdrop .counted-objects { min-height: 48px; }
+  .lesson-backdrop .counted-objects img { width: 23px; height: 23px; }
+  .lesson-backdrop .answer-feedback { min-height: 26px; font-size: 13px; }
+  .lesson-backdrop .answer-feedback:empty { display: none; }
+  .lesson-backdrop .question-bottom { min-height: 50px; flex-wrap: wrap; gap: 8px; padding-top: 7px; }
+  .lesson-backdrop .repeat-prompt,
+  .lesson-backdrop .hint-button { min-height: 44px; padding: 7px 11px; border-radius: 12px; font-size: 13px; }
+  .lesson-backdrop .repeat-prompt .lesson-sound-icon { width: 19px; height: 19px; }
+  .lesson-backdrop .mic-optional { min-height: 44px; margin-top: 7px; padding: 7px 9px; font-size: 13px; }
+  .lesson-backdrop .mic-optional button { min-height: 44px; }
+  .lesson-backdrop .mic-optional small { font-size: 12px; }
 }
 
 @media (max-width: 620px) and (orientation: portrait) {
-  .lesson-backdrop .lesson-overlay { min-height: 100svh; padding: max(5px, env(safe-area-inset-top)) 9px max(7px, env(safe-area-inset-bottom)); }
-  .lesson-stage-layout, .question-stage-layout { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; }
-  .lesson-backdrop .lesson-top { height: 42px; grid-template-columns: 42px 1fr 76px; gap: 5px; }
-  .lesson-backdrop .lesson-top > .overlay-close, .lesson-backdrop .audio-round { width: 35px; height: 35px; }
-  .lesson-header-center { justify-content: center; min-height: 34px; gap: 5px; padding: 3px 5px; border-radius: 12px; }
-  .lesson-breadcrumb { max-width: 62px; overflow: hidden; font-size: 7px; text-overflow: ellipsis; white-space: nowrap; }.lesson-header-center > strong { font-size: 9px; }.lesson-count-pill { min-width: 37px; padding: 3px 4px; font-size: 8px; }
-  .lesson-tools { gap: 3px; }.lesson-progress-rail { height: 7px; margin: 3px 0 5px; }
-  .lesson-pet-side { min-height: 0; display: grid; grid-template-columns: minmax(94px, 34%) 1fr; grid-template-rows: 1fr 18px; gap: 2px 8px; align-items: end; padding: 0 3px; }
-  .lesson-pet-ground { grid-column: 1; grid-row: 1 / 3; height: clamp(86px, 16vh, 132px); min-height: 0; }
-  .lesson-pet-art { height: 100%; width: 100%; }.lesson-pet-ground::before { height: 13%; border-width: 2px; }.lesson-pet-ground > i { filter: blur(4px); }
-  .lesson-speech-bubble { grid-column: 2; grid-row: 1; min-height: 57px; margin: 0 0 2px; padding: 6px 31px 6px 9px; border-width: 2px; border-radius: 13px 13px 13px 4px; transform: rotate(-.5deg); }
-  .lesson-speech-bubble::after { left: 15px; bottom: -11px; width: 15px; height: 15px; border-width: 2px; }.speech-eyebrow { margin-bottom: 2px; font-size: 6px; }.lesson-speech-bubble strong { font-size: 12px; }.lesson-speech-bubble small { margin-top: 2px; font-size: 8px; }
-  .speech-repeat { right: 3px; width: 24px; height: 24px; padding: 4px; }.speech-repeat .lesson-sound-icon { width: 15px; height: 15px; }
-  .pet-name-tag { grid-column: 2; grid-row: 2; justify-self: start; margin: 0; padding: 2px 7px; border-width: 1px; border-radius: 8px; font-size: 7px; }
-  .lesson-scene-kicker { margin-bottom: 3px; font-size: 7px; }.lesson-scene-kicker b { padding: 3px 5px; border-width: 1px; font-size: 6px; }
-  .teaching-main { flex: 1 1 auto; justify-content: flex-start; }.teaching-word-card { flex: 0 1 auto; width: 100%; min-height: min(42vh, 315px); border-width: 4px; border-radius: 20px; }
-  .teaching-art { width: min(70vw, 290px); height: min(31vh, 245px); }.teaching-art img { width: 72%; height: 72%; }.teaching-word-audio { right: 5%; bottom: 5%; width: 39px; height: 39px; border-width: 2px; }.teaching-word-audio img { width: 19px; height: 19px; }
-  .word-spark-one { left: 10%; top: 12%; font-size: 24px; }.word-spark-two { right: 10%; top: 12%; font-size: 18px; }
-  .teaching-word-copy h1 { margin: 3px 0 0; font-size: clamp(27px, 8vw, 42px); }.teaching-word-copy p { font-size: 11px; }.teaching-word-copy .listen-hint { margin-top: 2px; font-size: 8px; }
-  .lesson-footer-card { min-height: 45px; margin-top: auto; padding: 4px 6px 4px 9px; border-width: 1px; border-radius: 13px; }.lesson-dots { gap: 3px; }.lesson-dots i { width: 6px; height: 6px; }.lesson-dots i.active { width: 16px; }
-  .lesson-next-button, .question-bottom .primary-button { min-height: 34px; border-width: 2px; border-radius: 10px; font-size: 9px; }
-  .question-stage-layout { gap: 3px; }.question-stage-layout .lesson-pet-side { flex: 0 0 auto; }.question-main { flex: 1 1 auto; min-height: 0; padding: 7px; border-width: 2px; border-radius: 17px; }
-  .question-instruction h1 { margin: 3px 0 0; font-size: clamp(13px, 4vw, 20px); }.question-instruction p { margin: 1px 0 2px; font-size: 8px; }.question-label-row { align-items: center; }.type-label { font-size: 6px; }
-  .prompt-audio { min-height: 23px; padding: 2px 5px; border-width: 1px; border-radius: 8px; font-size: 7px; }.prompt-audio .lesson-sound-icon { width: 12px; height: 12px; }
-  .answer-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 82px), 1fr)); gap: 4px; margin: 4px auto 2px; }.answer-option { min-height: clamp(69px, 11vh, 91px); padding: 4px 2px; border-width: 2px; border-radius: 12px; }.answer-option strong { font-size: 8px; }
-  .option-image { width: clamp(38px, 8vh, 52px); height: clamp(38px, 8vh, 52px); padding: 2px; border-radius: 9px; }.option-image > span { top: -7px; font-size: 17px; }
-  .question-scene { width: min(100%, 330px); min-height: 61px; height: min(11vh, 80px); margin-top: 3px; border-width: 2px; border-radius: 11px; }.scene-object { width: clamp(39px, 13vw, 57px); min-height: 40px; height: 8vh; padding: 2px; border-width: 2px; border-radius: 7px; }.scene-feature { width: 49px; height: 49px; }
-  .story-strip { gap: 3px; margin-top: 3px; }.story-strip button { min-height: 38px; height: 7vh; padding: 3px; border-width: 2px; border-radius: 8px; }.story-strip small { top: 2px; left: 3px; font-size: 6px; }
-  .sentence-frame { margin-top: 3px; padding: 4px 5px; border-radius: 8px; font-size: 10px; }.sentence-frame strong { min-width: 31px; border-bottom-width: 2px; }
-  .sort-item-card { min-width: 135px; margin-top: 3px; padding: 3px 5px; grid-template-columns: 32px auto; }.sort-item-card img { width: 30px; height: 30px; }.sort-item-card strong { font-size: 9px; }.sort-item-card span { font-size: 6px; }
-  .phonics-card { min-width: 110px; min-height: 38px; margin-top: 3px; }.phonics-card > span { display: none; }.phonics-card strong { font-size: 19px; }.phonics-card i { font-size: 8px; }
-  .match-source { margin-top: 3px; padding: 3px 5px; }.match-source > span { width: 19px; height: 19px; font-size: 12px; }.match-source strong { font-size: 7px; }.match-source small { font-size: 6px; }
-  .action-stage { width: 76px; height: 42px; margin-top: 3px; border-width: 2px; border-radius: 12px; }.action-stage .pet-image { width: 38px; height: 40px; }.action-stage > span { right: 5px; top: 2px; font-size: 12px; }
-  .counted-objects { min-height: 34px; }.counted-objects img { width: 16px; height: 16px; }.count-options .answer-option { min-height: 63px; }
-  .answer-feedback { min-height: 17px; font-size: 8px; gap: 3px; }.answer-feedback > span { font-size: 13px; }.feedback-stars { display: none; }
-  .question-bottom { min-height: 31px; padding-top: 3px; }.repeat-prompt, .hint-button { min-height: 27px; padding: 2px 5px; font-size: 7px; }.repeat-prompt .lesson-sound-icon { width: 12px; height: 12px; }
-  .mic-optional { min-height: 24px; margin-top: 3px; padding: 2px 4px; font-size: 7px; }.mic-optional small { font-size: 6px; }
-}
+  .lesson-backdrop .lesson-overlay {
+    min-height: 100svh;
+    padding: max(8px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
+  }
 
-@media (max-height: 560px) and (orientation: landscape) {
-  .lesson-backdrop .lesson-overlay { padding: 3px 10px 5px; }
-  .lesson-backdrop .lesson-top { height: 36px; }
-  .lesson-backdrop .lesson-top > .overlay-close, .lesson-backdrop .audio-round { width: 30px; height: 30px; }
-  .lesson-header-center { min-height: 30px; padding: 2px 7px; }.lesson-progress-rail { height: 5px; margin: 2px 0 4px; }
-  .lesson-stage-layout, .question-stage-layout { grid-template-columns: minmax(125px, .45fr) minmax(0, 1.8fr); gap: 7px; }
-  .lesson-speech-bubble { min-height: 48px; padding: 4px 28px 4px 7px; }.speech-eyebrow { font-size: 5px; }.lesson-speech-bubble strong { font-size: 10px; }.lesson-speech-bubble small { font-size: 7px; }
-  .lesson-pet-ground { height: 25vh; min-height: 80px; }.lesson-pet-art { height: 24vh; }.pet-name-tag { font-size: 6px; padding: 2px 6px; }
-  .lesson-scene-kicker { margin-bottom: 2px; }.lesson-scene-kicker b { padding: 2px 5px; }
-  .teaching-word-card { min-height: 33vh; }.teaching-art { height: 25vh; }.teaching-art img { width: 66%; height: 66%; }.teaching-word-audio { width: 34px; height: 34px; }.teaching-word-copy h1 { margin-top: 1px; font-size: 25px; }.teaching-word-copy p, .teaching-word-copy .listen-hint { display: none; }
-  .lesson-footer-card { min-height: 37px; }.lesson-next-button { min-height: 29px; }
-  .question-stage-layout .lesson-pet-ground { height: 21vh; min-height: 72px; }.question-stage-layout .lesson-pet-art { height: 20vh; }
-  .question-main { padding: 5px 8px; }.question-instruction h1 { margin: 1px; font-size: 13px; }.question-instruction p { display: none; }.prompt-audio { min-height: 19px; padding: 1px 4px; font-size: 6px; }
-  .answer-options { gap: 3px; margin: 3px auto 1px; }.answer-option { min-height: 55px; padding: 2px; border-width: 2px; border-radius: 9px; }.option-image { width: 39px; height: 39px; border-radius: 7px; }.answer-option strong { font-size: 7px; }
-  .question-scene { height: 55px; min-height: 50px; margin-top: 2px; }.scene-object { width: 40px; height: 42px; min-height: 38px; }.scene-feature { width: 39px; height: 39px; }
-  .story-strip { margin-top: 2px; }.story-strip button { height: 38px; min-height: 34px; }.sentence-frame { margin-top: 2px; padding: 3px 5px; font-size: 9px; }
-  .sort-item-card { margin-top: 2px; min-width: 120px; padding: 2px 4px; }.sort-item-card img { width: 25px; height: 25px; }.sort-item-card strong { font-size: 8px; }.sort-item-card span { font-size: 5px; }
-  .phonics-card { min-height: 29px; margin-top: 2px; }.phonics-card strong { font-size: 16px; }.phonics-card i { font-size: 7px; }.match-source { margin-top: 2px; padding: 2px 4px; }.match-source > span { width: 16px; height: 16px; }
-  .action-stage { width: 64px; height: 32px; margin-top: 2px; }.action-stage .pet-image { width: 29px; height: 30px; }.counted-objects { min-height: 25px; }.counted-objects img { width: 13px; height: 13px; }
-  .answer-feedback { min-height: 14px; font-size: 7px; }.question-bottom { min-height: 25px; padding-top: 2px; }.repeat-prompt, .hint-button { min-height: 22px; padding: 1px 4px; font-size: 6px; }.question-bottom .primary-button { min-height: 25px; }
-}
+  .lesson-backdrop .lesson-top {
+    height: 48px;
+    grid-template-columns: 44px minmax(0, 1fr) 92px;
+    gap: 6px;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .lesson-backdrop *, .lesson-backdrop *::before, .lesson-backdrop *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
+  .lesson-backdrop .lesson-top > .overlay-close,
+  .lesson-backdrop .audio-round { width: 44px; height: 44px; }
+  .lesson-backdrop .lesson-header-center { min-height: 44px; gap: 5px; padding: 4px 6px; }
+  .lesson-backdrop .lesson-breadcrumb { max-width: 88px; font-size: 10px; }
+  .lesson-backdrop .lesson-header-center > strong { font-size: 12px; }
+  .lesson-backdrop .lesson-count-pill { min-width: 42px; padding: 5px; font-size: 11px; }
+  .lesson-backdrop .lesson-tools { gap: 5px; }
+  .lesson-backdrop .lesson-progress-rail { margin: 4px 0 8px; }
 
-@media (max-width: 620px) {
-  .lesson-backdrop .lesson-top { height: 48px; grid-template-columns: 44px minmax(0, 1fr) 88px; gap: 7px; }
-  .lesson-backdrop .lesson-top > .overlay-close, .lesson-backdrop .audio-round { width: 42px; height: 42px; }
-  .lesson-header-center { min-width: 0; min-height: 42px; gap: 6px; padding: 4px 7px; }
-  .lesson-breadcrumb { max-width: 80px; font-size: 10px; }
-  .lesson-header-center > strong { font-size: 12px; }
-  .lesson-count-pill { min-width: 42px; padding: 5px 6px; font-size: 11px; }
-  .lesson-tools { gap: 5px; }
-  .lesson-speech-bubble { min-height: 65px; padding: 8px 34px 8px 11px; }
-  .speech-eyebrow { margin-bottom: 3px; font-size: 9px; }
-  .lesson-speech-bubble strong { font-size: 15px; line-height: 1.25; }
-  .lesson-speech-bubble small { margin-top: 3px; font-size: 12px; }
-  .speech-repeat { right: 4px; width: 38px; height: 38px; padding: 8px; }
-  .speech-repeat .lesson-sound-icon { width: 20px; height: 20px; }
-  .pet-name-tag { padding: 4px 8px; font-size: 11px; }
-  .lesson-scene-kicker { margin-bottom: 6px; font-size: 10px; }
-  .lesson-scene-kicker b { padding: 4px 7px; font-size: 9px; }
-  .teaching-word-copy p { font-size: 14px; }
-  .teaching-word-copy .listen-hint { margin-top: 5px; font-size: 11px; }
-  .lesson-next-button, .question-bottom .primary-button { min-height: 44px; padding: 0 13px; font-size: 13px; }
-  .question-instruction h1 { margin: 5px 0 3px; font-size: clamp(18px, 5vw, 22px); }
-  .question-instruction p { margin: 3px 0 5px; font-size: 12px; line-height: 1.35; }
-  .type-label { font-size: 10px; }
-  .prompt-audio { min-height: 42px; padding: 7px 10px; border-width: 2px; border-radius: 12px; font-size: 12px; }
-  .prompt-audio .lesson-sound-icon { width: 18px; height: 18px; }
-  .answer-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 100px), 1fr)); gap: 8px; margin: 9px auto 6px; }
-  .answer-option { min-height: 112px; padding: 8px 5px; gap: 5px; }
-  .answer-option strong { font-size: 14px; line-height: 1.2; }
-  .answer-option small { font-size: 12px; line-height: 1.2; }
-  .option-image { width: 56px; height: 56px; }
-  .question-scene { min-height: 82px; height: 13vh; margin-top: 6px; }
-  .scene-object { width: clamp(46px, 15vw, 64px); min-height: 48px; height: 9vh; }
-  .story-strip { gap: 6px; margin-top: 7px; }
-  .story-strip button { min-height: 50px; height: 9vh; }
-  .story-strip small { top: 4px; left: 5px; font-size: 10px; }
-  .sentence-frame { margin-top: 6px; padding: 8px 9px; font-size: 14px; line-height: 1.3; }
-  .sort-item-card { min-width: 155px; padding: 6px 8px; grid-template-columns: 38px auto; }
-  .sort-item-card img { width: 36px; height: 36px; }
-  .sort-item-card strong { font-size: 13px; }
-  .sort-item-card span { font-size: 11px; }
-  .phonics-card { min-height: 48px; }
-  .phonics-card i { font-size: 12px; }
-  .match-source { min-height: 44px; margin-top: 5px; padding: 6px 9px; }
-  .match-source > span { width: 28px; height: 28px; }
-  .match-source strong { font-size: 12px; }
-  .match-source small { font-size: 10px; }
-  .action-stage { min-height: 54px; }
-  .answer-feedback { min-height: 28px; font-size: 13px; gap: 5px; }
-  .question-bottom { min-height: 48px; flex-wrap: wrap; gap: 8px; padding-top: 7px; }
-  .repeat-prompt, .hint-button { min-height: 42px; padding: 7px 10px; border-radius: 12px; font-size: 11px; }
-  .repeat-prompt .lesson-sound-icon { width: 17px; height: 17px; }
-  .mic-optional { min-height: 42px; margin-top: 7px; padding: 7px 9px; font-size: 11px; }
-  .mic-optional small { font-size: 10px; }
-}
+  .lesson-backdrop .lesson-stage-layout,
+  .lesson-backdrop .question-stage-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+  }
 
-@media (max-width: 620px) and (orientation: portrait) {
-  .lesson-backdrop .lesson-overlay { min-height: 100svh; padding-right: 10px; padding-left: 10px; }
-  .lesson-stage-layout, .question-stage-layout { gap: 8px; }
-  .lesson-pet-ground { height: clamp(100px, 17vh, 145px); }
-  .lesson-pet-side { grid-template-rows: auto 24px; }
+  .lesson-backdrop .lesson-pet-side {
+    display: grid;
+    grid-template-columns: minmax(92px, 29%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 24px;
+    align-items: end;
+    gap: 2px 10px;
+    padding: 0 3px;
+  }
+
+  .lesson-backdrop .lesson-pet-ground {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    height: clamp(100px, 14vh, 126px);
+    min-height: 0;
+  }
+
+  .lesson-backdrop .lesson-pet-art { width: 100%; height: 100%; }
+  .lesson-backdrop .lesson-pet-ground::before { border-width: 2px; }
+  .lesson-backdrop .lesson-pet-ground > i { filter: blur(4px); }
+  .lesson-backdrop .lesson-speech-bubble { grid-column: 2; grid-row: 1; min-height: 68px; margin: 0 0 2px; padding: 8px 48px 8px 10px; border-width: 2px; border-radius: 14px 14px 14px 5px; }
+  .lesson-backdrop .lesson-speech-bubble::after { left: 16px; bottom: -11px; width: 15px; height: 15px; border-width: 2px; }
+  .lesson-backdrop .speech-eyebrow { margin-bottom: 3px; font-size: 10px; }
+  .lesson-backdrop .lesson-speech-bubble strong { font-size: 14px; line-height: 1.2; }
+  .lesson-backdrop .lesson-speech-bubble small { margin-top: 3px; font-size: 13px; }
+  .lesson-backdrop .speech-repeat { right: 4px; width: 44px; height: 44px; padding: 10px; }
+  .lesson-backdrop .speech-repeat .lesson-sound-icon { width: 22px; height: 22px; }
+  .lesson-backdrop .pet-name-tag { grid-column: 2; grid-row: 2; justify-self: start; margin: 0; padding: 3px 8px; border-width: 1px; border-radius: 9px; font-size: 13px; }
+
+  .lesson-backdrop .lesson-scene-kicker { margin-bottom: 5px; font-size: 10px; }
+  .lesson-backdrop .lesson-scene-kicker b { padding: 4px 7px; border-width: 2px; font-size: 10px; }
+  .lesson-backdrop .teaching-main { flex: 1 1 auto; justify-content: flex-start; }
+  .lesson-backdrop .teaching-word-card { flex: 0 1 auto; width: 100%; min-height: clamp(185px, 27vh, 230px); border-width: 4px; border-radius: 21px; }
+  .lesson-backdrop .teaching-art { width: min(68vw, 270px); height: clamp(118px, 19vh, 160px); }
+  .lesson-backdrop .teaching-art img { width: 72%; height: 72%; }
+  .lesson-backdrop .teaching-word-audio { right: 5%; bottom: 5%; width: 48px; height: 48px; border-width: 3px; }
+  .lesson-backdrop .teaching-word-audio img { width: 23px; height: 23px; }
+  .lesson-backdrop .word-spark-one { left: 10%; top: 12%; font-size: 26px; }
+  .lesson-backdrop .word-spark-two { right: 10%; top: 12%; font-size: 20px; }
+  .lesson-backdrop .teaching-word-copy h1 { margin: 4px 0 0; font-size: clamp(30px, 8vw, 43px); }
+  .lesson-backdrop .teaching-word-copy p { font-size: 14px; }
+  .lesson-backdrop .teaching-word-copy .listen-hint { margin-top: 4px; font-size: 13px; }
+  .lesson-backdrop .lesson-footer-card { min-height: 54px; margin-top: 2px; padding: 5px 8px 5px 11px; border-width: 2px; border-radius: 15px; }
+  .lesson-backdrop .lesson-dots { gap: 4px; }
+  .lesson-backdrop .lesson-dots i { width: 8px; height: 8px; }
+  .lesson-backdrop .lesson-dots i.active { width: 20px; }
+  .lesson-backdrop .lesson-next-button,
+  .lesson-backdrop .question-bottom .primary-button { min-height: 46px; border-width: 2px; border-radius: 12px; font-size: 15px; }
+
+  .lesson-backdrop .question-stage-layout { gap: 11px; }
+  .lesson-backdrop .question-stage-layout .lesson-pet-side { flex: 0 0 auto; }
+  .lesson-backdrop .question-main { flex: 0 0 auto; min-height: 0; padding: 12px; border-width: 3px; border-radius: 21px; }
+  .lesson-backdrop .question-instruction h1 { margin: 5px 0 3px; font-size: clamp(20px, 5.4vw, 25px); line-height: 1.2; }
+  .lesson-backdrop .question-instruction p { margin: 3px 0 5px; font-size: 14px; line-height: 1.35; }
+  .lesson-backdrop .type-label { font-size: 11px; }
+  .lesson-backdrop .prompt-audio { min-height: 44px; padding: 7px 11px; border-width: 2px; border-radius: 12px; font-size: 14px; }
+  .lesson-backdrop .prompt-audio .lesson-sound-icon { width: 20px; height: 20px; }
+  .lesson-backdrop .answer-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 82px), 1fr)); gap: 8px; margin: 9px auto 6px; padding: 3px; }
+  .lesson-backdrop .answer-option { min-height: 104px; padding: 8px 4px; gap: 6px; border-width: 3px; border-radius: 16px; }
+  .lesson-backdrop .answer-option strong { font-size: 15px; line-height: 1.2; }
+  .lesson-backdrop .answer-option small { font-size: 13px; line-height: 1.25; }
+  .lesson-backdrop .option-image { width: 58px; height: 58px; padding: 4px; border-radius: 15px; }
+  .lesson-backdrop .question-scene { width: min(100%, 410px); height: 112px; min-height: 88px; margin-top: 7px; border-width: 3px; border-radius: 17px; }
+  .lesson-backdrop .scene-object { width: clamp(48px, 15vw, 66px); height: 62px; min-height: 48px; padding: 3px; }
+  .lesson-backdrop .scene-feature { width: 70px; height: 70px; }
+  .lesson-backdrop .story-strip { gap: 7px; margin-top: 8px; }
+  .lesson-backdrop .story-strip button { height: 64px; min-height: 56px; padding: 6px; border-width: 2px; border-radius: 13px; }
+  .lesson-backdrop .story-strip small { top: 4px; left: 5px; font-size: 11px; }
+  .lesson-backdrop .sentence-frame { margin-top: 8px; padding: 9px 10px; border-radius: 12px; font-size: 15px; line-height: 1.35; }
+  .lesson-backdrop .sentence-frame strong { min-width: 44px; }
+  .lesson-backdrop .sort-item-card { min-width: 155px; margin-top: 7px; padding: 6px 8px; grid-template-columns: 42px auto; column-gap: 7px; }
+  .lesson-backdrop .sort-item-card img { width: 40px; height: 40px; }
+  .lesson-backdrop .sort-item-card strong { font-size: 14px; }
+  .lesson-backdrop .sort-item-card span { font-size: 13px; }
+  .lesson-backdrop .phonics-card { min-width: 125px; min-height: 52px; margin-top: 7px; }
+  .lesson-backdrop .phonics-card > span { display: block; }
+  .lesson-backdrop .phonics-card strong { font-size: 25px; }
+  .lesson-backdrop .phonics-card i { font-size: 13px; }
+  .lesson-backdrop .match-source { min-height: 46px; margin-top: 7px; padding: 6px 9px; }
+  .lesson-backdrop .match-source > span { width: 30px; height: 30px; }
+  .lesson-backdrop .match-source strong { font-size: 14px; }
+  .lesson-backdrop .match-source small { font-size: 12px; }
+  .lesson-backdrop .action-stage { width: 120px; height: 82px; margin-top: 7px; }
+  .lesson-backdrop .action-stage .pet-image { width: 72px; height: 74px; }
+  .lesson-backdrop .counted-objects { min-height: 48px; }
+  .lesson-backdrop .counted-objects img { width: 24px; height: 24px; }
+  .lesson-backdrop .answer-feedback { min-height: 28px; font-size: 14px; }
+  .lesson-backdrop .answer-feedback:empty { display: none; }
+  .lesson-backdrop .question-bottom { min-height: 50px; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+  .lesson-backdrop .repeat-prompt,
+  .lesson-backdrop .hint-button { min-height: 44px; padding: 7px 11px; font-size: 14px; }
+  .lesson-backdrop .mic-optional { min-height: 44px; margin-top: 8px; padding: 7px 9px; font-size: 13px; }
+  .lesson-backdrop .mic-optional button { min-height: 44px; }
+  .lesson-backdrop .mic-optional small { font-size: 12px; }
 }
 
 @media (max-width: 620px) and (orientation: landscape) {
-  .lesson-backdrop .lesson-overlay { min-height: 100svh; height: auto; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
-  .lesson-stage-layout, .question-stage-layout { min-height: 320px; gap: 9px; }
-  .lesson-pet-side { min-height: 0; }
-  .question-main { padding: 10px; }
+  .lesson-backdrop .lesson-overlay {
+    min-height: 100svh;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .lesson-backdrop .lesson-top { height: 44px; grid-template-columns: 42px minmax(0, 1fr) 90px; gap: 6px; }
+  .lesson-backdrop .lesson-top > .overlay-close,
+  .lesson-backdrop .audio-round { width: 44px; height: 44px; }
+  .lesson-backdrop .lesson-header-center { min-height: 44px; }
+  .lesson-backdrop .lesson-progress-rail { margin: 3px 0 6px; }
+  .lesson-backdrop .lesson-stage-layout,
+  .lesson-backdrop .question-stage-layout { grid-template-columns: minmax(110px, .35fr) minmax(0, 1.65fr); gap: 8px; }
+  .lesson-backdrop .lesson-speech-bubble { min-height: 56px; padding: 6px 40px 6px 8px; }
+  .lesson-backdrop .speech-eyebrow { font-size: 9px; }
+  .lesson-backdrop .lesson-speech-bubble strong { font-size: 13px; }
+  .lesson-backdrop .lesson-speech-bubble small { font-size: 12px; }
+  .lesson-backdrop .speech-repeat { width: 40px; height: 40px; }
+  .lesson-backdrop .lesson-pet-ground { height: 34vh; min-height: 112px; }
+  .lesson-backdrop .lesson-pet-art { height: 32vh; }
+  .lesson-backdrop .pet-name-tag { padding: 3px 8px; font-size: 11px; }
+  .lesson-backdrop .lesson-scene-kicker { margin-bottom: 4px; }
+  .lesson-backdrop .teaching-word-card { min-height: 0; flex: 1 1 auto; }
+  .lesson-backdrop .teaching-art { height: 25vh; }
+  .lesson-backdrop .teaching-word-copy h1 { margin-top: 2px; font-size: 32px; }
+  .lesson-backdrop .teaching-word-copy p { font-size: 13px; }
+  .lesson-backdrop .lesson-footer-card { min-height: 48px; }
+  .lesson-backdrop .question-stage-layout { align-items: stretch; }
+  .lesson-backdrop .question-stage-layout .lesson-pet-ground { height: 31vh; min-height: 105px; }
+  .lesson-backdrop .question-stage-layout .lesson-pet-art { height: 29vh; }
+  .lesson-backdrop .question-main { min-height: 0; padding: 8px; overflow-y: auto; overscroll-behavior: contain; }
+  .lesson-backdrop .question-instruction h1 { margin: 3px 0 2px; font-size: 19px; }
+  .lesson-backdrop .question-instruction p { margin: 2px 0 3px; font-size: 13px; }
+  .lesson-backdrop .type-label { font-size: 10px; }
+  .lesson-backdrop .prompt-audio { min-height: 38px; padding: 5px 9px; font-size: 13px; }
+  .lesson-backdrop .answer-options { grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr)); gap: 6px; margin: 6px auto 4px; }
+  .lesson-backdrop .answer-option { min-height: 76px; padding: 5px 4px; gap: 4px; border-width: 2px; border-radius: 13px; }
+  .lesson-backdrop .answer-option strong { font-size: 14px; }
+  .lesson-backdrop .answer-option small { font-size: 12px; }
+  .lesson-backdrop .option-image { width: 48px; height: 48px; padding: 3px; border-radius: 12px; }
+  .lesson-backdrop .question-scene { height: 72px; min-height: 64px; margin-top: 4px; }
+  .lesson-backdrop .scene-object { width: 52px; height: 52px; min-height: 48px; }
+  .lesson-backdrop .scene-feature { width: 54px; height: 54px; }
+  .lesson-backdrop .story-strip { margin-top: 4px; }
+  .lesson-backdrop .story-strip button { height: 48px; min-height: 44px; }
+  .lesson-backdrop .sentence-frame { margin-top: 4px; padding: 6px 8px; font-size: 14px; }
+  .lesson-backdrop .sort-item-card { min-height: 44px; margin-top: 4px; padding: 3px 6px; grid-template-columns: 36px auto; }
+  .lesson-backdrop .sort-item-card img { width: 34px; height: 34px; }
+  .lesson-backdrop .phonics-card { min-height: 44px; margin-top: 4px; padding: 3px 7px; }
+  .lesson-backdrop .phonics-card strong { font-size: 20px; }
+  .lesson-backdrop .match-source { min-height: 44px; margin-top: 4px; }
+  .lesson-backdrop .action-stage { width: 96px; height: 60px; min-height: 52px; margin-top: 4px; }
+  .lesson-backdrop .action-stage .pet-image { width: 54px; height: 52px; }
+  .lesson-backdrop .counted-objects { min-height: 40px; }
+  .lesson-backdrop .counted-objects img { width: 20px; height: 20px; }
+  .lesson-backdrop .answer-feedback { min-height: 24px; font-size: 12px; }
+  .lesson-backdrop .question-bottom { min-height: 46px; gap: 6px; padding-top: 5px; }
+  .lesson-backdrop .repeat-prompt,
+  .lesson-backdrop .hint-button { min-height: 44px; padding: 6px 9px; font-size: 13px; }
+  .lesson-backdrop .question-bottom .primary-button { min-height: 44px; }
+  .lesson-backdrop .mic-optional { min-height: 42px; margin-top: 4px; padding: 4px 7px; font-size: 12px; }
+  .lesson-backdrop .mic-optional button { min-height: 40px; }
+  .lesson-backdrop .mic-optional small { font-size: 11px; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .lesson-backdrop .lesson-overlay {
+    height: 100dvh;
+    min-height: 0;
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .lesson-backdrop .lesson-stage-layout,
+  .lesson-backdrop .question-stage-layout { min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
+  .lesson-backdrop .lesson-stage-layout {
+    flex: 1 1 0;
+    row-gap: 5px;
+  }
+  .lesson-backdrop .teaching-main { min-height: 0; justify-content: center; gap: 4px; }
+  .lesson-backdrop .lesson-scene-kicker { min-height: 0; margin: 0; font-size: 11px; line-height: 1.15; }
+  .lesson-backdrop .lesson-scene-kicker b { padding: 3px 8px; font-size: 10px; }
+  .lesson-backdrop .teaching-word-card { min-height: clamp(118px, 34vh, 136px); border-width: 3px; border-radius: 18px; }
+  .lesson-backdrop .teaching-art { width: min(28vw, 220px); height: min(22vh, 86px); }
+  .lesson-backdrop .teaching-art img { width: min(100%, 80px); height: min(100%, 80px); }
+  .lesson-backdrop .teaching-word-audio { width: 44px; height: 44px; border-width: 2px; }
+  .lesson-backdrop .teaching-word-audio img { width: 20px; height: 20px; }
+  .lesson-backdrop .teaching-word-copy h1 { margin: 0; font-size: clamp(28px, 4.5vw, 36px); line-height: 1.05; }
+  .lesson-backdrop .teaching-word-copy p { margin-top: 1px; font-size: 14px; }
+  .lesson-backdrop .teaching-word-copy .listen-hint { margin-top: 2px; font-size: 13px; }
+  .lesson-backdrop .lesson-footer-card { height: 52px; min-height: 48px; margin: 0; padding: 4px 10px; }
+  .lesson-backdrop .lesson-next-button { min-height: 44px; font-size: 15px; }
+  .lesson-backdrop .question-stage-layout {
+    height: calc(100dvh - 84px);
+    flex: 0 0 auto;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .lesson-backdrop .lesson-pet-side { align-self: center; }
+  .lesson-backdrop .lesson-pet-ground { height: min(38vh, 205px); min-height: 105px; }
+  .lesson-backdrop .lesson-pet-art { height: min(36vh, 190px); }
+  .lesson-backdrop .question-stage-layout .lesson-pet-ground { height: min(33vh, 175px); min-height: 100px; }
+  .lesson-backdrop .question-stage-layout .lesson-pet-art { height: min(31vh, 162px); }
+  .lesson-backdrop .question-main { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+  .lesson-backdrop .question-body { min-height: 0; }
+  .lesson-backdrop .answer-feedback:empty { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-backdrop *,
+  .lesson-backdrop *::before,
+  .lesson-backdrop *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
