@@ -2,16 +2,14 @@ import process from 'node:process';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1];
-const isUserOrOrganizationSite = repositoryName?.endsWith('.github.io');
-const base = process.env.GITHUB_ACTIONS && repositoryName && !isUserOrOrganizationSite
-  ? '/' + repositoryName + '/'
-  : '/';
+const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'english-pet-world';
+const isUserOrOrganizationSite = repositoryName.endsWith('.github.io');
+const base = isUserOrOrganizationSite ? '/' : `/${repositoryName}/`;
 
-export default defineConfig({
-  base,
+export default defineConfig(({ command }) => ({
+  base: command === 'serve' ? '/' : base,
   plugins: [react()],
   test: {
     environment: 'jsdom',
   },
-});
+}));
