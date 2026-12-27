@@ -1,57 +1,76 @@
 import { useId } from 'react';
 
 const appearances = {
-  puppy: { light: '#ffd483', mid: '#ef982f', dark: '#bb5624', cream: '#fff1ce', line: '#a94d2c', inner: '#d87955' },
-  cat: { light: '#f4e8df', mid: '#afa29a', dark: '#62575c', cream: '#fff7ed', line: '#65565a', inner: '#e99d9a' },
-  rabbit: { light: '#fffdfa', mid: '#f3dcd8', dark: '#dfb8b4', cream: '#fff8f2', line: '#a7787c', inner: '#eea2a1' },
-  hamster: { light: '#ffdc9a', mid: '#e89b42', dark: '#b85d2c', cream: '#fff1d2', line: '#a4562c', inner: '#dc8c71' },
-  turtle: { light: '#a3e04b', mid: '#55ae3e', dark: '#287b43', cream: '#d4dc8e', line: '#286943', inner: '#9bdb4d' },
-  bird: { light: '#ffe56c', mid: '#ffbe2c', dark: '#e98719', cream: '#fff2aa', line: '#bd711c', inner: '#ffdf60' },
+  puppy: { light: '#ffe1a0', mid: '#eda045', shade: '#ca682d', dark: '#98502b', cream: '#fff4dc', line: '#99512f', ear: '#cc7651', accent: '#38afd0' },
+  cat: { light: '#fff5e9', mid: '#c1b5ab', shade: '#887c79', dark: '#62575a', cream: '#fff8ee', line: '#65565a', ear: '#df9294', accent: '#ed8d97' },
+  rabbit: { light: '#fffefa', mid: '#f6e6df', shade: '#dfc6bf', dark: '#b48780', cream: '#fff9f1', line: '#a77a79', ear: '#ef9da0', accent: '#df7180' },
+  hamster: { light: '#ffe8b6', mid: '#e9a654', shade: '#ca743b', dark: '#a7522d', cream: '#fff4da', line: '#9e562e', ear: '#d77b61', accent: '#e9a042' },
+  turtle: { light: '#b9ee63', mid: '#6fc24c', shade: '#489a43', dark: '#287041', cream: '#e8db99', line: '#286843', ear: '#73c94d', accent: '#f0bd54' },
+  bird: { light: '#fff08d', mid: '#ffca3f', shade: '#f1a721', dark: '#c87919', cream: '#fff5c7', line: '#b87520', ear: '#ffd654', accent: '#ed8922' },
 };
 
 const names = { puppy: '小狗', cat: '小猫', rabbit: '兔子', hamster: '仓鼠', turtle: '小乌龟', bird: '小鸟' };
 
-function Face({ species, state, palette, id }) {
+function Face({ species, state, palette }) {
   const sleeping = state === 'sleep';
-  const joyful = ['happy', 'celebrate', 'play'].includes(state);
-  const pupilColor = species === 'bird' ? '#4d3c2f' : '#252b35';
+  const surprised = state === 'surprised';
+  const joyful = ['happy', 'celebrate', 'play', 'eat', 'wash', 'comfort'].includes(state);
+  const eyeY = species === 'bird' ? 91 : 87;
 
   return (
     <g className="pet-face">
       {sleeping ? (
         <g fill="none" stroke={palette.line} strokeLinecap="round" strokeWidth="4">
-          <path d="M70 92q11 10 22 0" /><path d="M108 92q11 10 22 0" />
+          <path d="M67 89q12 11 24 0" /><path d="M109 89q12 11 24 0" />
         </g>
       ) : joyful ? (
         <g fill="none" stroke={palette.line} strokeLinecap="round" strokeWidth="4.5">
-          <path d="M69 91q11-14 22 0" /><path d="M109 91q11-14 22 0" />
+          <path d="M67 88q12-15 24 0" /><path d="M109 88q12-15 24 0" />
         </g>
       ) : (
         <g>
-          <ellipse cx="80" cy="88" rx="10" ry="14" fill={pupilColor} />
-          <ellipse cx="120" cy="88" rx="10" ry="14" fill={pupilColor} />
-          <ellipse cx="77" cy="83" rx="3.4" ry="5" fill="#fff" />
-          <ellipse cx="117" cy="83" rx="3.4" ry="5" fill="#fff" />
-          <circle cx="84" cy="94" r="2.1" fill="#fff" opacity=".92" />
-          <circle cx="124" cy="94" r="2.1" fill="#fff" opacity=".92" />
+          <ellipse cx="79" cy={eyeY} rx={surprised ? 13 : 11} ry={surprised ? 16 : 14} fill="#563c31" />
+          <ellipse cx="121" cy={eyeY} rx={surprised ? 13 : 11} ry={surprised ? 16 : 14} fill="#563c31" />
+          <ellipse cx="76" cy={eyeY - 5} rx="4" ry="5.5" fill="#fff" />
+          <ellipse cx="118" cy={eyeY - 5} rx="4" ry="5.5" fill="#fff" />
+          <circle cx="84" cy={eyeY + 5} r="2" fill="#fff" opacity=".95" />
+          <circle cx="126" cy={eyeY + 5} r="2" fill="#fff" opacity=".95" />
+          {surprised && <g fill="none" stroke={palette.line} strokeLinecap="round" strokeWidth="2.4"><path d="M68 67q10-5 17-1" /><path d="M115 66q8-5 17 1" /></g>}
         </g>
       )}
-      {species !== 'bird' && species !== 'turtle' && <g fill="#fa8e90" opacity=".72"><ellipse cx="58" cy="111" rx="10" ry="6" /><ellipse cx="142" cy="111" rx="10" ry="6" /></g>}
-      {species === 'turtle' ? (
-        <path d="M96 101l10 8-10 8-10-8z" fill="#f2b970" stroke={palette.line} strokeWidth="2.2" strokeLinejoin="round" />
-      ) : species === 'bird' ? (
-        <path d="M91 104q9-6 18 0l-9 13z" fill="#ef8b1e" stroke="#b96a20" strokeWidth="2" strokeLinejoin="round" />
-      ) : species === 'rabbit' ? (
-        <path d="M100 100q6 0 7 5-3 5-7 5-4 0-7-5 1-5 7-5z" fill="#dc8b94" />
-      ) : (
-        <ellipse cx="100" cy="104" rx="7.5" ry="5.5" fill={species === 'cat' ? '#df8588' : '#694038'} />
+
+      {species !== 'bird' && species !== 'turtle' && (
+        <g fill="#f58d91" opacity=".68"><ellipse cx="58" cy="108" rx="10" ry="6" /><ellipse cx="142" cy="108" rx="10" ry="6" /></g>
       )}
-      <path d={sleeping ? 'M100 112q-8 10-16 2' : joyful ? 'M100 110q-8 14-17 1m17-1q8 14 17 1' : 'M100 109v5q-7 8-14 1m14-1q7 8 14 1'} fill="none" stroke={palette.line} strokeLinecap="round" strokeWidth="2.8" />
-      {species === 'cat' && <g fill="none" stroke="#77696a" strokeLinecap="round" strokeWidth="3"><path d="M62 78l14 7" /><path d="M64 87l12 4" /><path d="M138 78l-14 7" /><path d="M136 87l-12 4" /></g>}
-      {species === 'hamster' && <path d="M92 124q8-6 16 0v6q-8 5-16 0z" fill="#fff" opacity=".88" />}
-      {species === 'rabbit' && <path d="M92 122q8-8 16 0-1 10-8 10-7 0-8-10z" fill="#fff" stroke="#e7c3bd" strokeWidth="1.6" />}
-      {species === 'puppy' && <path d="M78 119q22 16 44 0" fill="none" stroke="#d17a38" strokeWidth="2.4" opacity=".75" />}
-      <ellipse cx="65" cy="54" rx="15" ry="25" fill={'url(#' + id + '-shine)'} opacity=".65" />
+
+      {species === 'puppy' && (
+        <g>
+          <ellipse cx="91" cy="112" rx="16" ry="11" fill="#fff1d9" opacity=".9" />
+          <ellipse cx="109" cy="112" rx="16" ry="11" fill="#fff1d9" opacity=".9" />
+          <path d="M88 105q12-7 24 0" fill="none" stroke="#fff9e8" strokeWidth="2.4" strokeLinecap="round" opacity=".9" />
+        </g>
+      )}
+
+      {species === 'bird' ? (
+        <path d="M91 105q9-6 18 0l-9 14z" fill="#ed8b20" stroke="#bd711f" strokeWidth="2.2" strokeLinejoin="round" />
+      ) : species === 'turtle' ? (
+        <path d="M94 104l7 6-7 6-7-6z" fill="#f4ba5c" stroke={palette.line} strokeWidth="2" strokeLinejoin="round" />
+      ) : (
+        <ellipse cx="100" cy="103" rx={species === 'puppy' ? 7.5 : 6} ry="5" fill={species === 'puppy' ? '#54372f' : palette.accent} stroke={species === 'puppy' ? '#54372f' : palette.line} strokeWidth="1.4" />
+      )}
+
+      {surprised ? (
+        <ellipse cx="100" cy="120" rx="7" ry="10" fill="#75433b" />
+      ) : sleeping ? (
+        <path d="M100 111q-7 8-14 2" fill="none" stroke={palette.line} strokeWidth="2.5" strokeLinecap="round" />
+      ) : (
+        <path d={joyful ? 'M100 111q-9 14-18 1m18-1q9 14 18 1' : 'M100 110v5q-7 8-14 1m14-1q7 8 14 1'} fill="none" stroke={palette.line} strokeLinecap="round" strokeWidth="2.7" />
+      )}
+
+      {species === 'cat' && <g fill="none" stroke="#78696a" strokeLinecap="round" strokeWidth="2.2"><path d="M60 102l15 2m-15 6 14-1m51-5 15-2m-14 8 14 1" /></g>}
+      {(species === 'rabbit' || species === 'hamster') && <path d="M93 124q7-7 14 0v8q-7 5-14 0z" fill="#fff8ee" stroke="#d8b2a9" strokeWidth="1.3" />}
+      {species === 'puppy' && <path d="M82 126q18 8 36 0" fill="none" stroke="#d88b4c" strokeWidth="2.2" opacity=".8" />}
+      <path d="M66 52q9-15 20-17" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".7" />
     </g>
   );
 }
@@ -59,74 +78,94 @@ function Face({ species, state, palette, id }) {
 export function PetArtwork({ species = 'puppy', state = 'idle', className = '', label }) {
   const id = useId().replace(/:/g, '');
   const palette = appearances[species] || appearances.puppy;
-  const sleepy = state === 'sleep';
+  const isSleeping = state === 'sleep';
 
   return (
     <svg className={'pet-image pet-illustration pet-' + species + ' pet-state-' + state + ' ' + className} viewBox="0 0 200 200" role="img" aria-label={label || names[species] || '宠物伙伴'}>
       <defs>
-        <radialGradient id={id + '-body'} cx="31%" cy="19%" r="87%"><stop stopColor={palette.light} /><stop offset=".5" stopColor={palette.mid} /><stop offset="1" stopColor={palette.dark} /></radialGradient>
-        <radialGradient id={id + '-face'} cx="32%" cy="18%" r="90%"><stop stopColor={palette.light} /><stop offset=".65" stopColor={palette.mid} /><stop offset="1" stopColor={palette.dark} /></radialGradient>
-        <linearGradient id={id + '-cream'} x1="0" x2="0.4" y1="0" y2="1"><stop stopColor="#fffdf4" /><stop offset="1" stopColor={palette.cream} /></linearGradient>
-        <radialGradient id={id + '-shine'}><stop stopColor="#fff" stopOpacity=".82" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
-        <filter id={id + '-shadow'} x="-40%" y="-30%" width="180%" height="190%"><feGaussianBlur stdDeviation="4" /></filter>
+        <radialGradient id={id + '-fur'} cx="30%" cy="17%" r="88%"><stop stopColor={palette.light} /><stop offset=".42" stopColor={palette.mid} /><stop offset=".78" stopColor={palette.shade} /><stop offset="1" stopColor={palette.dark} /></radialGradient>
+        <radialGradient id={id + '-face'} cx="30%" cy="16%" r="92%"><stop stopColor={palette.light} /><stop offset=".56" stopColor={palette.mid} /><stop offset="1" stopColor={palette.shade} /></radialGradient>
+        <linearGradient id={id + '-cream'} x1=".1" y1="0" x2=".65" y2="1"><stop stopColor="#fffef8" /><stop offset="1" stopColor={palette.cream} /></linearGradient>
+        <linearGradient id={id + '-shell'} x1=".15" y1="0" x2=".75" y2="1"><stop stopColor="#c2ec66" /><stop offset=".55" stopColor="#7bc34a" /><stop offset="1" stopColor="#367948" /></linearGradient>
+        <radialGradient id={id + '-glow'}><stop stopColor="#fff" stopOpacity=".82" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+        <filter id={id + '-blur'} x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="4" /></filter>
+        <filter id={id + '-lift'} x="-20%" y="-20%" width="140%" height="155%"><feDropShadow dx="0" dy="2" stdDeviation="2.2" floodColor="#60432d" floodOpacity=".2" /></filter>
       </defs>
-      <ellipse cx="101" cy="183" rx="48" ry="8" fill="#274e3d" opacity=".22" filter={'url(#' + id + '-shadow)'} />
-      {species === 'cat' && <path d="M139 145q43-7 33-50-5-21-25-17-14 4-6 17 8 10 12 20 4 15-16 22z" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" strokeLinecap="round" />}
-      {species === 'puppy' && <path d="M135 137q25 8 23-9-2-10-15-7" fill="none" stroke={palette.dark} strokeWidth="9" strokeLinecap="round" />}
 
-      {species === 'bird' ? (
-        <g>
-          <path d="M71 146l-17 22 24-4 11 14 9-30zM127 146l17 22-24-4-11 14-9-30z" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" strokeLinejoin="round" />
-          <ellipse cx="100" cy="139" rx="42" ry="39" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" />
-          <ellipse cx="100" cy="151" rx="25" ry="21" fill={'url(#' + id + '-cream)'} />
-          <path d="M72 67q-17-31 1-40 21 10 23 35M128 67q17-31-1-40-21 10-23 35" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" strokeLinejoin="round" />
-          <ellipse cx="100" cy="86" rx="43" ry="40" fill={'url(#' + id + '-face)'} stroke={palette.line} strokeWidth="3" />
-          <Face species={species} state={state} palette={palette} id={id} />
-          <path d="M82 174l-5 8m41-8 5 8" stroke="#d77818" strokeWidth="5" strokeLinecap="round" />
+      <ellipse cx="100" cy="183" rx="48" ry="8" fill="#38563d" opacity=".23" filter={'url(#' + id + '-blur)'} />
+
+      {species === 'puppy' && <path d="M137 142q24 9 23-7-1-9-13-8" fill="none" stroke={palette.dark} strokeWidth="9" strokeLinecap="round" />}
+      {species === 'cat' && <path d="M134 145q38 8 35-25-2-19-18-17-13 2-7 14 9 15 1 19-4 2-11 1z" fill="none" stroke={palette.dark} strokeWidth="8" strokeLinecap="round" />}
+      {species === 'rabbit' && <ellipse cx="132" cy="156" rx="16" ry="12" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.2" />}
+
+      {species === 'turtle' ? (
+        <g filter={'url(#' + id + '-lift)'}>
+          <path d="M62 125q-9 18-17 20 0 13 15 12 13-1 17-16m61-16q9 18 17 20 0 13-15 12-13-1-17-16" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.8" strokeLinejoin="round" />
+          <ellipse cx="100" cy="131" rx="47" ry="34" fill={'url(#' + id + '-shell)'} stroke="#286843" strokeWidth="3.2" />
+          <path d="M100 98v66M57 127q21 7 43 3 24 4 43-4M68 107q10 15 32 22 21-8 31-22M69 151q13-14 31-22 20 9 31 22" fill="none" stroke="#387a43" strokeWidth="3.2" strokeLinecap="round" opacity=".88" />
+          <path d="M72 115q-6 9-5 19m63-18q6 9 5 19" fill="none" stroke="#b5e76a" strokeWidth="2" strokeLinecap="round" opacity=".8" />
+          <ellipse cx="100" cy="151" rx="29" ry="20" fill={'url(#' + id + '-cream)'} stroke="#9d9e5b" strokeWidth="2" />
+          <path d="M83 144q17 9 34 0m-31 12q14 8 28 1" fill="none" stroke="#c3b36f" strokeWidth="1.5" opacity=".75" />
+          <ellipse cx="100" cy="93" rx="39" ry="36" fill={'url(#' + id + '-face)'} stroke={palette.line} strokeWidth="3" />
+          <ellipse cx="71" cy="146" rx="10" ry="6" fill={'url(#' + id + '-glow)'} opacity=".65" />
+          <Face species={species} state={state} palette={palette} />
         </g>
-      ) : species === 'turtle' ? (
-        <g>
-          <ellipse cx="100" cy="140" rx="47" ry="31" fill="#438d3d" stroke={palette.line} strokeWidth="3" />
-          <path d="M60 126q-1-48 41-58 44 4 46 58-37 28-87 0z" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="4" />
-          <path d="M101 71l-1 78M61 111l82 0M73 88l28 16 30-17M72 137l29-18 28 18" fill="none" stroke="#286b3d" strokeWidth="4" opacity=".9" />
-          <path d="M72 144q-21 7-21 23 10 11 27 1m53-24q21 7 21 23-10 11-27 1" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" strokeLinecap="round" />
-          <ellipse cx="101" cy="108" rx="34" ry="32" fill={'url(#' + id + '-face)'} stroke={palette.line} strokeWidth="3" />
-          <Face species={species} state={state} palette={palette} id={id} />
+      ) : species === 'bird' ? (
+        <g filter={'url(#' + id + '-lift)'}>
+          <path d="M73 129q-21 10-24 31 18 2 33-15m45-16q21 10 24 31-18 2-33-15" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.5" strokeLinejoin="round" />
+          <ellipse cx="100" cy="143" rx="42" ry="36" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="3" />
+          <ellipse cx="100" cy="155" rx="25" ry="20" fill={'url(#' + id + '-cream)'} />
+          <path d="M72 68q-10-28 4-33 17 8 21 28m31 5q10-28-4-33-17 8-21 28" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.8" strokeLinejoin="round" />
+          <path d="M89 55q-5-24 5-29 10 15 5 30m10-1q1-24 12-27 7 17-3 31" fill={palette.accent} stroke={palette.line} strokeWidth="2" strokeLinejoin="round" />
+          <ellipse cx="100" cy="88" rx="42" ry="40" fill={'url(#' + id + '-face)'} stroke={palette.line} strokeWidth="3" />
+          <path d="M85 177l-4 5m34-5 4 5" stroke="#d8831c" strokeWidth="4.5" strokeLinecap="round" />
+          <Face species={species} state={state} palette={palette} />
         </g>
       ) : (
-        <g>
+        <g filter={'url(#' + id + '-lift)'}>
+          <ellipse cx="100" cy="144" rx={species === 'hamster' ? 44 : 41} ry="35" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="3" />
+          <ellipse cx="76" cy="165" rx="15" ry="8.5" fill={'url(#' + id + '-cream)'} stroke={palette.line} strokeWidth="1.8" />
+          <ellipse cx="124" cy="165" rx="15" ry="8.5" fill={'url(#' + id + '-cream)'} stroke={palette.line} strokeWidth="1.8" />
+          <path d="M75 164q6 4 12 0m29 0q6 4 12 0" fill="none" stroke="#d3b59b" strokeWidth="1.3" strokeLinecap="round" />
+
           {species === 'rabbit' ? (
             <g>
-              <path d="M82 70Q47 5 64 6q27 0 35 62M118 70q35-65 18-64-27 0-35 62" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" />
-              <path d="M82 57Q64 17 68 18q18 5 24 41M118 57q18-40 14-39-18 5-24 41" fill={palette.inner} opacity=".9" />
+              <path d="M82 67Q48 3 64 5q27 2 37 61M118 67q34-64 18-62-27 2-37 61" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="3" strokeLinejoin="round" />
+              <path d="M82 53Q67 17 68 18q18 7 24 39m26-4q15-36 14-35-18 7-24 39" fill={palette.ear} opacity=".88" />
+              <path d="M90 48q10-11 20 0" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".82" />
             </g>
           ) : species === 'cat' ? (
             <g>
-              <path d="M59 79l4-49q3-12 13-2l25 25M141 79l-4-49q-3-12-13-2l-25 25" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" strokeLinejoin="round" />
-              <path d="M67 58l1-16q1-7 7-2l14 13M133 58l-1-16q-1-7-7-2l-14 13" fill={palette.inner} opacity=".94" />
+              <path d="M58 79l4-49q3-13 14-3l27 27m39 25-4-49q-3-13-14-3l-27 27" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="3" strokeLinejoin="round" />
+              <path d="M67 58l1-17q2-8 8-2l15 14m42 5-1-17q-2-8-8-2l-15 14" fill={palette.ear} opacity=".9" />
+              <path d="M70 47q10 7 16 13m44-13q-10 7-16 13" fill="none" stroke="#fff" strokeWidth="2.5" opacity=".72" />
+            </g>
+          ) : species === 'hamster' ? (
+            <g>
+              <ellipse cx="62" cy="65" rx="14" ry="17" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.5" />
+              <ellipse cx="138" cy="65" rx="14" ry="17" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.5" />
+              <ellipse cx="62" cy="66" rx="7" ry="9" fill={palette.ear} /><ellipse cx="138" cy="66" rx="7" ry="9" fill={palette.ear} />
             </g>
           ) : (
             <g>
-              <ellipse cx="56" cy="81" rx="20" ry="31" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="2.5" transform="rotate(-24 56 81)" />
-              <ellipse cx="144" cy="81" rx="20" ry="31" fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="2.5" transform="rotate(24 144 81)" />
-              <ellipse cx="56" cy="82" rx="10" ry="18" fill={palette.inner} opacity=".8" transform="rotate(-24 56 82)" />
-              <ellipse cx="144" cy="82" rx="10" ry="18" fill={palette.inner} opacity=".8" transform="rotate(24 144 82)" />
+              <path d="M68 62Q42 55 43 82q1 29 23 31 12-16 5-51z" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.8" strokeLinejoin="round" />
+              <path d="M132 62q26-7 25 20-1 29-23 31-12-16-5-51z" fill={'url(#' + id + '-fur)'} stroke={palette.line} strokeWidth="2.8" strokeLinejoin="round" />
+              <path d="M58 73q-8 7-4 20 3 8 10 9m78-29q8 7 4 20-3 8-10 9" fill="none" stroke={palette.ear} strokeWidth="4" strokeLinecap="round" opacity=".76" />
             </g>
           )}
-          <ellipse cx="101" cy="144" rx={species === 'hamster' ? 43 : 39} ry={species === 'hamster' ? 37 : 34} fill={'url(#' + id + '-body)'} stroke={palette.line} strokeWidth="3" />
-          <ellipse cx="78" cy="165" rx="14" ry="8" fill={'url(#' + id + '-cream)'} stroke={palette.line} strokeWidth="1.5" />
-          <ellipse cx="124" cy="165" rx="14" ry="8" fill={'url(#' + id + '-cream)'} stroke={palette.line} strokeWidth="1.5" />
-          <circle cx="101" cy="85" r="46" fill={'url(#' + id + '-face)'} stroke={palette.line} strokeWidth="3" />
-          {species === 'hamster' && <g><circle cx="61" cy="111" r="14" fill={'url(#' + id + '-cream)'} /><circle cx="141" cy="111" r="14" fill={'url(#' + id + '-cream)'} /></g>}
-          {species === 'puppy' && <path d="M70 129q31 11 62 0" fill="none" stroke="#c77835" strokeWidth="2.4" opacity=".7" />}
-          {species === 'cat' && <g fill="none" stroke="#766a68" strokeLinecap="round" strokeWidth="3"><path d="M69 62l8 11m-12-1 10 10m46-20-8 11m12-1-10 10" /></g>}
-          <Face species={species} state={state} palette={palette} id={id} />
-          {species === 'puppy' && <g><path d="M65 139q36 21 72 0l-4 12q-34 18-64 0z" fill="#39afd3" stroke="#187da0" strokeWidth="2" /><circle cx="101" cy="154" r="7" fill="#ffd14b" stroke="#bd7929" strokeWidth="2" /></g>}
-          {species === 'rabbit' && <path d="M92 62q9 6 18 0l-1 12q-8 5-16 0z" fill="#e7576d" stroke="#ba3e58" strokeWidth="2" />}
+
+          <circle cx="100" cy="86" r="46" fill={'url(#' + id + '-face)'} stroke={palette.line} strokeWidth="3" />
+          {species === 'puppy' && <path d="M97 43q5-3 8 1l-4 23-5-7z" fill="#fff3d7" opacity=".9" />}
+          {species === 'cat' && <g fill="none" stroke="#766a6b" strokeWidth="4" strokeLinecap="round"><path d="M93 47l-5 8m12-9-2 10m11-9 5 8" /><path d="M66 82l9 5m51-5-9 5" opacity=".85" /></g>}
+          {species === 'hamster' && <g><ellipse cx="61" cy="108" rx="18" ry="15" fill={'url(#' + id + '-cream)'} stroke="#d49a69" strokeWidth="1.5" /><ellipse cx="139" cy="108" rx="18" ry="15" fill={'url(#' + id + '-cream)'} stroke="#d49a69" strokeWidth="1.5" /><circle cx="69" cy="109" r="1.4" fill="#d18b67"/><circle cx="131" cy="109" r="1.4" fill="#d18b67"/></g>}
+          {species === 'puppy' && <g><path d="M73 132q27 14 54 0l-3 12q-24 12-48 0z" fill={palette.accent} stroke="#2389a5" strokeWidth="2" /><circle cx="100" cy="145" r="7" fill="#ffd14e" stroke="#be7c2e" strokeWidth="1.8" /></g>}
+          {species === 'rabbit' && <path d="M91 62q9 8 18 0l-1 11q-8 5-16 0z" fill="#dc7180" stroke="#b85868" strokeWidth="1.5" />}
+          <Face species={species} state={state} palette={palette} />
         </g>
       )}
-      <ellipse cx="74" cy="47" rx="15" ry="8" fill={'url(#' + id + '-shine)'} transform="rotate(-36 74 47)" />
-      {sleepy && <text x="148" y="42" className="pet-sleep-z">z</text>}
+
+      <ellipse cx="82" cy="58" rx="13" ry="7" fill={'url(#' + id + '-glow)'} transform="rotate(-34 82 58)" opacity=".72" />
+      {isSleeping && <text x="151" y="39" className="pet-sleep-z" fill="#fff" stroke="#76a6d7" strokeWidth="1.1">z</text>}
     </svg>
   );
 }
