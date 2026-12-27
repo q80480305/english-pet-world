@@ -160,3 +160,76 @@
 }
 
 @media (prefers-reduced-motion: reduce) { .parent-bar-track i, .parent-switch i { transition: none; } }
+
+.parent-reset-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 14px 0 0;
+  border-top: 1px solid #edf1e8;
+}
+.parent-reset-setting h3 { margin: 0; color: #765e52; font-size: 13px; }
+.parent-reset-setting p { max-width: 430px; margin: 4px 0 0; color: #887f76; font-size: 11px; line-height: 1.45; }
+.parent-reset-setting .parent-reset-button { min-height: 44px; flex: 0 0 auto; padding: 0 15px; border: 1px solid #e8c7b8; border-radius: 12px; background: #fff2ea; color: #a45e4b; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
+.parent-reset-setting .parent-reset-button:hover { background: #ffe8dd; }
+
+@media (max-width: 620px) {
+  .parent-studio { padding: 16px 12px max(32px, env(safe-area-inset-bottom)); }
+  .parent-back { min-height: 46px; font-size: 14px; }
+  .parent-kicker, .parent-eyebrow { font-size: 11px; }
+  .parent-intro h1 { font-size: 28px; }
+  .parent-intro p { max-width: none; font-size: 13px; line-height: 1.45; }
+  .parent-overview-card { min-height: 88px; padding: 12px; }
+  .parent-overview-card > span { font-size: 11px; }
+  .parent-overview-card > strong { font-size: 23px; }
+  .parent-overview-card > strong small { font-size: 12px; }
+  .parent-overview-card > small { font-size: 10px; line-height: 1.35; }
+  .parent-card { padding: 16px 14px; }
+  .parent-card-heading { gap: 10px; }
+  .parent-card-heading h2 { font-size: 17px; line-height: 1.25; }
+  .parent-card-heading p { font-size: 12px; line-height: 1.45; }
+  .parent-day-value { font-size: 10px; }
+  .parent-day-label { font-size: 11px; }
+  .parent-time-note { font-size: 11px; line-height: 1.45; }
+  .parent-difficulty legend { font-size: 13px; }
+  .parent-difficulty-options { gap: 6px; }
+  .parent-difficulty-options button { min-height: 70px; padding: 9px 7px; }
+  .parent-difficulty-options strong { font-size: 13px; }
+  .parent-difficulty-options small { font-size: 10px; line-height: 1.35; }
+  .parent-range { margin-top: 17px; font-size: 13px; line-height: 1.35; }
+  .parent-range input { height: 24px; margin: 7px 0 0; }
+  .parent-range > small { font-size: 10px; line-height: 1.35; }
+  .parent-setting-row { min-height: 60px; gap: 10px; padding: 9px 1px; }
+  .parent-setting-copy strong { font-size: 13px; }
+  .parent-setting-copy small { font-size: 11px; line-height: 1.35; }
+  .parent-switch { width: 48px; height: 28px; padding: 3px; }
+  .parent-switch i { width: 22px; height: 22px; }
+  .parent-switch.is-on i { transform: translateX(20px); }
+  .parent-pending-badge { font-size: 11px; }
+  .parent-book-status strong { font-size: 14px; line-height: 1.3; }
+  .parent-book-status p, .parent-book-checklist ul { font-size: 12px; line-height: 1.45; }
+  .parent-book-checklist > strong, .parent-demo-order > div:first-child strong { font-size: 12px; }
+  .parent-demo-order > div:first-child span, .parent-demo-lesson > span { font-size: 10px; }
+  .parent-demo-lesson { min-height: 42px; }
+  .parent-demo-lesson i { width: 26px; height: 26px; font-size: 10px; }
+  .parent-demo-lesson strong { font-size: 12px; }
+  .parent-skill-list > div, .parent-skill-list strong { font-size: 12px; line-height: 1.4; }
+  .parent-empty-state { font-size: 12px; line-height: 1.5; }
+  .parent-mistake-list article { gap: 7px 9px; padding: 11px; }
+  .parent-mistake-list article strong { font-size: 12px; }
+  .parent-mistake-list article small, .parent-mistake-list article > span, .parent-mistake-list article > b { font-size: 10px; }
+  .parent-storage-status strong { font-size: 12px; }
+  .parent-storage-status small { font-size: 10px; line-height: 1.35; }
+  .parent-data-actions button { min-height: 46px; padding: 0 13px; font-size: 12px; }
+  .parent-reset-setting { align-items: stretch; flex-direction: column; gap: 10px; margin-top: 15px; padding-top: 13px; }
+  .parent-reset-setting h3 { font-size: 14px; }
+  .parent-reset-setting p { max-width: none; font-size: 12px; line-height: 1.45; }
+  .parent-reset-setting .parent-reset-button { min-height: 48px; width: 100%; font-size: 14px; }
+  .parent-resources-card > p, .parent-resource-links a { font-size: 12px; line-height: 1.5; }
+  .parent-gate-card { margin-top: 32px; padding: 25px 18px; }
+  .parent-gate-card h1 { font-size: 25px; }
+  .parent-gate-card > p { font-size: 13px; line-height: 1.45; }
+  .parent-gate-submit { min-height: 50px; font-size: 14px; }
+}

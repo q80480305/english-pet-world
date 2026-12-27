@@ -334,3 +334,44 @@
   .care-scene-pet, .care-scene-word-art img, .care-scene-pet-sparkle, .care-scene-option.is-hinted { animation: none; }
   .care-scene-close, .care-scene-main-button, .care-scene-option { transition: none; }
 }
+
+@media (max-width: 680px) {
+  .care-scene-header { min-height: 62px; padding-right: 12px; padding-left: 12px; }
+  .care-scene-close, .care-scene-header-sun { flex-basis: 44px; width: 44px; height: 44px; border-width: 2px; }
+  .care-scene-stage-title { padding: 7px 13px; }
+  .care-scene-stage-title strong { font-size: 16px; }
+  .care-scene-stage-title small { font-size: 11px; }
+  .care-scene-layout { min-height: calc(100dvh - 62px); gap: 12px; padding-right: 12px; padding-left: 12px; }
+  .care-scene-pet-area { height: clamp(200px, 34vh, 290px); }
+  .care-scene-bubble { width: min(300px, 77%); min-height: 92px; padding: 12px 13px 10px 24px; }
+  .care-scene-bubble strong { font-size: 14px; line-height: 1.3; }
+  .care-scene-bubble small { font-size: 11px; line-height: 1.3; }
+  .care-scene-repeat { min-height: 40px; padding: 7px 9px; font-size: 11px; }
+  .care-scene-repeat img, .care-scene-play-prompt img, .care-scene-speak-action img { width: 19px; height: 19px; }
+  .care-scene-learning-card, .care-scene-choice-panel, .care-scene-action-panel { padding: 17px 15px 18px; }
+  .care-scene-card-ribbon { padding: 7px 10px; font-size: 10px; }
+  .care-scene-word-art { width: 118px; height: 118px; }
+  .care-scene-word-en { font-size: 32px; }
+  .care-scene-word-zh { font-size: 14px; }
+  .care-scene-word-hint { margin: 7px auto 10px; font-size: 12px; line-height: 1.35; }
+  .care-scene-main-button { min-height: 52px; margin-top: 10px; padding: 0 16px; font-size: 14px; }
+  .care-scene-mini-icon { flex-basis: 48px; width: 48px; height: 48px; }
+  .care-scene-eyebrow { font-size: 10px; }
+  .care-scene-panel-heading h1 { font-size: 19px; }
+  .care-scene-panel-heading p { font-size: 12px; line-height: 1.35; }
+  .care-scene-play-prompt, .care-scene-speak-action { min-height: 44px; padding: 7px 11px; font-size: 12px; }
+  .care-scene-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .care-scene-option { min-height: 126px; gap: 4px; padding: 10px 6px 8px; }
+  .care-scene-option-number { width: 23px; height: 23px; font-size: 11px; }
+  .care-scene-option img { width: 61px; height: 61px; }
+  .care-scene-option strong { font-size: 13px; line-height: 1.2; }
+  .care-scene-option small { font-size: 11px; line-height: 1.2; }
+  .care-scene-soft-hint { min-height: 20px; margin-top: 7px; font-size: 11px; line-height: 1.35; }
+  .care-scene-action-playfield { grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+  .care-scene-action-pedestal, .care-scene-target-orbit { width: 88px; height: 88px; }
+  .care-scene-target-orbit { font-size: 36px; }
+  .care-scene-action-item strong, .care-scene-target strong { font-size: 13px; line-height: 1.25; }
+  .care-scene-action-item small, .care-scene-target small { font-size: 10px; }
+  .care-scene-action-arrow { font-size: 24px; }
+  .care-scene-success-line { min-height: 20px; font-size: 12px; }
+}

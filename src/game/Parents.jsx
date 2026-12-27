@@ -82,6 +82,13 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
           <SettingSwitch label="轻声提醒" description="显示饥饿、休息等温和提醒" checked={settings.remindersEnabled !== false} onChange={(value) => setSetting('remindersEnabled', value)} />
           <SettingSwitch label="麦克风跟读" description="可选功能，关闭时课程仍可完成" checked={Boolean(settings.microphoneEnabled)} onChange={(value) => setSetting('microphoneEnabled', value)} />
         </div>
+        <section className="parent-reset-setting" aria-labelledby="parent-reset-heading">
+          <div>
+            <h3 id="parent-reset-heading">重新开始游戏</h3>
+            <p>清除本设备上的宠物、学习记录和设置，然后重新领养宠物。</p>
+          </div>
+          <button type="button" className="parent-reset-button" aria-label="重置游戏并清除本设备存档" onClick={onReset}>重置游戏</button>
+        </section>
       </section>
 
       <section className="parent-card parent-textbook-card">
@@ -103,7 +110,7 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
       <section className="parent-card parent-save-card">
         <div className="parent-card-heading"><span className="parent-heading-icon">⌂</span><div><h2>本地存档</h2><p>游戏进度保存在当前浏览器的本设备中。</p></div></div>
         <div className={'parent-storage-status ' + (storageHealth.status === 'error' || saveMessage ? 'has-error' : '')}><i /><div><strong>{saveMessage || storageHealth.message || (storageHealth.backend === 'indexeddb' ? 'IndexedDB 正常保存' : '浏览器本地存储')}</strong><small>{storageHealth.savedAt ? '最近保存 ' + new Date(storageHealth.savedAt).toLocaleString('zh-CN') : '首次保存将在游戏进度变更后进行'}</small></div></div>
-        <div className="parent-data-actions"><button type="button" onClick={onExport}>导出存档 JSON <span>↓</span></button><button type="button" className="parent-reset-button" onClick={onReset}>清除本设备存档</button></div>
+        <div className="parent-data-actions"><button type="button" onClick={onExport}>导出存档 JSON <span>↓</span></button></div>
       </section>
       <section className="parent-card parent-resources-card">
         <div className="parent-card-heading"><span className="parent-heading-icon">✧</span><div><h2>课程与资源说明</h2><p>当前内容等待真实教材信息再做映射。</p></div></div>

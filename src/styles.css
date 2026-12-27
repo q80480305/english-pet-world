@@ -909,3 +909,105 @@ body {
   .app-page-home .home-dashboard .learn-card, .app-page-home .home-dashboard .needs-card { min-height: 115px; }
   .app-page-home .home-dashboard .care-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+/* Phone readability pass. Keep labels and touch targets comfortably legible. */
+@media (max-width: 620px) {
+  .app-shell:not(.app-page-home) .main-area { padding-bottom: max(78px, calc(72px + env(safe-area-inset-bottom))); }
+  .app-shell:not(.app-page-home) .topbar { height: 64px; }
+  .mobile-nav { height: max(72px, calc(66px + env(safe-area-inset-bottom))); padding: 6px 5px max(7px, env(safe-area-inset-bottom)); }
+  .mobile-nav button { min-height: 54px; gap: 3px; font-size: 11px; }
+  .mobile-nav button .icon { width: 22px; height: 22px; }
+  .app-shell:not(.app-page-home) .main-area > .page { min-height: calc(100dvh - 64px); padding: 15px 12px 34px; }
+  .app-shell:not(.app-page-home) .page-heading { min-height: 74px; gap: 10px; padding: 11px 12px; }
+  .app-shell:not(.app-page-home) .page-heading h1 { padding: 7px 12px 8px; font-size: 21px; }
+  .app-shell:not(.app-page-home) .page-heading p { max-width: none; font-size: 13px; line-height: 1.45; }
+  .app-shell:not(.app-page-home) .page-heading .eyebrow { font-size: 10px; }
+  .app-page-learn .curriculum-warning strong, .app-page-learn .review-banner strong { font-size: 14px; }
+  .app-page-learn .curriculum-warning p, .app-page-learn .review-banner small, .app-page-learn .lesson-footnote { font-size: 12px; line-height: 1.45; }
+  .app-page-learn .unit-heading > div:first-child > span { font-size: 10px; }
+  .app-page-learn .unit-heading h2 { font-size: 20px; }
+  .app-page-learn .unit-heading p { font-size: 12px; line-height: 1.4; }
+  .app-page-learn .lesson-row { min-height: 100px; padding: 10px; gap: 9px; }
+  .app-page-learn .lesson-copy { min-width: 0; }
+  .app-page-learn .lesson-copy > span { font-size: 10px; }
+  .app-page-learn .lesson-copy h3 { font-size: 15px; line-height: 1.25; }
+  .app-page-learn .lesson-copy p { max-width: none; font-size: 12px; line-height: 1.4; }
+  .app-page-learn .lesson-row > button { min-width: 74px; min-height: 44px; padding: 8px; font-size: 12px; }
+  .app-page-shop .shop-tabs { gap: 8px; }
+  .app-page-shop .shop-tabs button { min-height: 44px; padding: 9px 13px; font-size: 13px; }
+  .app-page-shop .shop-item { min-height: 240px; }
+  .app-page-shop .shop-item-copy { padding: 10px; }
+  .app-page-shop .shop-item-copy > span { font-size: 10px; }
+  .app-page-shop .shop-item-copy h3 { font-size: 15px; line-height: 1.25; }
+  .app-page-shop .shop-item-copy p { font-size: 12px; line-height: 1.4; }
+  .app-page-shop .shop-item-copy button { min-height: 44px; margin-top: 10px; padding: 8px; font-size: 12px; }
+  .app-page-wardrobe .wardrobe-preview { min-height: 395px; }
+  .app-page-wardrobe .wardrobe-name strong, .app-page-wardrobe .wardrobe-title h2 { font-size: 18px; }
+  .app-page-wardrobe .wardrobe-name span, .app-page-wardrobe .wardrobe-title > span { font-size: 11px; }
+  .app-page-wardrobe .pet-selector { gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .app-page-wardrobe .pet-selector button { min-height: 44px; padding: 7px 9px; font-size: 12px; }
+  .app-page-wardrobe .wardrobe-item { min-height: 66px; }
+  .app-page-wardrobe .wardrobe-item strong { font-size: 14px; }
+  .app-page-wardrobe .wardrobe-item small, .app-page-wardrobe .wardrobe-item > span { font-size: 12px; }
+  .app-page-collection .word-card { min-height: 168px; }
+  .app-page-collection .word-card > strong { font-size: 14px; }
+  .app-page-collection .word-card > small { font-size: 12px; }
+  .app-page-collection .word-sound { font-size: 11px; }
+  .app-page-home .home-world-title { max-width: 185px; }
+  .app-page-home .home-world-title strong { font-size: 17px; }
+  .app-page-home .home-world-title small { font-size: 10px; }
+  .app-page-home .home-world-callout { max-width: 160px; padding: 8px 10px; font-size: 12px; line-height: 1.3; }
+  .app-page-home .home-world-bubble { max-width: 158px; padding: 10px 11px; font-size: 12px; line-height: 1.35; }
+  .app-page-home .home-world-bubble small { font-size: 11px; }
+  .app-page-home .home-world-actions { bottom: 10px; gap: 6px; }
+  .app-page-home .home-world-actions button { min-height: 64px; padding: 7px 3px; font-size: 12px; line-height: 1.2; }
+  .app-page-home .home-world-actions .icon { width: 22px; height: 22px; }
+  .app-page-home .home-dashboard { gap: 10px; padding-right: 11px; padding-left: 11px; }
+  .app-page-home .home-dashboard .learn-card h2 { font-size: 19px; line-height: 1.25; }
+  .app-page-home .home-dashboard .learn-card p { font-size: 13px; line-height: 1.4; }
+  .app-page-home .home-dashboard .learn-cta { min-height: 44px; padding: 10px 12px; font-size: 13px; }
+  .app-page-home .home-dashboard .needs-card .card-title-row h2 { font-size: 17px; }
+  .app-page-home .home-dashboard .need-chip { min-height: 34px; font-size: 12px; }
+  .app-page-home .home-dashboard .need-invite { min-height: 44px; padding: 9px 10px; font-size: 12px; line-height: 1.35; }
+  .app-page-home .home-dashboard .section-heading h2 { font-size: 19px; }
+  .app-page-home .home-dashboard .section-note { font-size: 11px; }
+  .app-page-home .home-dashboard .care-section { padding: 15px 13px; }
+  .app-page-home .home-dashboard .care-grid { gap: 8px; }
+  .app-page-home .home-dashboard .care-tile { min-height: 82px; gap: 7px; padding: 8px 6px; }
+  .app-page-home .home-dashboard .care-art { width: 42px; height: 42px; }
+  .app-page-home .home-dashboard .care-art img { width: 32px; height: 32px; }
+  .app-page-home .home-dashboard .care-tile strong { font-size: 12px; line-height: 1.25; }
+  .app-page-home .home-dashboard .care-tile small { display: block; margin-top: 2px; font-size: 10px; }
+  .app-page-home .home-dashboard .extra-care-row { gap: 5px; flex-wrap: wrap; }
+  .app-page-home .home-dashboard .extra-care-row button { min-height: 44px; padding: 8px 6px; font-size: 11px; }
+  .app-page-home .home-dashboard .bottom-strip { min-height: 62px; padding: 8px 10px; }
+  .app-page-home .home-dashboard .strip-label { display: block; font-size: 11px; }
+  .app-page-home .home-dashboard .pet-switcher { gap: 6px; }
+  .app-page-home .home-dashboard .pet-switcher button { width: 42px; height: 42px; }
+  .app-page-home .home-dashboard .progress-link { gap: 7px; }
+  .app-page-home .home-dashboard .progress-link small { font-size: 11px; }
+  .app-page-home .home-dashboard .progress-link strong { font-size: 12px; }
+}
+
+@media (max-width: 420px) {
+  .app-page-home .home-world-title { max-width: 165px; }
+  .app-page-home .home-world-bubble { max-width: 145px; }
+  .app-page-home .home-world-actions button { font-size: 11px; }
+  .app-page-home .home-dashboard .care-tile { min-height: 78px; }
+  .app-page-home .home-dashboard .care-tile strong { font-size: 11px; }
+  .app-page-home .home-dashboard .strip-label { display: none; }
+}
+
+@media (max-width: 620px) {
+  .lesson-backdrop .question-instruction h1 { font-size: clamp(18px, 5vw, 22px); }
+  .lesson-backdrop .question-instruction p { font-size: 12px; line-height: 1.35; }
+  .lesson-backdrop .type-label { font-size: 10px; }
+  .lesson-backdrop .prompt-audio { min-height: 42px; padding: 7px 10px; font-size: 12px; }
+  .lesson-backdrop .answer-option { min-height: 112px; }
+  .lesson-backdrop .answer-option strong { font-size: 14px; line-height: 1.2; }
+  .lesson-backdrop .answer-option small { font-size: 12px; line-height: 1.2; }
+  .lesson-backdrop .sentence-frame { font-size: 14px; }
+  .lesson-backdrop .answer-feedback { font-size: 13px; }
+  .lesson-backdrop .repeat-prompt, .lesson-backdrop .hint-button { min-height: 42px; font-size: 11px; }
+  .lesson-backdrop .mic-optional { min-height: 42px; font-size: 11px; }
+}

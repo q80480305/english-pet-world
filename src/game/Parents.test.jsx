@@ -29,7 +29,7 @@ describe('parent space', () => {
     expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('普通');
   });
 
-  it('passes parent setting, export and reset actions through their existing callbacks', async () => {
+  it('keeps reset available in parent settings and passes actions through their callbacks', async () => {
     const onSetting = vi.fn();
     const onExport = vi.fn();
     const onReset = vi.fn();
@@ -46,9 +46,13 @@ describe('parent space', () => {
     await act(async () => { mute.click(); });
     expect(onSetting).toHaveBeenCalledWith('muted', true);
 
+    const resetButton = container.querySelector('.parent-settings-card .parent-reset-button');
+    expect(resetButton?.textContent).toContain('重置游戏');
+    expect(container.querySelector('.parent-reset-setting')?.textContent).toContain('清除本设备上的宠物、学习记录和设置');
+
     await act(async () => {
       [...container.querySelectorAll('button')].find((button) => button.textContent.includes('导出存档')).click();
-      [...container.querySelectorAll('button')].find((button) => button.textContent.includes('清除本设备')).click();
+      resetButton.click();
     });
     expect(onExport).toHaveBeenCalledOnce();
     expect(onReset).toHaveBeenCalledOnce();
