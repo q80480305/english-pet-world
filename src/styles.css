@@ -1047,6 +1047,33 @@ body {
   .app-page-learn .lesson-copy h3 { font-size: 16px; }
   .app-page-learn .lesson-copy p { font-size: 13px; }
   .app-page-learn .lesson-row > button { min-width: 82px; min-height: 48px; font-size: 14px; }
+
+  .app-shell.app-page-wardrobe .main-area > .page { min-height: calc(100dvh - 64px); padding: 8px 16px 68px; }
+  .app-shell.app-page-wardrobe .page-heading { min-height: 0; margin-bottom: 8px; padding: 7px 12px; }
+  .app-shell.app-page-wardrobe .page-heading h1 { padding: 4px 9px 5px; font-size: 18px; }
+  .app-shell.app-page-wardrobe .page-heading p, .app-shell.app-page-wardrobe .page-heading .eyebrow { display: none; }
+  .app-shell.app-page-wardrobe .wardrobe-layout { height: max(124px, calc(100dvh - 205px)); min-height: 124px; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 10px; }
+  .app-shell.app-page-wardrobe .wardrobe-preview { min-height: 0; display: grid; grid-template-columns: minmax(110px, .95fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 9px; }
+  .app-shell.app-page-wardrobe .wardrobe-mirror { width: 100%; height: 100%; min-height: 0; grid-row: 1 / span 2; border-width: 7px; }
+  .app-shell.app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 100%; height: 100%; max-height: 100%; }
+  .app-shell.app-page-wardrobe .wardrobe-name { align-self: end; margin: 0; text-align: left; }
+  .app-shell.app-page-wardrobe .wardrobe-name strong { font-size: 16px; }
+  .app-shell.app-page-wardrobe .wardrobe-name span { font-size: 11px; }
+  .app-shell.app-page-wardrobe .pet-selector { align-self: start; flex-wrap: wrap; justify-content: flex-start; gap: 4px; margin: 0; }
+  .app-shell.app-page-wardrobe .pet-selector button { min-height: 44px; padding: 4px 6px; font-size: 12px; }
+  .app-shell.app-page-wardrobe .pet-selector button > .pet-portrait { width: 30px; height: 30px; }
+  .app-shell.app-page-wardrobe .wardrobe-items { min-height: 0; overflow-y: auto; padding: 11px; }
+  .app-shell.app-page-wardrobe .wardrobe-title > span { font-size: 10px; }
+  .app-shell.app-page-wardrobe .wardrobe-title h2 { margin: 3px 0 6px; font-size: 17px; }
+  .app-shell.app-page-wardrobe .wardrobe-item { min-height: 58px; gap: 8px; margin-bottom: 6px; padding: 6px; }
+  .app-shell.app-page-wardrobe .wardrobe-item > img { width: 42px; height: 42px; }
+  .app-shell.app-page-wardrobe .wardrobe-item strong { font-size: 13px; }
+  .app-shell.app-page-wardrobe .wardrobe-item small, .app-shell.app-page-wardrobe .wardrobe-item > span { font-size: 11px; }
+  .app-shell.app-page-wardrobe .empty-wardrobe { padding: 8px 5px; }
+  .app-shell.app-page-wardrobe .empty-wardrobe > div { width: 42px; height: 42px; border-radius: 14px; font-size: 24px; }
+  .app-shell.app-page-wardrobe .empty-wardrobe h3 { margin: 6px 0 3px; font-size: 13px; }
+  .app-shell.app-page-wardrobe .empty-wardrobe p { font-size: 12px; line-height: 1.3; }
+  .app-shell.app-page-wardrobe .empty-wardrobe span { margin-top: 5px; font-size: 10px; }
 }
 
 @media (max-width: 520px) {
@@ -1099,6 +1126,18 @@ body {
 .pet-portrait[data-species="hamster"] .pet-portrait-accessory { top: 30%; width: 38%; }
 .pet-portrait[data-species="turtle"] .pet-portrait-accessory { top: 40%; width: 30%; }
 .pet-portrait[data-species="bird"] .pet-portrait-accessory { top: 29%; width: 34%; }
+/* Keep the accessory sized to the contained square portrait when its parent is
+   wider or taller than the pet image, as in the home and care scenes. */
+@supports (width: 1cqh) {
+  .pet-portrait { container-type: size; }
+  .pet-portrait-accessory { width: min(42cqh, 42cqw); }
+  .pet-portrait[data-species="puppy"] .pet-portrait-accessory,
+  .pet-portrait[data-species="cat"] .pet-portrait-accessory { width: min(40cqh, 40cqw); }
+  .pet-portrait[data-species="rabbit"] .pet-portrait-accessory { width: min(36cqh, 36cqw); }
+  .pet-portrait[data-species="hamster"] .pet-portrait-accessory { width: min(38cqh, 38cqw); }
+  .pet-portrait[data-species="turtle"] .pet-portrait-accessory { width: min(30cqh, 30cqw); }
+  .pet-portrait[data-species="bird"] .pet-portrait-accessory { width: min(34cqh, 34cqw); }
+}
 .wardrobe-mirror .wardrobe-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
 .pet-selector button { overflow: visible; }
 .pet-selector .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }

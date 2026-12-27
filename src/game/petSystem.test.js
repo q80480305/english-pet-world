@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPet, getPetInteractionNeed, satisfyPetNeed, tickPetNeeds } from './petSystem.js';
+import { choosePetCosmetic, createPet, getPetInteractionNeed, satisfyPetNeed, tickPetNeeds } from './petSystem.js';
 
 describe('pet needs', () => {
   it('changes only during active, visible play', () => {
@@ -29,5 +29,15 @@ describe('pet needs', () => {
     const dressed = satisfyPetNeed(pet, 'dressUp', 10_000);
     expect(dressed.dressUpInterest.state).toBe('casual');
     expect(dressed.needs.hunger).toBe(pet.needs.hunger);
+  });
+
+  it('replaces the worn accessory when switching back to a previously equipped item', () => {
+    const pet = createPet('puppy', undefined, 0);
+    const withBlueHat = choosePetCosmetic(pet, 'hat-blue', 1);
+    const withRedHat = choosePetCosmetic(withBlueHat, 'hat-red', 2);
+    const backToBlueHat = choosePetCosmetic(withRedHat, 'hat-blue', 3);
+
+    expect(withRedHat.equippedCosmetics).toEqual(['hat-red']);
+    expect(backToBlueHat.equippedCosmetics).toEqual(['hat-blue']);
   });
 });

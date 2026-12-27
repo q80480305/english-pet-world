@@ -505,7 +505,23 @@ export default function App() {
     window.setTimeout(() => { purchaseLockRef.current = false; }, 0);
     notify(item.zh + ' 已加入收藏！');
   };
-  const equip = (item) => { if (activePet) { updatePet(activePet.id, (pet) => choosePetCosmetic(pet, item.id)); notify(item.zh + ' 已穿戴。'); } };
+  const equip = (item) => {
+    if (!activePet) return;
+    if (item.category !== 'dress' || !snapshot.inventory.items.includes(item.id)) {
+      notify('先在商店购买这件装扮。');
+      return;
+    }
+    updateSnapshot((current) => {
+      if (!current.inventory.items.includes(item.id)) return current;
+      return {
+        ...current,
+        pets: current.pets.map((pet) => pet.id === activePet.id
+          ? choosePetCosmetic(pet, item.id)
+          : pet),
+      };
+    });
+    notify(item.zh + ' 已穿戴。');
+  };
   const toggleSetting = (key, value) => updateSnapshot((current) => {
     if (key === 'selectedTextbookCandidate') {
       return { ...current, textbook: { ...current.textbook, selectedCandidateId: value || null, confirmed: false } };

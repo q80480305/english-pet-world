@@ -230,9 +230,9 @@ export function triggerDressUpInterest(pet, now = Date.now()) {
 export function choosePetCosmetic(pet, cosmeticId, now = Date.now()) {
   if (!cosmeticId) throw new TypeError('cosmeticId is required');
   const next = copyPet(pet);
-  if (!next.equippedCosmetics.includes(cosmeticId)) {
-    next.equippedCosmetics.push(cosmeticId);
-  }
+  // Cosmetics currently use one wearable slot. Replacing the array ensures
+  // equipping a previously worn item makes it the active one again.
+  next.equippedCosmetics = [cosmeticId];
   next.dressUpInterest = { state: 'casual', lastPromptAt: now };
   next.affection = Math.min(100, (Number(next.affection) || 0) + 2);
   next.animationState = 'happy';
