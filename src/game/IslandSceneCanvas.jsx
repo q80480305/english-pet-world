@@ -540,7 +540,13 @@ function createIslandScene(Phaser, variant) {
     create() {
       const name = backdropName(variant);
       const externalKey = 'world-' + name;
-      if (this.textures.exists(externalKey)) paintBackdrop(this, externalKey, variant);
+      if (this.textures.exists(externalKey)) {
+        paintBackdrop(this, externalKey, variant);
+        // Keep a foreground companion over the supplied cove illustration.
+        // The reference scene pairs the child with the pet, so the island
+        // should still feel inhabited when the optional background is used.
+        if (variant === 'home' || variant === 'plaza') addChildCompanion(this);
+      }
       else if (name !== 'cove') {
         const generatedKey = drawRoomBackdropCanvas(this, variant);
         if (generatedKey) paintBackdrop(this, generatedKey, variant);
