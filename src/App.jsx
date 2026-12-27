@@ -568,7 +568,7 @@ export default function App() {
   return <div className={'app-shell app-page-' + page} style={sceneStyle}>
     <aside className="sidebar">
       <div className="brand-mark"><span className="brand-paw">🐾</span><div><strong>萌宠乐园</strong><small>ENGLISH PET WORLD</small></div></div>
-      <div className="sidebar-pet"><PetImage pet={activePet} /><div><strong>{activePet?.name}</strong><small>{PET_SPECIES[activePet?.species]?.name}</small></div></div>
+      <div className="sidebar-pet"><PetPortrait pet={activePet} state="idle" /><div><strong>{activePet?.name}</strong><small>{PET_SPECIES[activePet?.species]?.name}</small></div></div>
       <nav aria-label="主导航">{NAV_ITEMS.map(([id, label, icon]) => <button key={id} className={'nav-button ' + (page === id ? 'active' : '')} onClick={() => setPage(id)}><Icon name={icon} /><span>{label}</span></button>)}</nav>
       <button className="parent-nav" onClick={openParent}><Icon name="parents" /><span>家长区</span></button>
       <div className="sidebar-note"><span>🌱</span><p>慢慢来，每个<br />新词都值得庆祝。</p></div>
@@ -621,7 +621,7 @@ function HomePage({ pet, pets, wallet, progress, summary, showScene = true, onSw
         {showScene && <IslandSceneCanvas className="home-world-scene" species={pet?.species} state={pet?.animationState || 'idle'} label="海岛乐园" variant="home" />}
         <div className="home-world-top">
           <div className="home-player-chip">
-            <PetImage pet={pet} state="idle" />
+            <PetPortrait pet={pet} state="idle" />
             <span><strong>{pet?.name}</strong><small>⭐ Lv.1</small></span>
           </div>
         </div>
@@ -664,7 +664,7 @@ function HomePage({ pet, pets, wallet, progress, summary, showScene = true, onSw
       <section className="bottom-strip">
         <div className="pet-switcher">
           <span className="strip-label">我的伙伴</span>
-          {pets.map((item) => <button key={item.id} className={item.id === pet?.id ? 'chosen' : ''} onClick={() => onSwitchPet(item.id)}><PetImage pet={item} state="idle" /></button>)}
+          {pets.map((item) => <button key={item.id} className={item.id === pet?.id ? 'chosen' : ''} onClick={() => onSwitchPet(item.id)}><PetPortrait pet={item} state="idle" /></button>)}
           <button className="add-pet" aria-label="去商店找新伙伴" onClick={() => onGo('shop')}>+</button>
         </div>
         <button className="progress-link" onClick={onParent}><span className="progress-star">✦</span><span><small>我的学习旅程</small><strong>{summary.mastered} 个词已经掌握</strong></span><b>→</b></button>

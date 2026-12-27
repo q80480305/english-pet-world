@@ -428,6 +428,26 @@
   .care-scene-action-item small, .care-scene-target small { font-size: 12px; }
 }
 
+@media (max-width: 360px) and (orientation: portrait) {
+  .care-scene-header { min-height: 58px; padding: 6px 10px; }
+  .care-scene-layout { min-height: calc(100dvh - 58px); gap: 8px; padding-right: 10px; padding-left: 10px; }
+  .care-scene-pet-area { height: 138px; }
+  .care-scene-bubble { width: min(192px, 64%); min-height: 84px; padding: 10px 9px 8px 20px; }
+  .care-scene-pet { width: min(56%, 190px); height: 94%; }
+  .care-scene-learning-card, .care-scene-choice-panel, .care-scene-action-panel { padding: 13px 12px 14px; }
+  .care-scene-card-ribbon { padding-top: 5px; padding-bottom: 5px; }
+  .care-scene-word-art { width: 96px; height: 96px; margin-top: 4px; margin-bottom: 4px; }
+  .care-scene-word-en { font-size: 27px; }
+  .care-scene-word-zh { margin-top: 3px; font-size: 13px; }
+  .care-scene-word-hint { margin: 5px auto 8px; }
+  .care-scene-main-button { min-height: 50px; margin-top: 6px; }
+  .care-scene-options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+  .care-scene-option { min-height: 106px; padding: 7px 3px 6px; }
+  .care-scene-option img { width: 44px; height: 44px; }
+  .care-scene-option strong { font-size: 13px; line-height: 1.15; }
+  .care-scene-option small { font-size: 12px; line-height: 1.15; }
+}
+
 @media (max-height: 560px) and (orientation: landscape) {
   .care-scene-root {
     overflow-y: auto;

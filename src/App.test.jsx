@@ -166,7 +166,7 @@ describe('game entry and lesson loop', () => {
     expect(blueItem).toBeTruthy();
     await click(blueItem);
     expect(blueItem.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('src')).toContain('blue-hat');
+    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('data-asset-key')).toBe('blue-hat');
 
     await click(buttonWithText(container, '小商店'));
     const redCard = [...container.querySelectorAll('.shop-item')].find((card) => card.querySelector('h3')?.textContent.includes('红色帽子'));
@@ -178,20 +178,20 @@ describe('game entry and lesson loop', () => {
     let redItem = [...container.querySelectorAll('.wardrobe-item')].find((item) => item.textContent.includes('红色帽子'));
     await click(redItem);
     expect(redItem.getAttribute('aria-pressed')).toBe('true');
-    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('src')).toContain('red-hat');
+    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('data-asset-key')).toBe('red-hat');
 
     blueItem = [...container.querySelectorAll('.wardrobe-item')].find((item) => item.textContent.includes('蓝色帽子'));
     await click(blueItem);
     expect(blueItem.getAttribute('aria-pressed')).toBe('true');
     expect(redItem.getAttribute('aria-pressed')).toBe('false');
-    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('src')).toContain('blue-hat');
+    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('data-asset-key')).toBe('blue-hat');
 
     for (const species of ['cat', 'rabbit', 'hamster', 'turtle', 'bird']) {
       await click(buttonWithText(container.querySelector('.pet-selector'), species));
       expect(container.querySelector('.wardrobe-pet')?.getAttribute('data-species')).toBe(species);
       const purchasedBlueHat = [...container.querySelectorAll('.wardrobe-item')].find((item) => item.textContent.includes('蓝色帽子'));
       await click(purchasedBlueHat);
-      expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('src')).toContain('blue-hat');
+      expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('data-asset-key')).toBe('blue-hat');
     }
   });
 });
