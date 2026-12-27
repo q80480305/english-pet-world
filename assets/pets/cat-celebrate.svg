@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <defs><radialGradient id="fur" cx="35%" cy="20%" r="85%"><stop stop-color="#FFE9B7"/><stop offset=".5" stop-color="#F3BE6C"/><stop offset="1" stop-color="#CC8045"/></radialGradient><radialGradient id="furLight" cx="42%" cy="25%"><stop stop-color="#FFFDF0"/><stop offset="1" stop-color="#F5D39C"/></radialGradient><linearGradient id="furDeep" x2="1" y2="1"><stop stop-color="#C9824C"/><stop offset="1" stop-color="#885038"/></linearGradient></defs>
   <title id="title">Cat celebrate</title>
   <style>
-    .pet { transform-box: fill-box; transform-origin: center; animation: petBounce .7s ease-in-out infinite; }
+    .pet { filter: drop-shadow(0 4px 3px rgba(96,67,48,.17)); transform-box: fill-box; transform-origin: center; animation: petBounce .7s ease-in-out infinite; }
     @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
     @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
     @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
@@ -12,9 +13,9 @@
   </style>
   <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
   <g class="pet">
-    <path d="M60 67 L61 24 Q82 36 87 55 Z" fill="#A96842"/><path d="M140 67 L139 24 Q118 36 113 55 Z" fill="#A96842"/><path d="M66 57 L66 35 L80 52 Z" fill="#E5947F"/><path d="M134 57 L134 35 L120 52 Z" fill="#E5947F"/>
-    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#F0B866"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#F9D9A4"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#F9D9A4"/>
-    <circle cx="100" cy="84" r="46" fill="#F0B866" stroke="#A96842" stroke-width="3"/>
+    <path d="M60 67 L61 24 Q82 36 87 55 Z" fill="url(#furDeep)"/><path d="M140 67 L139 24 Q118 36 113 55 Z" fill="url(#furDeep)"/><path d="M66 57 L66 35 L80 52 Z" fill="#E5947F"/><path d="M134 57 L134 35 L120 52 Z" fill="#E5947F"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="url(#fur)"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="url(#furLight)"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="url(#furLight)"/>
+    <circle cx="100" cy="84" r="46" fill="url(#fur)" stroke="#A96842" stroke-width="3"/>
     <path d="M80 65 Q100 79 120 65" fill="none" stroke="#A96842" stroke-width="3" stroke-linecap="round"/>
     <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><path d="M91 99 L100 106 L109 99 Z" fill="#E5947F"/><path d="M100 106 Q93 116 85 111 M100 106 Q107 116 115 111" fill="none" stroke="#A96842" stroke-width="3" stroke-linecap="round"/><path d="M72 103 L48 98 M73 110 L49 114 M128 103 L152 98 M127 110 L151 114" stroke="#A96842" stroke-width="2" stroke-linecap="round"/>
     <path d="M49 39 l4 10 l11 1 l-8 7 l2 11 l-9 -6 l-9 6 l2 -11 l-8 -7 l11 -1 Z" fill="#F6C94C" stroke="#D7A32D" stroke-width="2"/><path d="M151 39 l4 10 l11 1 l-8 7 l2 11 l-9 -6 l-9 6 l2 -11 l-8 -7 l11 -1 Z" fill="#F6C94C" stroke="#D7A32D" stroke-width="2"/><circle cx="46" cy="112" r="4" fill="#F29EB2"/><circle cx="155" cy="111" r="4" fill="#7BC5DF"/>

@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <defs><radialGradient id="fur" cx="35%" cy="20%" r="85%"><stop stop-color="#C6F288"/><stop offset=".55" stop-color="#72CF75"/><stop offset="1" stop-color="#35995E"/></radialGradient><radialGradient id="furLight" cx="42%" cy="24%"><stop stop-color="#F5F8A8"/><stop offset="1" stop-color="#A7D378"/></radialGradient></defs>
   <title id="title">Turtle play</title>
   <style>
-    .pet { transform-box: fill-box; transform-origin: center; animation: petBounce .8s ease-in-out infinite; }
+    .pet { filter: drop-shadow(0 4px 3px rgba(96,67,48,.17)); transform-box: fill-box; transform-origin: center; animation: petBounce .8s ease-in-out infinite; }
     @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
     @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
     @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
@@ -13,10 +14,10 @@
   <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
   <g class="pet">
     
-    <ellipse cx="100" cy="137" rx="45" ry="31" fill="#80C68D"/><path d="M67 132 Q100 111 133 132" fill="none" stroke="#3D8460" stroke-width="3" opacity=".45"/>
-    <circle cx="100" cy="81" r="36" fill="#80C68D" stroke="#3D8460" stroke-width="3"/>
-    <circle cx="136" cy="78" r="3" fill="#B8DE91"/><circle cx="64" cy="78" r="3" fill="#B8DE91"/>
-    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><ellipse cx="100" cy="123" rx="32" ry="29" fill="#3D8460"/><ellipse cx="100" cy="121" rx="25" ry="22" fill="#B8DE91"/><path d="M100 99 L100 143 M78 121 L122 121 M83 105 L117 137 M117 105 L83 137" stroke="#3D8460" stroke-width="2" opacity=".6"/><ellipse cx="100" cy="81" rx="35" ry="32" fill="#80C68D" stroke="#3D8460" stroke-width="3"/><path d="M91 97 Q100 104 109 97" fill="none" stroke="#3D8460" stroke-width="3" stroke-linecap="round"/><ellipse cx="85" cy="82" rx="5" ry="6" fill="#2D3748"/><ellipse cx="115" cy="82" rx="5" ry="6" fill="#2D3748"/><circle cx="83" cy="80" r="1.5" fill="white"/><circle cx="113" cy="80" r="1.5" fill="white"/>
+    <ellipse cx="100" cy="137" rx="45" ry="31" fill="url(#fur)"/><path d="M67 132 Q100 111 133 132" fill="none" stroke="#3D8460" stroke-width="3" opacity=".45"/>
+    <circle cx="100" cy="81" r="36" fill="url(#fur)" stroke="#3D8460" stroke-width="3"/>
+    <circle cx="136" cy="78" r="3" fill="url(#furLight)"/><circle cx="64" cy="78" r="3" fill="url(#furLight)"/>
+    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><ellipse cx="100" cy="123" rx="32" ry="29" fill="#3D8460"/><ellipse cx="100" cy="121" rx="25" ry="22" fill="url(#furLight)"/><path d="M100 99 L100 143 M78 121 L122 121 M83 105 L117 137 M117 105 L83 137" stroke="#3D8460" stroke-width="2" opacity=".6"/><ellipse cx="100" cy="81" rx="35" ry="32" fill="url(#fur)" stroke="#3D8460" stroke-width="3"/><path d="M91 97 Q100 104 109 97" fill="none" stroke="#3D8460" stroke-width="3" stroke-linecap="round"/><ellipse cx="85" cy="82" rx="5" ry="6" fill="#2D3748"/><ellipse cx="115" cy="82" rx="5" ry="6" fill="#2D3748"/><circle cx="83" cy="80" r="1.5" fill="white"/><circle cx="113" cy="80" r="1.5" fill="white"/>
     <circle cx="155" cy="148" r="17" fill="#F7C75F" stroke="#C58A31" stroke-width="3"/><path d="M143 141 Q155 149 167 141 M155 131 Q148 148 155 165" fill="none" stroke="#FFF4D2" stroke-width="3"/><path d="M35 151 H51 M39 143 L52 147" stroke="#95B7CF" stroke-width="3" stroke-linecap="round"/>
   </g>
 </svg>
