@@ -1,4 +1,5 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
+import { petSpriteAsset } from '../assets/manifest.js';
 
 const appearances = {
   puppy: { light: '#ffe1a0', mid: '#eda045', shade: '#ca682d', dark: '#98502b', cream: '#fff4dc', line: '#99512f', ear: '#cc7651', accent: '#38afd0' },
@@ -95,11 +96,18 @@ function RenderDetails({ species, palette }) {
 
 export function PetArtwork({ species = 'puppy', state = 'idle', className = '', label }) {
   const id = useId().replace(/:/g, '');
+  const spriteUrl = petSpriteAsset(species, state);
+  const [failedSpriteUrl, setFailedSpriteUrl] = useState('');
   const palette = appearances[species] || appearances.puppy;
   const isSleeping = state === 'sleep';
+  const imageClass = 'pet-image pet-illustration pet-' + species + ' pet-state-' + state + ' ' + className;
+
+  if (failedSpriteUrl !== spriteUrl) {
+    return <img className={imageClass} src={spriteUrl} alt={label || names[species] || '宠物伙伴'} onError={() => setFailedSpriteUrl(spriteUrl)} />;
+  }
 
   return (
-    <svg className={'pet-image pet-illustration pet-' + species + ' pet-state-' + state + ' ' + className} viewBox="0 0 200 200" role="img" aria-label={label || names[species] || '宠物伙伴'}>
+    <svg className={imageClass} viewBox="0 0 200 200" role="img" aria-label={label || names[species] || '宠物伙伴'}>
       <defs>
         <radialGradient id={id + '-fur'} cx="30%" cy="17%" r="88%"><stop stopColor={palette.light} /><stop offset=".42" stopColor={palette.mid} /><stop offset=".78" stopColor={palette.shade} /><stop offset="1" stopColor={palette.dark} /></radialGradient>
         <radialGradient id={id + '-face'} cx="30%" cy="16%" r="92%"><stop stopColor={palette.light} /><stop offset=".56" stopColor={palette.mid} /><stop offset="1" stopColor={palette.shade} /></radialGradient>

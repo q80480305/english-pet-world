@@ -1,4 +1,12 @@
+import { questions as demoQuestions } from '../content/demoCurriculum.js';
+
 const REVIEW_INTERVALS_MS = [0, 15 * 60 * 1000, 24 * 60 * 60 * 1000, 3 * 24 * 60 * 60 * 1000, 7 * 24 * 60 * 60 * 1000, 14 * 24 * 60 * 60 * 1000];
+const QUESTION_EASE_ORDER = {
+  listen_pick: 0, look_listen: 0, speak_repeat: 0,
+  match: 1, find_it: 1, action_game: 1,
+  sort: 2, count_choose: 2, odd_one_out: 2, sentence_builder: 2, phonics_sound: 2,
+  story_check: 3,
+};
 export const DAILY_COIN_CAP = 70;
 export const CARE_REWARD_COOLDOWN_MS = 15 * 60 * 1000;
 
@@ -8,6 +16,7 @@ export function createInitialProgress() {
     claimedLessonRewards: [],
     rewardedQuestionIds: [],
     currentLessonId: null,
+    currentSession: null,
     vocabulary: {},
     mistakes: [],
     reviewQueue: [],
@@ -16,6 +25,12 @@ export function createInitialProgress() {
     careRewardAt: {},
     skillPerformance: {},
   };
+}
+
+export function beginLearningSession(progress) {
+  const next = structuredClone(progress);
+  next.sessionId = (Number(next.sessionId) || 0) + 1;
+  return next;
 }
 
 export function grantCoins(wallet, amount, now = Date.now()) {
@@ -65,9 +80,15 @@ export function recordAnswer(progress, question, { correct, hinted = false, sele
   }
 
   if (correct) {
-    next.reviewQueue = next.reviewQueue.filter((item) => !vocabularyIds.includes(item.vocabularyId));
-    const previousMistake = [...next.mistakes].reverse().find((item) => item.questionId === question.id && !item.resolved);
-    if (previousMistake) Object.assign(previousMistake, { resolved: true, resolvedAt: now, reviewLevel: 1, nextReviewAt: now + REVIEW_INTERVALS_MS[1] });
+    const targetIds = new Set(vocabularyIds);
+    const resolvedVocabularyIds = new Set(vocabularyIds);
+    for (const mistake of next.mistakes) {
+      if (mistake.resolved || !mistake.vocabularyIds?.some((id) => targetIds.has(id))) continue;
+      Object.assign(mistake, { resolved: true, resolvedAt: now, reviewLevel: 1, nextReviewAt: now + REVIEW_INTERVALS_MS[1] });
+      for (const id of mistake.vocabularyIds || []) resolvedVocabularyIds.add(id);
+    }
+    const stillMistakenVocabularyIds = new Set(next.mistakes.filter((mistake) => !mistake.resolved).flatMap((mistake) => mistake.vocabularyIds || []));
+    next.reviewQueue = next.reviewQueue.filter((item) => !resolvedVocabularyIds.has(item.vocabularyId) || stillMistakenVocabularyIds.has(item.vocabularyId));
   } else {
     const existing = next.mistakes.find((item) => item.questionId === question.id && !item.resolved);
     const record = {
@@ -97,6 +118,28 @@ export function recordAnswer(progress, question, { correct, hinted = false, sele
   return next;
 }
 
+export function findRelatedRetryQuestion(question, questionBank = demoQuestions) {
+  if (!question?.vocabularyIds?.length) return null;
+  const currentEase = QUESTION_EASE_ORDER[question.type] ?? 1;
+  const currentDifficulty = Number(question.difficulty) || 1;
+  const targetVocabularyIds = new Set(question.vocabularyIds);
+  return (questionBank || [])
+    .filter((candidate) => candidate.id !== question.id && candidate.lessonId === question.lessonId)
+    .filter((candidate) => candidate.vocabularyIds?.some((id) => targetVocabularyIds.has(id)))
+    .filter((candidate) => {
+      const candidateDifficulty = Number(candidate.difficulty) || 1;
+      const candidateEase = QUESTION_EASE_ORDER[candidate.type] ?? 1;
+      const fewerOptions = (candidate.options?.length || 0) < (question.options?.length || 0);
+      return candidateDifficulty <= currentDifficulty && candidateEase <= currentEase
+        && (candidateDifficulty < currentDifficulty || candidateEase < currentEase || fewerOptions);
+    })
+    .sort((first, second) => {
+      const easeDifference = (QUESTION_EASE_ORDER[first.type] ?? 1) - (QUESTION_EASE_ORDER[second.type] ?? 1);
+      if (easeDifference) return easeDifference;
+      return (Number(first.difficulty) || 1) - (Number(second.difficulty) || 1);
+    })[0] || null;
+}
+
 export function markVocabularyIntroduced(progress, vocabularyIds, now = Date.now()) {
   const next = structuredClone(progress);
   for (const id of vocabularyIds) {
@@ -104,7 +147,7 @@ export function markVocabularyIntroduced(progress, vocabularyIds, now = Date.now
     next.vocabulary[id] = {
       id, state: 'learning', correctCount: 0, wrongCount: 0,
       correctSessions: [], questionTypes: [], promptedCorrectCount: 0,
-      reviewLevel: 0, nextReviewAt: now, lastSeenAt: now,
+      reviewLevel: 0, nextReviewAt: null, introducedAt: now, lastSeenAt: now,
     };
   }
   return next;
@@ -119,22 +162,41 @@ export function completeLesson(progress, lesson, now = Date.now()) {
   return { progress: next, rewardCoins };
 }
 
-export function getDueReviewIds(progress, now = Date.now()) {
+function getReviewableVocabularyIds(questionBank = demoQuestions) {
+  return new Set((questionBank || []).flatMap((question) => question.vocabularyIds || []));
+}
+
+export function enqueueReviewVocabulary(progress, vocabularyIds, now = Date.now(), questionBank = demoQuestions) {
+  const reviewableIds = getReviewableVocabularyIds(questionBank);
+  const next = structuredClone(progress);
+  next.reviewQueue = (next.reviewQueue || []).filter((item) => reviewableIds.has(item.vocabularyId));
+  for (const vocabularyId of vocabularyIds || []) {
+    if (!reviewableIds.has(vocabularyId)) continue;
+    const existing = next.reviewQueue.find((item) => item.vocabularyId === vocabularyId);
+    if (existing) continue;
+    next.reviewQueue.push({ vocabularyId, nextReviewAt: now, level: 0 });
+  }
+  return next;
+}
+
+export function getDueReviewIds(progress, now = Date.now(), questionBank = demoQuestions) {
+  const reviewableIds = getReviewableVocabularyIds(questionBank);
   const vocabularyIds = Object.entries(progress.vocabulary || {})
-    .filter(([, item]) => item.state !== 'mastered' && item.nextReviewAt <= now)
+    .filter(([id, item]) => reviewableIds.has(id) && item.state !== 'mastered' && Number.isFinite(item.nextReviewAt) && item.nextReviewAt <= now)
     .map(([id]) => id);
   const queuedIds = (progress.reviewQueue || [])
-    .filter((item) => item.nextReviewAt <= now)
+    .filter((item) => reviewableIds.has(item.vocabularyId) && Number.isFinite(item.nextReviewAt) && item.nextReviewAt <= now)
     .map((item) => item.vocabularyId);
   return [...new Set([...vocabularyIds, ...queuedIds])];
 }
 
 export function getLearningSummary(progress) {
   const values = Object.values(progress.vocabulary || {});
+  const reviewableIds = getReviewableVocabularyIds();
   return {
     mastered: values.filter((item) => item.state === 'mastered').length,
     practicing: values.filter((item) => ['learning', 'practicing'].includes(item.state)).length,
-    due: (progress.reviewQueue || []).length,
+    due: (progress.reviewQueue || []).filter((item) => reviewableIds.has(item.vocabularyId)).length,
     mistakes: (progress.mistakes || []).filter((item) => !item.resolved).length,
   };
 }

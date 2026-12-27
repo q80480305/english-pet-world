@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { demoCurriculum, validateContent } from '../content/demoCurriculum.js';
-import { completeLesson, createInitialProgress, getDueReviewIds, markVocabularyIntroduced, recordAnswer } from './progressSystem.js';
+import { beginLearningSession, completeLesson, createInitialProgress, enqueueReviewVocabulary, findRelatedRetryQuestion, getDueReviewIds, getLearningSummary, markVocabularyIntroduced, recordAnswer } from './progressSystem.js';
+import { createLessonSession, resumeLessonSession } from './lessonSession.js';
 
 describe('demo curriculum', () => {
   it('has unique, answerable questions and four short lessons', () => {
@@ -34,6 +35,19 @@ describe('learning progress', () => {
     expect(retried.skillPerformance[question.type].correct).toBe(1);
   });
 
+  it('finds a simpler related question and resolves the mistake after that retry', () => {
+    const question = demoCurriculum.questions.find((item) => item.id === 'L1U1-Q001');
+    const lessonQuestions = demoCurriculum.questions.filter((item) => item.lessonId === question.lessonId);
+    const retryQuestion = findRelatedRetryQuestion(question, lessonQuestions);
+    expect(retryQuestion?.id).toBe('L1U1-Q005');
+
+    const now = 2000;
+    const wrong = recordAnswer(createInitialProgress(), question, { correct: false, now });
+    const retried = recordAnswer(wrong, retryQuestion, { correct: true, now: now + 1000 });
+    expect(retried.mistakes.find((item) => item.questionId === question.id)?.resolved).toBe(true);
+    expect(retried.reviewQueue.some((item) => item.vocabularyId === 'book')).toBe(false);
+  });
+
   it('marks mastery only after varied, repeated practice across sessions', () => {
     const firstQuestion = { id: 'q-a', vocabularyIds: ['book'], type: 'listen_pick', skillTags: ['listening'] };
     const otherQuestion = { id: 'q-b', vocabularyIds: ['book'], type: 'look_listen', skillTags: ['picture'] };
@@ -45,6 +59,45 @@ describe('learning progress', () => {
     progress.sessionId = 2;
     progress = recordAnswer(progress, otherQuestion, { correct: true, now: 400 });
     expect(progress.vocabulary.book.state).toBe('mastered');
+  });
+
+  it('does not mark newly introduced words due before the child practices them', () => {
+    const now = 5000;
+    const progress = markVocabularyIntroduced(createInitialProgress(), ['book', 'ball'], now);
+    expect(progress.vocabulary.book.nextReviewAt).toBeNull();
+    expect(getDueReviewIds(progress, now)).toEqual([]);
+    expect(beginLearningSession(progress).sessionId).toBe(1);
+  });
+
+  it('keeps care-only extension words out of classroom review routing', () => {
+    const now = 50_000;
+    const progress = createInitialProgress();
+    progress.reviewQueue = [
+      { vocabularyId: 'pet-food', nextReviewAt: now, level: 0 },
+      { vocabularyId: 'soap', nextReviewAt: now, level: 0 },
+      { vocabularyId: 'ball', nextReviewAt: now, level: 0 },
+    ];
+
+    expect(getDueReviewIds(progress, now)).toEqual(['ball']);
+    expect(getLearningSummary(progress).due).toBe(1);
+
+    const queued = enqueueReviewVocabulary(progress, ['towel', 'jump'], now);
+    expect(queued.reviewQueue.map((item) => item.vocabularyId)).toEqual(['ball', 'jump']);
+  });
+
+  it('saves and safely restores the exact lesson stage and cursor', () => {
+    const lesson = demoCurriculum.lessons[0];
+    const activity = {
+      kind: 'lesson', lessonId: lesson.id, stage: 'question', wordIndex: 2,
+      questionIndex: 3, hinted: true, answered: false, feedback: 'Good try!',
+    };
+    const session = createLessonSession(activity, 1234);
+    expect(resumeLessonSession(session, lesson, 7)).toMatchObject({
+      lessonId: lesson.id, stage: 'question', wordIndex: 2,
+      questionIndex: 3, hinted: true, answered: false, feedback: 'Good try!',
+    });
+    expect(resumeLessonSession({ ...session, questionIndex: 100 }, lesson, 7).questionIndex).toBe(6);
+    expect(resumeLessonSession({ ...session, lessonId: 'missing' }, lesson, 7)).toBeNull();
   });
 
   it('claims a lesson reward once', () => {

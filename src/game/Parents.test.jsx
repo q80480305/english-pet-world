@@ -1,0 +1,68 @@
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ParentGate, ParentPage } from './Parents.jsx';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+describe('parent space', () => {
+  let root;
+  let container;
+
+  afterEach(async () => {
+    if (root) await act(async () => { root.unmount(); });
+    container?.remove();
+  });
+
+  it('shows local-day learning time and keeps the demo curriculum pending textbook verification', async () => {
+    const now = new Date();
+    const todayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => { root.render(<ParentPage snapshot={{ settings: {}, dailySeconds: { [todayKey]: 660 }, progress: { completedLessonIds: [], mistakes: [] }, textbook: {} }} summary={{ practicing: 2, mastered: 1, due: 1 }} storageHealth={{ backend: 'localStorage' }} onSetting={() => {}} />); });
+
+    expect(container.textContent).toContain('11 分钟');
+    expect(container.textContent).toContain('还没有确认学校课本');
+    expect(container.textContent).toContain('当前可体验的演示内容');
+    expect(container.textContent).toContain('textbookId · bookLevel · unitId · lessonId · sourcePage');
+    expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('普通');
+  });
+
+  it('passes parent setting, export and reset actions through their existing callbacks', async () => {
+    const onSetting = vi.fn();
+    const onExport = vi.fn();
+    const onReset = vi.fn();
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => { root.render(<ParentPage snapshot={{ settings: { muted: false, chineseHints: true, invitesEnabled: true, remindersEnabled: true, microphoneEnabled: false, dailyMinutes: 20, speechRate: 0.88 }, dailySeconds: {}, progress: { completedLessonIds: [], mistakes: [] }, textbook: {} }} onSetting={onSetting} onExport={onExport} onReset={onReset} />); });
+
+    const advanced = [...container.querySelectorAll('.parent-difficulty-options button')].find((button) => button.textContent.includes('加强'));
+    await act(async () => { advanced.click(); });
+    expect(onSetting).toHaveBeenCalledWith('difficulty', 'advanced');
+
+    const mute = [...container.querySelectorAll('[role="switch"]')].find((button) => button.textContent.includes('英语语音'));
+    await act(async () => { mute.click(); });
+    expect(onSetting).toHaveBeenCalledWith('muted', true);
+
+    await act(async () => {
+      [...container.querySelectorAll('button')].find((button) => button.textContent.includes('导出存档')).click();
+      [...container.querySelectorAll('button')].find((button) => button.textContent.includes('清除本设备')).click();
+    });
+    expect(onExport).toHaveBeenCalledOnce();
+    expect(onReset).toHaveBeenCalledOnce();
+  });
+
+  it('uses the existing parent gate callbacks and numeric answer field', async () => {
+    const onUnlock = vi.fn();
+    const onBack = vi.fn();
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => { root.render(<ParentGate answer="7" setAnswer={() => {}} onUnlock={onUnlock} unlocked={false} onBack={onBack} />); });
+    expect(container.querySelector('[aria-label="加法答案"]')?.value).toBe('7');
+    await act(async () => { [...container.querySelectorAll('button')].find((button) => button.textContent.includes('回到宠物屋')).click(); });
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+});

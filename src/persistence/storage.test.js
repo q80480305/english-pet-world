@@ -1,0 +1,70 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { exportSave, getStorageHealth, loadGame, resetGameStorage, saveGame, storageVersions } from './storage.js';
+
+const SAVE_KEY = 'english-pet-world:save:v1';
+const BACKUP_KEY = 'english-pet-world:recovery-backup';
+
+describe('versioned local saves', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+    await resetGameStorage({ confirmed: true });
+    localStorage.clear();
+  });
+
+  it('migrates a legacy snapshot and supplies parent settings and local-day time data', async () => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ appVersion: 1, settings: { muted: true }, progress: { completedLessonIds: ['L1-U1-L01'] } }));
+
+    const snapshot = await loadGame();
+
+    expect(storageVersions.save).toBe(2);
+    expect(snapshot.settings).toMatchObject({ muted: true, difficulty: 'normal' });
+    expect(snapshot.dailySeconds).toEqual({});
+    expect(snapshot.progress.completedLessonIds).toEqual(['L1-U1-L01']);
+    expect(getStorageHealth().status).toBe('ready');
+  });
+
+  it('migrates schema 1 records while preserving valid time and difficulty values', async () => {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      schemaVersion: 1,
+      savedAt: '2026-12-20T10:00:00.000Z',
+      data: { settings: { difficulty: 'advanced', dailyMinutes: 15 }, dailySeconds: { '2026-12-19': 360, invalid: -4, '2026-12-20': '120' } },
+    }));
+
+    const snapshot = await loadGame();
+
+    expect(snapshot.settings).toMatchObject({ difficulty: 'advanced', dailyMinutes: 15 });
+    expect(snapshot.dailySeconds).toEqual({ '2026-12-19': 360, '2026-12-20': 120 });
+    expect(JSON.parse(localStorage.getItem(SAVE_KEY)).schemaVersion).toBe(2);
+  });
+
+  it('isolates queued save snapshots from later mutation and flushes before export', async () => {
+    const snapshot = { settings: { difficulty: 'beginner' }, dailySeconds: { '2026-12-21': 60 }, progress: { completedLessonIds: [] } };
+    const saving = saveGame(snapshot);
+    snapshot.dailySeconds['2026-12-21'] = 900;
+    await saving;
+
+    const exported = JSON.parse(await exportSave());
+    expect(exported.raw).toContain('"2026-12-21":60');
+    const loaded = await loadGame();
+    expect(loaded.dailySeconds['2026-12-21']).toBe(60);
+  });
+
+  it('keeps damaged data recoverable and includes it in a parent export until reset', async () => {
+    localStorage.setItem(SAVE_KEY, '{bad-json');
+
+    await expect(loadGame()).rejects.toMatchObject({ code: 'CORRUPT_SAVE' });
+    expect(getStorageHealth().status).toBe('recovery-required');
+    expect(localStorage.getItem(BACKUP_KEY)).toContain('{bad-json');
+    await expect(saveGame({ settings: {}, progress: {} })).rejects.toMatchObject({ code: 'RECOVERY_REQUIRED' });
+
+    const exported = JSON.parse(await exportSave({ settings: {}, progress: {} }));
+    expect(exported.recovery.raw).toBe('{bad-json');
+
+    await resetGameStorage({ confirmed: true });
+    expect(await loadGame()).toBeNull();
+  });
+
+  it('requires explicit confirmation before clearing the saved game', async () => {
+    await expect(resetGameStorage()).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
+  });
+});

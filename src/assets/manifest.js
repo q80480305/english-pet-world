@@ -65,6 +65,26 @@ export function petAsset(species = 'puppy', state = 'idle') {
   return petAssets[normalizedSpecies]?.[normalizedState] || petAssets.puppy.idle;
 }
 
+const petSpriteStateAliases = {
+  idle: 'idle',
+  happy: 'happy',
+  celebrate: 'happy',
+  comfort: 'happy',
+  eat: 'happy',
+  play: 'happy',
+  wash: 'happy',
+  surprised: 'surprised',
+  sleep: 'sleep',
+};
+
+/** Return one of the provided atlas poses with a safe idle fallback. */
+export function petSpriteAsset(species = 'puppy', state = 'idle') {
+  const normalizedSpecies = speciesAliases[species] || species;
+  const safeSpecies = petSpecies.includes(normalizedSpecies) ? normalizedSpecies : 'puppy';
+  const spriteState = petSpriteStateAliases[state] || 'idle';
+  return publicAssetUrl('/assets/pets/sprites/' + safeSpecies + '-' + spriteState + '.png');
+}
+
 /** Resolve vocabulary, icon, or dot-separated pet asset keys. */
 export function assetUrl(key) {
   if (!key) return vocabularyAssets.star;

@@ -1,6 +1,6 @@
 const DATABASE_NAME = 'english-pet-world';
 const DATABASE_VERSION = 1;
-const SAVE_SCHEMA_VERSION = 1;
+const SAVE_SCHEMA_VERSION = 2;
 const SAVE_KEY = 'current';
 const FALLBACK_KEY = 'english-pet-world:save:v1';
 const FALLBACK_BACKUP_KEY = 'english-pet-world:recovery-backup';
@@ -150,16 +150,31 @@ function cloneSnapshot(snapshot) {
   }
 }
 
+function normalizeSnapshot(snapshot) {
+  const data = cloneSnapshot(snapshot);
+  const settings = isRecord(data.settings) ? data.settings : {};
+  data.settings = {
+    ...settings,
+    difficulty: ['beginner', 'normal', 'advanced'].includes(settings.difficulty) ? settings.difficulty : 'normal',
+  };
+
+  const dailySeconds = isRecord(data.dailySeconds) ? data.dailySeconds : {};
+  data.dailySeconds = Object.fromEntries(Object.entries(dailySeconds).filter(([date, seconds]) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Number(seconds)) && Number(seconds) >= 0,
+  ).map(([date, seconds]) => [date, Math.floor(Number(seconds))]));
+  return data;
+}
+
 function migrateRecord(raw) {
   const record = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!isRecord(record)) throw new Error('Save record must be an object');
 
-  // Earlier development snapshots had no envelope. Preserve their fields in v1.
+  // Earlier development snapshots had no envelope. Preserve their fields in the current schema.
   if (record.schemaVersion === undefined) {
     return {
       schemaVersion: SAVE_SCHEMA_VERSION,
       savedAt: new Date().toISOString(),
-      data: cloneSnapshot(record),
+      data: normalizeSnapshot(record),
     };
   }
   if (record.schemaVersion > SAVE_SCHEMA_VERSION) {
@@ -169,13 +184,13 @@ function migrateRecord(raw) {
     return {
       schemaVersion: SAVE_SCHEMA_VERSION,
       savedAt: record.savedAt || new Date().toISOString(),
-      data: cloneSnapshot(record.data || record.state),
+      data: normalizeSnapshot(record.data || record.state),
     };
   }
-  if (record.schemaVersion !== SAVE_SCHEMA_VERSION || !isRecord(record.data)) {
+  if (record.schemaVersion < 1 || !isRecord(record.data)) {
     throw new Error('Unsupported or damaged save envelope');
   }
-  return { ...record, data: cloneSnapshot(record.data) };
+  return { schemaVersion: SAVE_SCHEMA_VERSION, savedAt: record.savedAt || new Date().toISOString(), data: normalizeSnapshot(record.data) };
 }
 
 async function backupDamagedRecord(database, raw, reason) {
@@ -235,15 +250,31 @@ export async function loadGame() {
     throw failure;
   }
 
+  let migrationError;
+  let sourceRecord;
+  try {
+    sourceRecord = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (JSON.stringify(sourceRecord) !== JSON.stringify(record)) {
+      if (database) await writeRecord(database, record);
+      else localStore().setItem(FALLBACK_KEY, JSON.stringify(record));
+    }
+  } catch (error) {
+    migrationError = new StorageError('存档已读取，升级保存稍后重试。原存档仍然保留。', 'MIGRATION_WRITE_FAILED', error);
+  }
+
   recoveryRequired = false;
-  updateHealth({ status: 'ready', message: '', savedAt: record.savedAt });
+  updateHealth({
+    status: migrationError ? 'error' : 'ready',
+    message: migrationError?.message || '',
+    savedAt: record.savedAt,
+  });
   return record.data;
 }
 
 export function saveGame(snapshot) {
   let data;
   try {
-    data = cloneSnapshot(snapshot);
+    data = normalizeSnapshot(snapshot);
   } catch (error) {
     return Promise.reject(error);
   }
@@ -272,7 +303,20 @@ export function saveGame(snapshot) {
 
 export async function exportSave(snapshot) {
   if (snapshot !== undefined) {
-    return JSON.stringify({ schemaVersion: SAVE_SCHEMA_VERSION, exportedAt: new Date().toISOString(), data: cloneSnapshot(snapshot) }, null, 2);
+    const data = normalizeSnapshot(snapshot);
+    if (!recoveryRequired) {
+      await pendingWrite;
+      return JSON.stringify({ schemaVersion: SAVE_SCHEMA_VERSION, exportedAt: new Date().toISOString(), data }, null, 2);
+    }
+    await pendingWrite;
+    const database = await backend();
+    const raw = await readRaw(database);
+    return JSON.stringify({
+      schemaVersion: SAVE_SCHEMA_VERSION,
+      exportedAt: new Date().toISOString(),
+      data,
+      recovery: { databaseVersion: DATABASE_VERSION, raw },
+    }, null, 2);
   }
   await pendingWrite;
   const database = await backend();

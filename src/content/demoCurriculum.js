@@ -93,7 +93,7 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q004', lessonId: 'L1-U1-L01', type: 'listen_pick',
-    en: 'Chair.', zh: '听一听，找出椅子。', vocabularyIds: ['chair'], skillTags: ['listening', 'vocabulary'],
+    en: 'Chair. Is it a chair or a table?', zh: '听一听，在椅子和桌子中找出椅子。', vocabularyIds: ['chair', 'table'], skillTags: ['listening', 'vocabulary'],
     options: [choice('table', 'table'), choice('chair', 'chair'), choice('book', 'book')], correctOptionId: 'chair',
   }),
   makeQuestion({
@@ -127,7 +127,7 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q013', lessonId: 'L1-U1-L01', type: 'sort',
-    en: 'A table goes in the classroom.', zh: '把桌子放到教室这一组。', vocabularyIds: ['table'], skillTags: ['vocabulary', 'sorting'],
+    en: 'A table and a chair go in the classroom. Find their group.', zh: '桌子和椅子都属于教室物品。找出它们所在的一组。', vocabularyIds: ['table', 'chair'], skillTags: ['vocabulary', 'sorting'],
     sortItem: { assetKey: 'table', label: '桌子' },
     options: [choice('classroom', 'chair', '教室物品'), choice('toys', 'ball', '玩具'), choice('animals', 'cat', '动物')], correctOptionId: 'classroom',
   }),
@@ -162,15 +162,15 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q016', lessonId: 'L1-U1-L02', type: 'odd_one_out',
-    en: 'Which one is a plant?', zh: '老师和小朋友身边，哪个是植物？', vocabularyIds: ['tree'], skillTags: ['vocabulary', 'classification'],
-    options: [choice('teacher', 'teacher'), choice('tree', 'tree'), choice('boy', 'boy')], correctOptionId: 'tree',
-    hintEn: 'A tree is a plant. Tree.',
+    en: 'Which is a plant, not an animal?', zh: '哪个是植物，而不是动物？', vocabularyIds: ['tree', 'fish'], skillTags: ['vocabulary', 'classification'],
+    options: [choice('teacher', 'teacher'), choice('tree', 'tree'), choice('fish', 'fish')], correctOptionId: 'tree',
+    hintEn: 'A tree is a plant. A fish is an animal.',
   }),
   makeQuestion({
     id: 'L1U1-Q017', lessonId: 'L1-U1-L02', type: 'match',
-    en: 'Teacher.', zh: '先点声音卡，再找对应的人物。', vocabularyIds: ['teacher'], skillTags: ['listening', 'matching'],
-    pairSource: { audioText: 'Teacher.' },
-    options: [choice('teacher', 'teacher'), choice('girl', 'girl'), choice('boy', 'boy')], correctOptionId: 'teacher',
+    en: 'Boy.', zh: '先点声音卡，再找对应的男孩。', vocabularyIds: ['boy'], skillTags: ['listening', 'matching'],
+    pairSource: { audioText: 'Boy.' },
+    options: [choice('teacher', 'teacher'), choice('girl', 'girl'), choice('boy', 'boy')], correctOptionId: 'boy',
   }),
   makeQuestion({
     id: 'L1U1-Q018', lessonId: 'L1-U1-L02', type: 'sentence_builder',
@@ -285,9 +285,9 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q032', lessonId: 'L1-U1-L04', type: 'odd_one_out',
-    en: 'Find the quiet action.', zh: '朋友想安静休息，哪个动作最安静？', vocabularyIds: ['sleep'], skillTags: ['picture-recognition', 'classification'],
-    options: [choice('jump', 'jump'), choice('wave', 'wave'), choice('sleep', 'sleep')], correctOptionId: 'sleep',
-    hintEn: 'Sleep is a quiet action. Sleep.',
+    en: 'Which action means moving, not resting?', zh: '哪个动作表示活动，而不是休息？', vocabularyIds: ['jump', 'sleep'], skillTags: ['picture-recognition', 'classification'],
+    options: [choice('jump', 'jump'), choice('wave', 'wave'), choice('sleep', 'sleep')], correctOptionId: 'jump',
+    hintEn: 'Jump means moving. Sleep means resting.',
   }),
 ];
 
@@ -362,6 +362,22 @@ export function validateContent(content = demoCurriculum) {
     }
     for (const id of lesson.questionIds || []) {
       if (!questionIds.has(id)) errors.push('Lesson references an unknown question ' + id);
+    }
+    const lessonQuestions = (content.questions || []).filter((question) => question.lessonId === lesson.id);
+    if (lessonQuestions.length < 5 || lessonQuestions.length > 8) {
+      errors.push('Lesson must have five to eight questions ' + lesson.id);
+    }
+    const referencedIds = new Set(lesson.questionIds || []);
+    if (lessonQuestions.some((question) => !referencedIds.has(question.id)) || referencedIds.size !== lessonQuestions.length) {
+      errors.push('Lesson question references must match its question set ' + lesson.id);
+    }
+    for (const vocabularyId of lesson.newVocabularyIds || []) {
+      const questionTypes = new Set(lessonQuestions
+        .filter((question) => (question.vocabularyIds || []).includes(vocabularyId))
+        .map((question) => question.type));
+      if (questionTypes.size < 2) {
+        errors.push('New vocabulary needs at least two question types ' + lesson.id + ':' + vocabularyId);
+      }
     }
   }
   return { valid: errors.length === 0, errors, questionCount: questionIds.size, lessonCount: content.lessons?.length || 0 };

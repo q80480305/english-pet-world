@@ -59,12 +59,16 @@ describe('game entry and lesson loop', () => {
     }
     await waitForElement(container, '.question-overlay');
 
-    const questions = getLessonQuestions(lesson.id);
+    const questions = [...getLessonQuestions(lesson.id)];
     for (const [index, question] of questions.entries()) {
       if (index === 0) {
         const wrong = question.options.find((option) => option.id !== question.correctOptionId);
         await click(container.querySelector('.answer-option[data-option-id="' + wrong.id + '"]'));
         expect(container.querySelector('.answer-feedback.gentle')).toBeTruthy();
+        const relatedRetry = demoCurriculum.questions.find((item) => item.id === 'L1U1-Q005');
+        const existingRetryIndex = questions.findIndex((item) => item.id === relatedRetry.id);
+        if (existingRetryIndex >= 0) questions.splice(existingRetryIndex, 1);
+        questions.splice(index + 1, 0, relatedRetry);
       }
       const correct = question.options.find((option) => option.id === question.correctOptionId);
       if (question.type === 'find_it') {
@@ -94,5 +98,29 @@ describe('game entry and lesson loop', () => {
     await act(async () => { root.render(<App />); });
     await waitForElement(container, '.home-page');
     expect(container.textContent).toContain('Puppy');
+  });
+
+  it('restores the current teaching word after a reload without counting a new session', async () => {
+    await click(buttonWithText(container, '开始玩'));
+    await click(buttonWithText(container, 'Puppy'));
+    await click(buttonWithText(container, '和它一起开始'));
+    await waitForElement(container, '.dialogue-card');
+    await click(container.querySelector('.dialogue-options button'));
+    await waitForElement(container, '.teaching-overlay');
+    await click(buttonWithText(container, '下一个词'));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 450)); });
+
+    const saved = await loadGame();
+    expect(saved.progress.currentSession).toMatchObject({ lessonId: demoCurriculum.lessons[0].id, stage: 'teaching', wordIndex: 1 });
+    expect(saved.progress.sessionId).toBe(1);
+    expect(Object.keys(saved.progress.vocabulary)).toEqual(['book', 'ball']);
+
+    await act(async () => { root.unmount(); });
+    root = createRoot(container);
+    await act(async () => { root.render(<App />); });
+    await waitForElement(container, '.teaching-overlay');
+    expect(container.querySelector('.lesson-count-pill')?.textContent).toContain('2');
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 450)); });
+    expect((await loadGame()).progress.sessionId).toBe(1);
   });
 });
