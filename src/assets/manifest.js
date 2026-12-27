@@ -1,0 +1,88 @@
+/** Original vector assets for English Pet World. All URLs resolve locally. */
+export const petSpecies = ['puppy', 'cat', 'rabbit', 'hamster', 'turtle', 'bird'];
+export const petAnimationStates = ['idle', 'happy', 'comfort', 'eat', 'sleep', 'play', 'wash', 'celebrate'];
+
+const vocabularyKeys = [
+  'book', 'ball', 'teacher', 'boy', 'girl', 'chair', 'table', 'tree', 'fish', 'crayon',
+  'banana', 'shoe', 'hello', 'sleep', 'jump', 'cat', 'apple', 'pet-food', 'water', 'brush',
+  'towel', 'soap', 'hat', 'blue-hat', 'red-hat', 'bed', 'blanket', 'toy', 'star', 'heart',
+  'coin', 'food', 'happy', 'sad', 'wave', 'school', 'sun', 'dog', 'rabbit', 'turtle', 'bird',
+  'hamster', 'yes', 'no', 'name', 'goodbye', 'clap',
+];
+
+const iconKeys = [
+  'paw', 'feed', 'clean', 'play', 'dress', 'learn', 'home', 'wardrobe', 'shop', 'collection',
+  'parents', 'speaker', 'pause', 'back', 'close', 'check', 'heart', 'energy', 'connection',
+  'sleep', 'coin', 'star',
+];
+
+const assetBaseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const publicAssetUrl = (path) => assetBaseUrl + path.replace(/^\//, '');
+
+export const vocabularyAssets = Object.fromEntries(
+  vocabularyKeys.map((key) => [key, `/assets/vocabulary/${key}.svg`]),
+);
+
+export const iconAssets = Object.fromEntries(
+  iconKeys.map((key) => [key, `/assets/icons/${key}.svg`]),
+);
+
+export const petAssets = Object.fromEntries(
+  petSpecies.map((species) => [species, Object.fromEntries(
+    petAnimationStates.map((state) => [state, `/assets/pets/${species}-${state}.svg`]),
+  )]),
+);
+
+for (const assets of [vocabularyAssets, iconAssets]) {
+  for (const key of Object.keys(assets)) assets[key] = publicAssetUrl(assets[key]);
+}
+for (const species of petSpecies) {
+  for (const state of petAnimationStates) petAssets[species][state] = publicAssetUrl(petAssets[species][state]);
+}
+
+const speciesAliases = { dog: 'puppy', kitten: 'cat', bunny: 'rabbit' };
+const stateAliases = {
+  sad: 'comfort',
+  groom: 'wash',
+  'wash/groom': 'wash',
+  sleeping: 'sleep',
+  eating: 'eat',
+  playing: 'play',
+};
+
+/** Return a state-specific local pet image, with an idle fallback. */
+export function petAsset(species = 'puppy', state = 'idle') {
+  const normalizedSpecies = speciesAliases[species] || species;
+  const normalizedState = stateAliases[state] || state;
+  return petAssets[normalizedSpecies]?.[normalizedState] || petAssets.puppy.idle;
+}
+
+/** Resolve vocabulary, icon, or dot-separated pet asset keys. */
+export function assetUrl(key) {
+  if (!key) return vocabularyAssets.star;
+  if (key.startsWith('/assets/')) return key;
+  if (key.startsWith('pet.')) {
+    const [, species, state] = key.split('.');
+    return petAsset(species, state);
+  }
+  if (key.startsWith('icon.')) return iconAssets[key.slice(5)] || iconAssets.paw;
+  const normalizedKey = key.replace(/^vocabulary\./, '').replaceAll('_', '-');
+  return vocabularyAssets[normalizedKey] || vocabularyAssets.star;
+}
+
+export const assetManifest = {
+  ...Object.fromEntries(Object.entries(vocabularyAssets).map(([key, url]) => [
+    key,
+    { key, url, kind: 'vocabulary', fallback: 'star' },
+  ])),
+  ...Object.fromEntries(Object.entries(iconAssets).map(([key, url]) => [
+    `icon.${key}`,
+    { key: `icon.${key}`, url, kind: 'icon', fallback: 'icon.paw' },
+  ])),
+  ...Object.fromEntries(petSpecies.flatMap((species) => petAnimationStates.map((state) => {
+    const key = `pet.${species}.${state}`;
+    return [key, { key, url: petAsset(species, state), kind: 'pet', fallback: `pet.${species}.idle` }];
+  }))),
+};
+
+export default assetManifest;

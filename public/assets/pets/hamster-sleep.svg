@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">Hamster sleep</title>
+  <style>
+    .pet { transform-box: fill-box; transform-origin: center; animation: petSleep 3.2s ease-in-out infinite; }
+    @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
+    @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    @keyframes petNod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(2deg) translateY(2px); } }
+    @keyframes petSleep { 0%,100% { transform: translateY(1px) scaleY(.99); } 50% { transform: translateY(3px) scaleY(1.01); } }
+    @keyframes petShimmer { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+    @media (prefers-reduced-motion: reduce) { .pet { animation: none; } }
+  </style>
+  <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
+  <g class="pet">
+    <circle cx="66" cy="58" r="14" fill="#965F3F"/><circle cx="134" cy="58" r="14" fill="#965F3F"/><circle cx="66" cy="58" r="7" fill="#E99183"/><circle cx="134" cy="58" r="7" fill="#E99183"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#DDA16D"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#FFF0D9"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#FFF0D9"/>
+    <circle cx="100" cy="84" r="46" fill="#DDA16D" stroke="#965F3F" stroke-width="3"/>
+    <path d="M76 66 Q100 76 124 66" fill="none" stroke="#FFF0D9" stroke-width="8" stroke-linecap="round"/>
+    <path d="M77 92 Q85 100 93 92 M107 92 Q115 100 123 92" fill="none" stroke="#965F3F" stroke-width="4" stroke-linecap="round"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="#FFF0D9"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="#FFF0D9"/><circle cx="100" cy="99" r="5" fill="#965F3F"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#965F3F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M143 57 h13 l-13 14 h13" fill="none" stroke="#7788A8" stroke-width="3" stroke-linejoin="round"/><text x="151" y="45" font-size="14" font-family="sans-serif" font-weight="700" fill="#7788A8">Z</text><path d="M63 156 Q100 142 137 156 L143 177 Q100 185 57 177 Z" fill="#A8C8E8" stroke="#7298C4" stroke-width="3"/>
+  </g>
+</svg>

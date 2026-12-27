@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="shoe illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#e9f2ed"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M66 58h31l7 43c4 15 20 21 36 24 11 2 18 10 18 21v10H54q-12 0-12-12v-8q0-10 10-14l22-10-8-54z" fill="#658ec6"/><path d="M98 99q13 6 27 2m-23 11q14 6 28 3m-57 11 18 2" fill="none" stroke="#f8f4e7" stroke-width="5"/><path d="M53 146h105" stroke="#f3b45f" stroke-width="7"/></g>
+</svg>

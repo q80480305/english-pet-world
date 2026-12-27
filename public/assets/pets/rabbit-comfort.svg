@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <title id="title">Rabbit comfort</title>
+  <style>
+    .pet { transform-box: fill-box; transform-origin: center; animation: petSway 2.3s ease-in-out infinite; }
+    @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+    @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
+    @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+    @keyframes petNod { 0%,100% { transform: rotate(0); } 50% { transform: rotate(2deg) translateY(2px); } }
+    @keyframes petSleep { 0%,100% { transform: translateY(1px) scaleY(.99); } 50% { transform: translateY(3px) scaleY(1.01); } }
+    @keyframes petShimmer { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+    @media (prefers-reduced-motion: reduce) { .pet { animation: none; } }
+  </style>
+  <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
+  <g class="pet">
+    <ellipse cx="79" cy="40" rx="15" ry="37" fill="#E8D7F0" transform="rotate(-10 79 40)"/><ellipse cx="121" cy="40" rx="15" ry="37" fill="#E8D7F0" transform="rotate(10 121 40)"/><ellipse cx="79" cy="40" rx="7" ry="26" fill="#E8A7BD" transform="rotate(-10 79 40)"/><ellipse cx="121" cy="40" rx="7" ry="26" fill="#E8A7BD" transform="rotate(10 121 40)"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#E8D7F0"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#FFF8FD"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#FFF8FD"/>
+    <circle cx="100" cy="84" r="46" fill="#E8D7F0" stroke="#9F83B5" stroke-width="3"/>
+    <circle cx="100" cy="145" r="12" fill="#FFF8FD" stroke="#9F83B5" stroke-width="2"/>
+    <path d="M77 92 Q85 100 93 92 M107 92 Q115 100 123 92" fill="none" stroke="#9F83B5" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="104" r="5" fill="#E8A7BD"/><path d="M100 109 Q94 118 87 112 M100 109 Q106 118 113 112" fill="none" stroke="#9F83B5" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="109" r="7" fill="#E8A7BD" opacity=".55"/><circle cx="122" cy="109" r="7" fill="#E8A7BD" opacity=".55"/>
+    <path d="M150 43 C143 35 132 44 150 58 C168 44 157 35 150 43Z" fill="#ED9C9C"/><path d="M58 113 Q48 120 58 127" fill="none" stroke="#9F83B5" stroke-width="3" stroke-linecap="round"/>
+  </g>
+</svg>

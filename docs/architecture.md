@@ -1,0 +1,32 @@
+# 技术架构
+
+## 技术栈
+
+React、Vite、原生 ES modules 与 CSS。宠物场景和页面采用 DOM/CSS，素材通过本地 SVG manifest 加载。数据先写 IndexedDB，浏览器不支持 IndexedDB 时使用 localStorage 回退。
+
+## 模块
+
+- src/App.jsx 组合启动、选宠、宠物屋、课程地图、商店、衣柜、词卡、家长区和覆盖式课堂/照护流程。
+- src/content/demoCurriculum.js 保存演示词汇、32 题、4 节课和照护微任务，并提供结构校验。
+- src/game/petSystem.js 管理六维需求、活跃游玩衰减、照护恢复和宠物记录迁移。
+- src/game/dialogueSystem.js 管理台词节点、触发优先级、会话上限、冷却和稍后回应。
+- src/game/progressSystem.js 管理答题记录、错题、复习等级、词汇掌握和单课奖励幂等。
+- src/audio/audioProvider.js 封装浏览器英文 TTS。业务界面不直接调用 SpeechSynthesis。
+- src/persistence/storage.js 封装 IndexedDB、版本 envelope、损坏记录备份、导出、重置和 fallback。
+- src/assets/manifest.js 映射宠物状态、词卡及 UI 图标到本地路径。
+
+## 存档
+
+单设备存档包含宠物、活动宠物 ID、钱包、库存、设置、课程和词汇进度、错题与复习队列、对话历史及教材候选状态。购买在同一次 React 状态变更里同时扣币与发放，已领取课程奖励和已得题目奖励通过 ID 集合防重复。重置需要家长区确认。
+
+## 开发命令
+
+npm install
+npm run dev
+npm run test
+npm run build
+npm run preview
+
+## 单设备边界
+
+第一版不上传儿童资料或录音，没有云同步、账号、语音识别和付费服务。语音识别开关目前只作为家长配置项预留，点击题目和跟读按钮的听音路径可独立完成。

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="apple illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#f4eedf"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M102 68c-8-12-4-26 9-34m-9 34c18-18 48-8 49 18 1 32-20 67-48 67-27 0-47-35-46-65 1-27 27-36 45-20z" fill="#e96c62"/><path d="M101 66q0-23 17-35 12 6 18 18-18-2-31 17" fill="#75bd78"/><path d="M73 95q-2 17 4 27" fill="none" stroke="#f7aaa0" stroke-width="6"/></g>
+</svg>

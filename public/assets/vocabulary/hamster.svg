@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="hamster illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#e9f2ed"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><circle cx="100" cy="108" r="48" fill="#d99b62"/><circle cx="69" cy="72" r="18" fill="#d99b62"/><circle cx="131" cy="72" r="18" fill="#d99b62"/><circle cx="69" cy="73" r="9" fill="#eeafb0"/><circle cx="131" cy="73" r="9" fill="#eeafb0"/><ellipse cx="100" cy="118" rx="30" ry="23" fill="#f5e6c6"/><path d="M83 102h1m32 0h1" stroke="#34465c" stroke-width="6"/><circle cx="100" cy="114" r="6" fill="#805b50"/><path d="M94 126q6 5 12 0m-13-5-20 3m21 3-17 9m29-15 20 3m-21 3 17 9" stroke="#805b50" stroke-width="3" fill="none"/></g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="water illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#f8f0da"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M100 39c-12 22-37 46-37 72a37 37 0 0 0 74 0c0-26-25-50-37-72z" fill="#6ebcdd"/><path d="M79 116q3 19 19 21m-13-62q-9 11-12 20" fill="none" stroke="#effaff" stroke-width="6"/></g>
+</svg>

@@ -1,0 +1,19 @@
+.lesson-tools { display: flex; gap: 5px; }
+.pause-screen { width: min(100%, 420px); padding: 31px 24px 25px; border-radius: 23px; background: #fdfcf7; text-align: center; box-shadow: 0 22px 70px rgba(26,49,37,.2); }
+.pause-pet { width: 120px; height: 120px; margin: 0 auto 12px; border-radius: 38px; background: #eaf3e8; display: grid; place-items: center; }
+.pause-pet .pet-image { width: 105px; height: 110px; object-fit: contain; }
+.pause-screen h1 { margin: 5px 0; font-size: 24px; }
+.pause-screen p { margin: 4px 0 18px; color: #96a197; font-size: 10px; }
+.parent-review-panel { margin: 18px 0; }
+.skill-performance { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.skill-performance > div { display: grid; gap: 5px; padding: 12px 14px; border-radius: 12px; background: #f1f5ef; }
+.skill-performance span, .mistake-list small { color: #7d8b7e; font-size: 10px; }
+.skill-performance strong { font-size: 11px; }
+.mistake-list { display: grid; gap: 8px; }
+.mistake-list article { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 18px; padding: 12px 0; border-top: 1px solid #e9eee8; }
+.mistake-list article > div { display: grid; gap: 5px; }
+.mistake-list article > span, .mistake-list article > b { font-size: 11px; color: #7d8b7e; }
+.mistake-list article > b.resolved { color: #548b61; }
+.empty-mistakes { margin: 8px 0 0; color: #7d8b7e; font-size: 12px; }
+.resume-lesson-button { display: block; width: 100%; margin: -10px 0 18px; padding: 15px 18px; border: 1px solid #a8c7a8; border-radius: 14px; background: #edf6eb; color: #3f7955; font-weight: 700; text-align: left; cursor: pointer; }
+@media (max-width: 720px) { .mistake-list article { grid-template-columns: 1fr; gap: 6px; } }

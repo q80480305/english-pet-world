@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bird illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#f4eedf"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M65 109q-4-38 34-48 39 2 40 42 2 37-34 47-32 4-40-21z" fill="#68b7c6"/><path d="M91 110q-31 3-44 25 29 7 48-5" fill="#e8a45f"/><circle cx="113" cy="91" r="5" fill="#34465c" stroke="none"/><path d="M119 88l24 8-24 8z" fill="#f0bd55" stroke="none"/><path d="M71 103q-18-3-24-20m39 62-3 18m31-16 4 16m-33 4h13m16 0h13" fill="none" stroke="#d99054" stroke-width="5"/></g>
+</svg>

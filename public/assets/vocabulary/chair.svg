@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="chair illustration">
+  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+  <circle cx="100" cy="101" r="84" fill="#e9f2ed"/>
+  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
+  <g class="ink"><path d="M62 78v54q0 10 10 10h56q10 0 10-10V77h-17v35H79V78z" fill="#e48659"/><path d="M69 142l-8 25m70-25 8 25M80 125v38m41-38v38" fill="none" stroke="#9a573c" stroke-width="9"/></g>
+</svg>
