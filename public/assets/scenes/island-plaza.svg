@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 980" fill="none">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#38a8ee"/><stop offset=".52" stop-color="#9ce3ff"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+  <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#53c6e5"/><stop offset="1" stop-color="#148fc8"/></linearGradient>
+  <linearGradient id="grass" x2="0" y2="1"><stop stop-color="#a9df72"/><stop offset=".5" stop-color="#6ec44e"/><stop offset="1" stop-color="#329849"/></linearGradient>
+  <linearGradient id="cliff" x2="0" y2="1"><stop stop-color="#b98b52"/><stop offset="1" stop-color="#79523d"/></linearGradient>
+  <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#ff8a54"/><stop offset="1" stop-color="#d74b38"/></linearGradient>
+  <linearGradient id="path" x2="0" y2="1"><stop stop-color="#f5d58f"/><stop offset="1" stop-color="#d9ae66"/></linearGradient>
+  <radialGradient id="sunGlow"><stop stop-color="#fff9cd" stop-opacity=".95"/><stop offset="1" stop-color="#fff9cd" stop-opacity="0"/></radialGradient>
+  <filter id="soft" x="-.2" y="-.2" width="1.4" height="1.5"><feGaussianBlur stdDeviation="12"/></filter>
+  <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="980" fill="url(#sky)"/><circle cx="1234" cy="152" r="212" fill="url(#sunGlow)"/><circle cx="1230" cy="145" r="65" fill="#fff5b4"/>
+<!-- soft rounded clouds -->
+<g fill="#fff" opacity=".88"><path d="M92 193c-29 0-47-20-47-43 0-25 20-45 46-45 10-37 44-61 81-55 28 4 50 26 55 54 30-7 59 15 59 44 0 25-20 45-47 45H92z"/><path d="M1000 239c-23 0-38-16-38-36 0-21 17-38 38-38 8-31 37-51 68-46 24 4 42 22 46 46 25-6 50 12 50 37 0 21-17 37-40 37h-124z" opacity=".73"/><path d="M1350 365c-18 0-29-13-29-28 0-17 13-30 29-30 7-25 29-40 54-37 19 3 33 18 37 37 19-4 39 10 39 30 0 16-14 28-31 28h-99z" opacity=".7"/></g>
+<!-- distant blue island and sparkling ocean -->
+<path d="M0 455c124-75 232-68 340-10 112-89 260-107 390-27 99-82 218-83 335-17 118-67 286-60 535 23v332H0z" fill="url(#sea)"/>
+<path d="M0 552c150-46 265-53 402-8 156-39 246-35 383 5 157-40 266-30 420 8 131-33 254-20 395 17" stroke="#b8f4f6" stroke-width="10" opacity=".42"/>
+<g fill="#e5fbff" opacity=".85"><path d="m170 500 25 0-12-5z"/><path d="m1180 537 39 0-20-8z"/><path d="m1450 484 31 0-16-7z"/></g>
+<path d="M35 495c66-51 125-58 187-27l-6 15 18-6c47 39 63 90 45 135l-230 2z" fill="#67b84a"/><path d="M34 529c85-35 172-36 246 5v48H24z" fill="#359957" opacity=".72"/>
+<!-- tiny lighthouse -->
+<g filter="url(#shadow)"><path d="M195 438h59l-8-202h-43z" fill="#fff6df" stroke="#de7252" stroke-width="7"/><path d="m196 382 55 0-3 41h-50z" fill="#ef6e55"/><path d="m199 309 50 0-2 40h-47z" fill="#ef6e55"/><path d="M229 197v-37" stroke="#8c5143" stroke-width="8"/><path d="M202 236h45l18 18h-80z" fill="#df5747"/><rect x="202" y="212" width="47" height="27" rx="8" fill="#fff0bf"/><rect x="213" y="217" width="25" height="17" rx="4" fill="#73d4ef"/></g>
+<!-- island cliff and top grass -->
+<path d="M0 589c150-49 280-25 412-2 153-30 286-23 411 5 133-48 278-33 408-3 137-32 263-22 369 13v378H0z" fill="url(#cliff)"/>
+<path d="M0 577c136-65 285-45 418-13 128-41 280-29 406 6 119-55 279-32 405 1 139-42 257-29 371 12v120c-134-46-270-33-397-5-134-35-276-44-400 5-129-44-270-43-395-6-145-48-272-62-408-1z" fill="url(#grass)"/>
+<path d="M0 686c133-32 256-11 387 22 129-42 270-47 401-4 130-37 264-38 394 5 144-34 278-25 418 10" stroke="#d3f17d" stroke-width="19" opacity=".35"/>
+<path d="M0 696c126-34 257-38 388-2 140 39 265 34 405-3 144-39 263-33 399 6 143 42 271 25 408-11v294H0z" fill="url(#grass)"/><path d="M0 742c143-34 264-15 396 19 137-36 269-44 400-5 130-36 268-35 397 4 145-31 276-20 407 10" stroke="#c7f27b" stroke-width="18" opacity=".4"/>
+<!-- winding golden stone path -->
+<path d="M725 977c-62-99-81-177-28-238 59-68 176-64 191-126 12-50-36-81-31-128 5-47 73-67 130-77l66 74c-58 21-95 41-87 67 8 27 64 52 52 111-16 78-143 95-169 149-27 56 27 111 86 168z" fill="url(#path)" opacity=".96"/>
+<g fill="#f8e5b0" opacity=".72"><ellipse cx="713" cy="810" rx="45" ry="13"/><ellipse cx="723" cy="868" rx="44" ry="14"/><ellipse cx="800" cy="724" rx="41" ry="12"/><ellipse cx="908" cy="619" rx="39" ry="12"/></g>
+<!-- storybook cottage -->
+<g filter="url(#shadow)"><rect x="624" y="364" width="262" height="194" rx="18" fill="#fff1ce" stroke="#c9804a" stroke-width="10"/><path d="m595 385 161-165 160 165z" fill="url(#roof)" stroke="#9c513d" stroke-width="11" stroke-linejoin="round"/><path d="m635 371 124-125 122 125" stroke="#ffb16c" stroke-width="13" opacity=".72"/><rect x="726" y="437" width="61" height="121" rx="13" fill="#bc6946"/><circle cx="773" cy="500" r="5" fill="#ffe59b"/><rect x="653" y="410" width="48" height="52" rx="9" fill="#72cbea" stroke="#fff5dc" stroke-width="8"/><path d="M677 411v52m-24-26h48" stroke="#fff5dc" stroke-width="6"/><rect x="812" y="410" width="48" height="52" rx="9" fill="#72cbea" stroke="#fff5dc" stroke-width="8"/><path d="M836 411v52m-24-26h48" stroke="#fff5dc" stroke-width="6"/><path d="M708 355v-36h56v43" fill="#f8ddad" stroke="#c9804a" stroke-width="7"/></g>
+<!-- puffy trees -->
+<g filter="url(#shadow)"><path d="M355 583v-110m0 69-45-36m45 3 49-42" stroke="#85533d" stroke-width="22" stroke-linecap="round"/><circle cx="317" cy="465" r="61" fill="#56b94b"/><circle cx="380" cy="439" r="70" fill="#72cf4f"/><circle cx="420" cy="480" r="58" fill="#4aaa48"/><circle cx="366" cy="466" r="46" fill="#8add5a" opacity=".65"/></g>
+<g filter="url(#shadow)"><path d="M1100 578v-98m0 60-38-31m38-5 37-33" stroke="#80523c" stroke-width="20" stroke-linecap="round"/><circle cx="1065" cy="475" r="57" fill="#4daf4b"/><circle cx="1124" cy="447" r="66" fill="#74ce4e"/><circle cx="1164" cy="485" r="53" fill="#3da24a"/><circle cx="1110" cy="474" r="42" fill="#90df58" opacity=".65"/></g>
+<!-- low white fence -->
+<g stroke="#fff9e8" stroke-width="13" stroke-linecap="round" opacity=".97"><path d="M424 516h175m-173-29v64m43-70v68m43-64v62m43-67v64"/><path d="M898 524h153m-150-36v65m43-69v66m43-64v61m43-66v62"/></g>
+<g fill="#fff4d6"><ellipse cx="424" cy="482" rx="8" ry="13"/><ellipse cx="467" cy="477" rx="8" ry="13"/><ellipse cx="510" cy="480" rx="8" ry="13"/><ellipse cx="553" cy="477" rx="8" ry="13"/><ellipse cx="598" cy="482" rx="8" ry="13"/><ellipse cx="901" cy="488" rx="8" ry="13"/><ellipse cx="944" cy="484" rx="8" ry="13"/><ellipse cx="987" cy="486" rx="8" ry="13"/><ellipse cx="1030" cy="482" rx="8" ry="13"/></g>
+<!-- fountain and colorful garden beds -->
+<g filter="url(#shadow)"><ellipse cx="1250" cy="610" rx="83" ry="25" fill="#3c9ea8"/><ellipse cx="1250" cy="602" rx="77" ry="25" fill="#88e4e2"/><path d="M1200 598q50-23 100 0v20q-50 24-100 0z" fill="#5fc6d3"/><path d="M1250 600c-4-35 15-58 0-78-15 20 7 43 0 78" stroke="#8df1fb" stroke-width="11" stroke-linecap="round"/></g>
+<g><path d="M93 645q102-58 199 0l-26 31H119z" fill="#74513f"/><path d="M106 642q87-40 170 0" stroke="#98de54" stroke-width="22" stroke-linecap="round"/><circle cx="135" cy="631" r="10" fill="#ff72a7"/><circle cx="174" cy="621" r="11" fill="#ffd951"/><circle cx="218" cy="632" r="10" fill="#a783e9"/><circle cx="248" cy="623" r="11" fill="#ff7191"/><path d="M129 640v20m45-29v29m44-17v17m30-34v34" stroke="#3b9c49" stroke-width="6"/></g>
+<g><path d="M1307 680q116-53 220 0l-28 31h-164z" fill="#80563d"/><path d="M1322 676q100-43 188 0" stroke="#a0e45c" stroke-width="24" stroke-linecap="round"/><circle cx="1350" cy="663" r="12" fill="#ff7fb3"/><circle cx="1395" cy="651" r="10" fill="#ffe35a"/><circle cx="1440" cy="663" r="12" fill="#bd84f0"/><circle cx="1483" cy="652" r="11" fill="#ff7480"/></g>
+<!-- foreground grass glow and flower accents -->
+<g fill="#f9fc8f"><circle cx="75" cy="770" r="4"/><circle cx="285" cy="815" r="5"/><circle cx="1185" cy="817" r="5"/><circle cx="1515" cy="756" r="4"/></g>
+</svg>

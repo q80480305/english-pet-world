@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <defs><radialGradient id="fur" cx="36%" cy="22%" r="84%"><stop stop-color="#FFFFFF"/><stop offset=".56" stop-color="#F7EBFA"/><stop offset="1" stop-color="#D5B9E8"/></radialGradient><radialGradient id="furLight" cx="40%" cy="24%"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F7EAF2"/></radialGradient></defs>
   <title id="title">Rabbit idle</title>
   <style>
-    .pet { transform-box: fill-box; transform-origin: center; animation: petFloat 2.8s ease-in-out infinite; }
+    .pet { filter: drop-shadow(0 4px 3px rgba(96,67,48,.17)); transform-box: fill-box; transform-origin: center; animation: petFloat 2.8s ease-in-out infinite; }
     @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
     @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
     @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
@@ -12,10 +13,10 @@
   </style>
   <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
   <g class="pet">
-    <ellipse cx="79" cy="40" rx="15" ry="37" fill="#E8D7F0" transform="rotate(-10 79 40)"/><ellipse cx="121" cy="40" rx="15" ry="37" fill="#E8D7F0" transform="rotate(10 121 40)"/><ellipse cx="79" cy="40" rx="7" ry="26" fill="#E8A7BD" transform="rotate(-10 79 40)"/><ellipse cx="121" cy="40" rx="7" ry="26" fill="#E8A7BD" transform="rotate(10 121 40)"/>
-    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#E8D7F0"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#FFF8FD"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#FFF8FD"/>
-    <circle cx="100" cy="84" r="46" fill="#E8D7F0" stroke="#9F83B5" stroke-width="3"/>
-    <circle cx="100" cy="145" r="12" fill="#FFF8FD" stroke="#9F83B5" stroke-width="2"/>
+    <ellipse cx="79" cy="40" rx="15" ry="37" fill="url(#fur)" transform="rotate(-10 79 40)"/><ellipse cx="121" cy="40" rx="15" ry="37" fill="url(#fur)" transform="rotate(10 121 40)"/><ellipse cx="79" cy="40" rx="7" ry="26" fill="#E8A7BD" transform="rotate(-10 79 40)"/><ellipse cx="121" cy="40" rx="7" ry="26" fill="#E8A7BD" transform="rotate(10 121 40)"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="url(#fur)"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="url(#furLight)"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="url(#furLight)"/>
+    <circle cx="100" cy="84" r="46" fill="url(#fur)" stroke="#9F83B5" stroke-width="3"/>
+    <circle cx="100" cy="145" r="12" fill="url(#furLight)" stroke="#9F83B5" stroke-width="2"/>
     <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><circle cx="100" cy="104" r="5" fill="#E8A7BD"/><path d="M100 109 Q94 118 87 112 M100 109 Q106 118 113 112" fill="none" stroke="#9F83B5" stroke-width="3" stroke-linecap="round"/><circle cx="78" cy="109" r="7" fill="#E8A7BD" opacity=".55"/><circle cx="122" cy="109" r="7" fill="#E8A7BD" opacity=".55"/>
     
   </g>

@@ -17,3 +17,22 @@
 .empty-mistakes { margin: 8px 0 0; color: #7d8b7e; font-size: 12px; }
 .resume-lesson-button { display: block; width: 100%; margin: -10px 0 18px; padding: 15px 18px; border: 1px solid #a8c7a8; border-radius: 14px; background: #edf6eb; color: #3f7955; font-weight: 700; text-align: left; cursor: pointer; }
 @media (max-width: 720px) { .mistake-list article { grid-template-columns: 1fr; gap: 6px; } }
+
+/* Keep keyboard focus clear against the brighter island palette. */
+:where(button, input, select, a, [tabindex]):focus-visible {
+  outline: 3px solid #075f91;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(255, 255, 255, .94), 0 0 0 8px rgba(7, 95, 145, .24);
+}
+
+@media (prefers-contrast: more) {
+  :where(button, input, select, a, [tabindex]):focus-visible {
+    outline-width: 4px;
+    outline-color: #003d63;
+  }
+
+  .page-heading p, .section-note, .care-tile small, .lesson-copy p,
+  .shop-item-copy p, .wardrobe-item small, .question-instruction p {
+    color: #244c67;
+  }
+}

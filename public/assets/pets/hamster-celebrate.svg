@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="title">
+  <defs><radialGradient id="fur" cx="35%" cy="21%" r="83%"><stop stop-color="#FFE5B1"/><stop offset=".55" stop-color="#E9AD69"/><stop offset="1" stop-color="#C9773B"/></radialGradient><radialGradient id="furLight" cx="42%" cy="25%"><stop stop-color="#FFFCED"/><stop offset="1" stop-color="#F1D5AE"/></radialGradient><linearGradient id="furDeep" x2="1" y2="1"><stop stop-color="#C9824D"/><stop offset="1" stop-color="#81452F"/></linearGradient></defs>
   <title id="title">Hamster celebrate</title>
   <style>
-    .pet { transform-box: fill-box; transform-origin: center; animation: petBounce .7s ease-in-out infinite; }
+    .pet { filter: drop-shadow(0 4px 3px rgba(96,67,48,.17)); transform-box: fill-box; transform-origin: center; animation: petBounce .7s ease-in-out infinite; }
     @keyframes petFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
     @keyframes petBounce { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-7px) rotate(-2deg); } }
     @keyframes petSway { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
@@ -12,11 +13,11 @@
   </style>
   <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
   <g class="pet">
-    <circle cx="66" cy="58" r="14" fill="#965F3F"/><circle cx="134" cy="58" r="14" fill="#965F3F"/><circle cx="66" cy="58" r="7" fill="#E99183"/><circle cx="134" cy="58" r="7" fill="#E99183"/>
-    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#DDA16D"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#FFF0D9"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#FFF0D9"/>
-    <circle cx="100" cy="84" r="46" fill="#DDA16D" stroke="#965F3F" stroke-width="3"/>
+    <circle cx="66" cy="58" r="14" fill="url(#furDeep)"/><circle cx="134" cy="58" r="14" fill="url(#furDeep)"/><circle cx="66" cy="58" r="7" fill="#E99183"/><circle cx="134" cy="58" r="7" fill="#E99183"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="url(#fur)"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="url(#furLight)"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="url(#furLight)"/>
+    <circle cx="100" cy="84" r="46" fill="url(#fur)" stroke="#965F3F" stroke-width="3"/>
     <path d="M76 66 Q100 76 124 66" fill="none" stroke="#FFF0D9" stroke-width="8" stroke-linecap="round"/>
-    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="#FFF0D9"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="#FFF0D9"/><circle cx="100" cy="99" r="5" fill="#965F3F"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#965F3F" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="url(#furLight)"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="url(#furLight)"/><circle cx="100" cy="99" r="5" fill="url(#furDeep)"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#965F3F" stroke-width="3" stroke-linecap="round"/>
     <path d="M49 39 l4 10 l11 1 l-8 7 l2 11 l-9 -6 l-9 6 l2 -11 l-8 -7 l11 -1 Z" fill="#F6C94C" stroke="#D7A32D" stroke-width="2"/><path d="M151 39 l4 10 l11 1 l-8 7 l2 11 l-9 -6 l-9 6 l2 -11 l-8 -7 l11 -1 Z" fill="#F6C94C" stroke="#D7A32D" stroke-width="2"/><circle cx="46" cy="112" r="4" fill="#F29EB2"/><circle cx="155" cy="111" r="4" fill="#7BC5DF"/>
   </g>
 </svg>
