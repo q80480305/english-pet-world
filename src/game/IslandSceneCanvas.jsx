@@ -173,7 +173,7 @@ export function IslandSceneCanvas({ species = 'puppy', state = 'idle', className
         transparent: true,
         antialias: true,
         pixelArt: false,
-        render: { antialiasGL: false, roundPixels: false },
+        render: { antialiasGL: true, roundPixels: false },
         scale: { mode: Phaser.Scale.RESIZE, width: Math.max(1, host.clientWidth), height: Math.max(1, host.clientHeight) },
         scene: [IslandScene],
       });
