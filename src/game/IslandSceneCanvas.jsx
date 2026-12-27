@@ -5,6 +5,19 @@ const WORLD_HEIGHT = 980;
 const speciesNames = { puppy: '小狗', cat: '小猫', rabbit: '兔子', hamster: '仓鼠', turtle: '小乌龟', bird: '小鸟' };
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// The illustrated backgrounds are optional. A generated room texture and the
+// existing vector scene remain available when a background has not been added
+// to the public bundle yet.
+const BACKDROP_BY_VARIANT = {
+  island: 'cove', home: 'cove', plaza: 'cove',
+  room: 'room', 'care-play': 'room',
+  'care-feed': 'kitchen', 'care-groom': 'bath',
+  learn: 'classroom', reward: 'classroom',
+  shop: 'market', wardrobe: 'closet',
+};
+const backdropName = (variant) => BACKDROP_BY_VARIANT[variant] || 'room';
+const backdropUrl = (name) => `${import.meta.env.BASE_URL}assets/world/${name}.webp`;
+
 function points(Phaser, values) {
   return values.map(([x, y]) => new Phaser.Math.Vector2(x, y));
 }
@@ -334,6 +347,170 @@ function addMarket(scene, Phaser) {
   }
 }
 
+function roundedRect(ctx, x, y, width, height, radius, fill, stroke = null, lineWidth = 0) {
+  const r = Math.min(radius, width / 2, height / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + width, y, x + width, y + height, r);
+  ctx.arcTo(x + width, y + height, x, y + height, r);
+  ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke && lineWidth) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+}
+
+function drawCanvasWindow(ctx, x, y, width, height) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(48, 85, 93, .22)';
+  ctx.shadowBlur = 20;
+  ctx.shadowOffsetY = 12;
+  roundedRect(ctx, x, y, width, height, 18, '#b57955');
+  ctx.shadowColor = 'transparent';
+  roundedRect(ctx, x + 12, y + 12, width - 24, height - 24, 12, '#91d7eb');
+  const glass = ctx.createLinearGradient(x, y, x + width, y + height);
+  glass.addColorStop(0, 'rgba(244, 255, 239, .72)');
+  glass.addColorStop(.5, 'rgba(127, 207, 231, .1)');
+  glass.addColorStop(1, 'rgba(57, 143, 188, .4)');
+  roundedRect(ctx, x + 13, y + 13, width - 26, height - 26, 10, glass);
+  ctx.fillStyle = 'rgba(255, 248, 213, .88)';
+  ctx.fillRect(x + width / 2 - 7, y + 12, 14, height - 24);
+  ctx.fillRect(x + 12, y + height / 2 - 7, width - 24, 14);
+  ctx.fillStyle = 'rgba(255, 255, 255, .34)';
+  ctx.fillRect(x + 25, y + 21, 8, height - 42);
+  ctx.restore();
+}
+
+function drawCanvasPlant(ctx, x, y, scale = 1, pot = '#e89c57') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(42, 79, 65, .18)';
+  ctx.beginPath(); ctx.ellipse(0, 9 * scale, 42 * scale, 11 * scale, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = pot;
+  ctx.beginPath(); ctx.moveTo(-18 * scale, -28 * scale); ctx.lineTo(18 * scale, -28 * scale); ctx.lineTo(13 * scale, 8 * scale); ctx.lineTo(-13 * scale, 8 * scale); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#4f9e5e';
+  [[-19, -42, 20, 35], [3, -53, 22, 43], [22, -39, 18, 34], [-2, -27, 18, 29]].forEach(([dx, dy, rx, ry]) => {
+    ctx.beginPath(); ctx.ellipse(dx * scale, dy * scale, rx * scale, ry * scale, dx < 0 ? -.4 : .4, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#98d965';
+  ctx.beginPath(); ctx.ellipse(3 * scale, -50 * scale, 8 * scale, 22 * scale, .2, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawCanvasShelf(ctx, x, y, width, height, accent) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(55, 67, 61, .18)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 10;
+  roundedRect(ctx, x, y, width, height, 16, '#a66a4b');
+  ctx.shadowColor = 'transparent';
+  roundedRect(ctx, x + 12, y + 12, width - 24, height - 24, 10, '#f5d69a');
+  ctx.fillStyle = '#b67852';
+  ctx.fillRect(x + 12, y + height * .46, width - 24, 10);
+  ctx.fillRect(x + 12, y + height * .72, width - 24, 10);
+  for (let i = 0; i < 5; i += 1) {
+    const bx = x + 28 + (i % 3) * ((width - 54) / 3);
+    const by = y + 25 + Math.floor(i / 3) * height * .25;
+    roundedRect(ctx, bx, by, 28, 32 + (i % 2) * 8, 6, i % 2 ? accent : '#f6a75f');
+    ctx.fillStyle = 'rgba(255, 246, 192, .68)'; ctx.fillRect(bx + 5, by + 6, 18, 5);
+  }
+  ctx.restore();
+}
+
+function drawRoomBackdropCanvas(scene, variant) {
+  const name = backdropName(variant);
+  const key = 'generated-' + name;
+  if (scene.textures.exists(key)) return key;
+  const texture = scene.textures.createCanvas(key, WORLD_WIDTH, WORLD_HEIGHT);
+  if (!texture) return null;
+  const ctx = texture.context;
+  const wall = ctx.createLinearGradient(0, 0, 0, 650);
+  const palette = {
+    kitchen: ['#d8f3f3', '#9bd4d7', '#f7d49b'],
+    bath: ['#d7f3f6', '#a6d9e4', '#d8edf0'],
+    closet: ['#eadcf2', '#c8b8da', '#cf9b76'],
+    classroom: ['#fff0c2', '#f4c77b', '#b57855'],
+    market: ['#ffe4ae', '#f5bb76', '#b86d4e'],
+    room: ['#ffe9bc', '#f5c887', '#bb754e'],
+  }[name] || ['#ffe9bc', '#f5c887', '#bb754e'];
+  wall.addColorStop(0, palette[0]); wall.addColorStop(.68, palette[1]); wall.addColorStop(1, palette[2]);
+  ctx.fillStyle = wall; ctx.fillRect(0, 0, WORLD_WIDTH, 690);
+  const glow = ctx.createRadialGradient(1150, 160, 20, 1150, 160, 500);
+  glow.addColorStop(0, 'rgba(255, 249, 210, .8)'); glow.addColorStop(1, 'rgba(255, 249, 210, 0)');
+  ctx.fillStyle = glow; ctx.fillRect(650, 0, 950, 620);
+  ctx.fillStyle = '#d89b68'; ctx.fillRect(0, 656, WORLD_WIDTH, 18);
+  const floor = ctx.createLinearGradient(0, 674, 0, WORLD_HEIGHT);
+  floor.addColorStop(0, palette[2]); floor.addColorStop(1, '#835040');
+  ctx.fillStyle = floor; ctx.fillRect(0, 674, WORLD_WIDTH, WORLD_HEIGHT - 674);
+  ctx.strokeStyle = 'rgba(107, 67, 54, .28)'; ctx.lineWidth = 3;
+  for (let y = 710; y < WORLD_HEIGHT; y += 54) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_WIDTH, y); ctx.stroke(); }
+  for (let x = -300; x < WORLD_WIDTH + 300; x += 185) { ctx.beginPath(); ctx.moveTo(x, 674); ctx.lineTo(x + 120, WORLD_HEIGHT); ctx.stroke(); }
+  drawCanvasWindow(ctx, 86, 85, 330, 230);
+  ctx.fillStyle = 'rgba(255, 255, 255, .42)'; ctx.fillRect(104, 104, 120, 8); ctx.fillRect(250, 104, 78, 8);
+
+  if (name === 'kitchen') {
+    ctx.fillStyle = '#f5f0dd'; ctx.fillRect(500, 210, 760, 285);
+    for (let x = 500; x < 1260; x += 58) for (let y = 210; y < 495; y += 48) { ctx.strokeStyle = 'rgba(112, 170, 174, .28)'; ctx.strokeRect(x, y, 58, 48); }
+    roundedRect(ctx, 420, 492, 780, 170, 20, '#9d6047', '#7e4b3b', 5);
+    roundedRect(ctx, 438, 507, 744, 65, 15, '#f3d28e');
+    ctx.fillStyle = '#7ea9a6'; ctx.fillRect(454, 568, 710, 13);
+    roundedRect(ctx, 790, 527, 190, 52, 20, '#81cbd0');
+    ctx.fillStyle = '#d7f8f4'; ctx.beginPath(); ctx.ellipse(885, 553, 70, 15, 0, 0, Math.PI * 2); ctx.fill();
+    for (const [x, color] of [[515, '#ef9d5e'], [680, '#f2c35c'], [1060, '#76bfc1']]) { roundedRect(ctx, x, 260, 82, 120, 10, color); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(x + 14, 278, 54, 8); }
+    drawCanvasPlant(ctx, 1380, 570, 1.15, '#e7a261');
+  } else if (name === 'bath') {
+    ctx.fillStyle = '#ecfaf7'; ctx.fillRect(520, 85, 780, 560);
+    for (let x = 520; x < 1300; x += 74) for (let y = 85; y < 645; y += 52) { ctx.strokeStyle = 'rgba(111, 182, 194, .32)'; ctx.strokeRect(x, y, 74, 52); }
+    roundedRect(ctx, 575, 455, 520, 158, 72, '#f9ffff', '#75beca', 6);
+    ctx.fillStyle = '#a9e2e7'; ctx.beginPath(); ctx.ellipse(835, 493, 190, 32, 0, 0, Math.PI * 2); ctx.fill();
+    roundedRect(ctx, 1162, 184, 170, 225, 18, '#8c6048'); roundedRect(ctx, 1175, 197, 144, 199, 12, '#bce8eb');
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(1193, 216, 108, 12);
+    ctx.strokeStyle = '#815642'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(1105, 205); ctx.lineTo(1105, 355); ctx.quadraticCurveTo(1105, 405, 1150, 405); ctx.stroke();
+    drawCanvasPlant(ctx, 1400, 585, 1.2, '#6eaf88');
+  } else if (name === 'closet') {
+    drawCanvasShelf(ctx, 1010, 170, 380, 470, '#d38fa6');
+    roundedRect(ctx, 480, 230, 390, 300, 16, '#8d5e4a'); roundedRect(ctx, 495, 246, 360, 268, 10, '#b6dae1');
+    ctx.strokeStyle = '#8c6252'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(495, 380); ctx.lineTo(855, 380); ctx.stroke();
+    for (const [x, y, color] of [[540, 288, '#f49e87'], [635, 278, '#75c7da'], [730, 290, '#f0c45f']]) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 34, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(x - 18, y + 24, 36, 78); }
+    roundedRect(ctx, 122, 395, 220, 170, 12, '#c99366'); ctx.fillStyle = '#6e9676'; ctx.fillRect(144, 420, 174, 14); drawCanvasPlant(ctx, 1440, 590, 1.1, '#d6a165');
+  } else if (name === 'classroom') {
+    roundedRect(ctx, 490, 112, 720, 270, 18, '#8a5c49'); roundedRect(ctx, 514, 137, 672, 220, 10, '#4d8a78');
+    ctx.strokeStyle = 'rgba(224, 246, 202, .35)'; ctx.lineWidth = 3; for (let y = 190; y < 330; y += 48) { ctx.beginPath(); ctx.moveTo(555, y); ctx.lineTo(1140, y); ctx.stroke(); }
+    ctx.fillStyle = '#f3cf76'; ctx.font = 'bold 50px sans-serif'; ctx.fillText('HELLO', 595, 235); ctx.font = '34px sans-serif'; ctx.fillText('A  B  C', 610, 305);
+    for (let i = 0; i < 4; i += 1) { roundedRect(ctx, 480 + i * 225, 520, 180, 86, 12, '#bb6f4b'); ctx.fillStyle = '#f2ce91'; ctx.fillRect(497 + i * 225, 529, 146, 12); ctx.fillStyle = '#8f5945'; ctx.fillRect(515 + i * 225, 606, 12, 98); ctx.fillRect(622 + i * 225, 606, 12, 98); }
+    drawCanvasPlant(ctx, 1360, 570, 1, '#e5a15e');
+  } else if (name === 'market') {
+    ctx.fillStyle = '#fff0c8'; ctx.fillRect(480, 160, 780, 465);
+    ctx.fillStyle = '#ee7959'; ctx.fillRect(480, 160, 780, 72);
+    for (let x = 480; x < 1260; x += 65) { ctx.fillStyle = x % 130 ? '#ffd77c' : '#f58b65'; ctx.fillRect(x, 160, 33, 72); }
+    drawCanvasShelf(ctx, 530, 280, 300, 280, '#e57b67'); drawCanvasShelf(ctx, 890, 280, 300, 280, '#73bfd1');
+    roundedRect(ctx, 670, 604, 400, 110, 18, '#8b5944'); ctx.fillStyle = '#f5d78e'; ctx.fillRect(690, 620, 360, 16);
+    drawCanvasPlant(ctx, 1370, 590, 1.15, '#e4a164');
+  } else {
+    roundedRect(ctx, 1070, 170, 320, 250, 20, '#a66a4b'); roundedRect(ctx, 1090, 190, 280, 210, 14, '#f5d69a');
+    ctx.fillStyle = '#8ec8d8'; ctx.fillRect(1110, 210, 240, 85); ctx.fillStyle = '#dd8d62'; ctx.fillRect(1110, 315, 240, 15);
+    roundedRect(ctx, 450, 590, 700, 126, 56, '#d68e72'); roundedRect(ctx, 470, 570, 660, 112, 56, '#f6c9b1');
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(550, 588, 500, 11); drawCanvasPlant(ctx, 1360, 575, 1.15, '#dd9f65');
+  }
+  texture.refresh();
+  return key;
+}
+
+function paintBackdrop(scene, key, variant) {
+  const texture = scene.textures.get(key);
+  const source = texture?.getSourceImage?.();
+  if (!source) return;
+  const image = scene.add.image(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, key).setDepth(-1000);
+  const scale = Math.max(WORLD_WIDTH / source.width, WORLD_HEIGHT / source.height);
+  image.setScale(scale);
+  const glow = scene.add.graphics().setDepth(-995);
+  if (variant === 'home' || variant === 'island' || variant === 'plaza') {
+    glow.fillStyle(0xfff4bd, .07).fillEllipse(1160, 140, 560, 290);
+    glow.fillStyle(0x55eced, .08).fillEllipse(850, 690, 1240, 170);
+  } else {
+    glow.fillStyle(0xfff3c4, .08).fillEllipse(1050, 200, 760, 360);
+  }
+  return image;
+}
+
 function paintWorld(scene, Phaser, variant) {
   addSky(scene, Phaser);
   if (variant === 'learn' || variant === 'care' || variant.startsWith('care-') || variant === 'wardrobe' || variant === 'room') {
@@ -352,11 +529,97 @@ function paintWorld(scene, Phaser, variant) {
 function createIslandScene(Phaser, variant) {
   return class IslandScene extends Phaser.Scene {
     constructor() { super('IslandScene'); }
+    preload() {
+      const name = backdropName(variant);
+      // Cove is supplied as an illustrated 1920x1080 image. Rooms are
+      // generated locally, so a missing optional webp never blocks startup.
+      if (name === 'cove') {
+        this.load.image('world-cove', backdropUrl(name));
+      }
+    }
     create() {
-      paintWorld(this, Phaser, variant);
+      const name = backdropName(variant);
+      const externalKey = 'world-' + name;
+      if (this.textures.exists(externalKey)) paintBackdrop(this, externalKey, variant);
+      else if (name !== 'cove') {
+        const generatedKey = drawRoomBackdropCanvas(this, variant);
+        if (generatedKey) paintBackdrop(this, generatedKey, variant);
+        else paintWorld(this, Phaser, variant);
+      } else paintWorld(this, Phaser, variant);
+      this.addAtmosphere(Phaser, variant);
       this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this));
       this.layout(this.scale.gameSize);
+    }
+    addAtmosphere(Phaser, sceneVariant) {
+      const ambient = this.add.graphics().setDepth(-900);
+      const points = [];
+      const isCove = sceneVariant === 'home' || sceneVariant === 'island' || sceneVariant === 'plaza';
+      if (sceneVariant === 'home' || sceneVariant === 'island' || sceneVariant === 'plaza') {
+        // Small foreground accents retain a living scene without covering the
+        // supplied illustration. They are independent from the background.
+        for (let i = 0; i < 18; i += 1) {
+          const x = 780 + ((i * 83) % 700);
+          const y = 440 + ((i * 37) % 210);
+          points.push({ x, y, phase: i * .61 });
+        }
+      } else {
+        for (let i = 0; i < 10; i += 1) points.push({ x: 150 + i * 142, y: 720 - (i % 3) * 18, phase: i * .47 });
+      }
+      this.events.on(Phaser.Scenes.Events.UPDATE, (time) => {
+        if (reducedMotion()) return;
+        const t = time / 1000;
+        ambient.clear();
+        points.forEach((point, index) => {
+          const drift = Math.sin(t * .7 + point.phase) * 3;
+          ambient.fillStyle(index % 3 ? 0xfff4c5 : 0xb9f3e4, index % 3 ? .18 : .22);
+          ambient.fillEllipse(point.x + drift, point.y, index % 2 ? 22 : 14, 4);
+        });
+        if (isCove) {
+          // Thin, low-contrast glints follow the painted water. The artwork
+          // remains the dominant layer and these marks never sit over the UI.
+          for (let i = 0; i < 16; i += 1) {
+            const x = 765 + ((i * 53 + t * (7 + i % 3)) % 750);
+            const y = 387 + ((i * 19) % 69);
+            const wave = 2 + Math.sin(t * 1.3 + i) * 2;
+            ambient.lineStyle(i % 4 === 0 ? 2 : 1, i % 3 ? 0xe5ffff : 0x97f2ef, .2 + (Math.sin(t + i) + 1) * .09);
+            ambient.lineBetween(x, y, x + 15 + (i % 4) * 5, y + wave);
+          }
+          // Fountain droplets rise and settle around the existing water jets.
+          for (let i = 0; i < 7; i += 1) {
+            const cycle = (t * .72 + i / 7) % 1;
+            const rise = Math.sin(cycle * Math.PI);
+            const x = 1435 + Math.sin(t * 1.2 + i * 1.6) * (17 + i % 3 * 7);
+            const y = 595 - rise * (170 + (i % 3) * 22);
+            ambient.fillStyle(i % 2 ? 0xe6ffff : 0x9af2f4, .38 + rise * .38);
+            ambient.fillEllipse(x, y, 3 + rise * 2, 6 + rise * 3);
+          }
+          // A few drifting petals add motion at the outer flower beds.
+          for (let i = 0; i < 8; i += 1) {
+            const travel = (t * (10 + i % 3 * 3) + i * 113) % 790;
+            const x = 315 + travel;
+            const y = 565 + ((i * 31) % 190) + Math.sin(t * 1.7 + i) * 11;
+            ambient.fillStyle([0xffd46d, 0xff9bb3, 0xfff2be, 0xf2a0dd][i % 4], .7);
+            ambient.fillEllipse(x, y, 4, 2.2);
+          }
+          // Gentle chimney wisps rise behind the house roof.
+          for (let i = 0; i < 3; i += 1) {
+            const travel = (t * 12 + i * 37) % 86;
+            const x = 336 + Math.sin(t * .8 + i * 2) * (8 + travel * .08);
+            const y = 161 - travel;
+            ambient.fillStyle(0xffffff, Math.max(0, .2 - travel / 520));
+            ambient.fillCircle(x, y, 4 + travel * .08);
+          }
+          // A small looping butterfly stays in the open garden edge.
+          const bx = 1170 + Math.sin(t * .55) * 115;
+          const by = 610 + Math.sin(t * .83) * 34;
+          const wingBeat = .7 + Math.abs(Math.sin(t * 9)) * .5;
+          ambient.fillStyle(0xff92a6, .84);
+          ambient.fillEllipse(bx - 5, by - 2, 7 * wingBeat, 5);
+          ambient.fillEllipse(bx + 5, by - 2, 7 * wingBeat, 5);
+          ambient.fillStyle(0x805d47, .8).fillEllipse(bx, by, 2, 7);
+        }
+      });
     }
     layout(size) {
       const width = size?.width || this.scale.width;
@@ -394,5 +657,7 @@ export function IslandSceneCanvas({ species = 'puppy', state = 'idle', className
     };
   }, [variant]);
   const accessibleLabel = label || (speciesNames[species] || '宠物伙伴') + '在海岛乐园里';
-  return <div ref={hostRef} className={'island-scene-canvas ' + className} role="img" aria-label={accessibleLabel} />;
+  const backdrop = backdropName(variant);
+  const style = { backgroundImage: 'url("' + backdropUrl(backdrop) + '")', backgroundSize: 'cover', backgroundPosition: 'center' };
+  return <div ref={hostRef} className={'island-scene-canvas ' + className} style={style} role="img" aria-label={accessibleLabel} />;
 }

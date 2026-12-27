@@ -75,6 +75,24 @@ function Face({ species, state, palette }) {
   );
 }
 
+function RenderDetails({ species, palette }) {
+  const warmStroke = species === 'turtle' ? '#d8f59a' : '#fff9e9';
+  return (
+    <g className="pet-render-details" pointerEvents="none">
+      <path d="M66 77q5-12 15-17" fill="none" stroke={warmStroke} strokeWidth="3.2" strokeLinecap="round" opacity=".62" />
+      <path d="M57 132q7 7 14 8m72-8q-7 7-14 8" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".34" />
+      {species === 'puppy' && <g fill="none" stroke="#fff5df" strokeLinecap="round" opacity=".68"><path d="M70 70q-6 9-4 19" strokeWidth="2.5" /><path d="M133 70q6 9 4 19" strokeWidth="2.5" /><path d="M77 149q9 5 18 5" strokeWidth="2.2" /></g>}
+      {species === 'cat' && <g fill="none" stroke="#fff" strokeLinecap="round" opacity=".58"><path d="M72 66l10 8m46-8-10 8" strokeWidth="2.2" /><path d="M78 150q8 5 15 5" strokeWidth="2.4" /></g>}
+      {species === 'rabbit' && <g fill="none" stroke="#fff" strokeLinecap="round" opacity=".6"><path d="M72 22q10 12 14 29" strokeWidth="2.4" /><path d="M128 22q-10 12-14 29" strokeWidth="2.4" /><path d="M74 147q10 5 19 5" strokeWidth="2.3" /></g>}
+      {species === 'hamster' && <g fill="none" stroke="#fff8e2" strokeLinecap="round" opacity=".72"><path d="M60 60q5 5 9 13m71-13q-5 5-9 13" strokeWidth="2.4" /><path d="M75 145q10 6 19 6" strokeWidth="2.5" /></g>}
+      {species === 'turtle' && <g fill="none" stroke="#ecffb7" strokeLinecap="round" opacity=".72"><path d="M72 117q10-10 22-13" strokeWidth="2.5" /><path d="M79 145q8 5 15 5" strokeWidth="2.2" /></g>}
+      {species === 'bird' && <g fill="none" stroke="#fff8b9" strokeLinecap="round" opacity=".72"><path d="M73 76q7-10 15-13" strokeWidth="2.7" /><path d="M61 143q8-7 15-9" strokeWidth="2.3" /><path d="M124 143q8-7 15-9" strokeWidth="2.3" /></g>}
+      <circle cx="103" cy="101" r="1.8" fill="#fff" opacity=".62" />
+      <path d="M91 169q9 4 18 0" fill="none" stroke={palette.line} strokeWidth="1.7" strokeLinecap="round" opacity=".26" />
+    </g>
+  );
+}
+
 export function PetArtwork({ species = 'puppy', state = 'idle', className = '', label }) {
   const id = useId().replace(/:/g, '');
   const palette = appearances[species] || appearances.puppy;
@@ -164,6 +182,7 @@ export function PetArtwork({ species = 'puppy', state = 'idle', className = '', 
         </g>
       )}
 
+      <RenderDetails species={species} palette={palette} />
       <ellipse cx="82" cy="58" rx="13" ry="7" fill={'url(#' + id + '-glow)'} transform="rotate(-34 82 58)" opacity=".72" />
       {isSleeping && <text x="151" y="39" className="pet-sleep-z" fill="#fff" stroke="#76a6d7" strokeWidth="1.1">z</text>}
     </svg>

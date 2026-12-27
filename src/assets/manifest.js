@@ -10,6 +10,10 @@ const vocabularyKeys = [
   'hamster', 'yes', 'no', 'name', 'goodbye', 'clap',
 ];
 
+// Illustrated play objects are kept in the same local manifest as the
+// vocabulary cards so screens can swap artwork without changing game logic.
+const toyKeys = ['ball', 'book', 'blue-hat', 'crayon', 'fish', 'hat', 'heart', 'pet-food', 'red-hat', 'ribbon', 'shop', 'soap', 'star', 'sun', 'towel', 'tree', 'water', 'brush', 'coin'];
+
 const iconKeys = [
   'paw', 'feed', 'clean', 'play', 'dress', 'learn', 'home', 'wardrobe', 'shop', 'collection',
   'parents', 'speaker', 'pause', 'back', 'close', 'check', 'heart', 'energy', 'connection',
@@ -21,6 +25,10 @@ const publicAssetUrl = (path) => assetBaseUrl + path.replace(/^\//, '');
 
 export const vocabularyAssets = Object.fromEntries(
   vocabularyKeys.map((key) => [key, `/assets/vocabulary/${key}.svg`]),
+);
+
+export const toyAssets = Object.fromEntries(
+  toyKeys.map((key) => [key, publicAssetUrl('/assets/toys/' + key + '.webp')]),
 );
 
 export const iconAssets = Object.fromEntries(
@@ -66,11 +74,16 @@ export function assetUrl(key) {
     return petAsset(species, state);
   }
   if (key.startsWith('icon.')) return iconAssets[key.slice(5)] || iconAssets.paw;
+  if (toyAssets[key]) return toyAssets[key];
   const normalizedKey = key.replace(/^vocabulary\./, '').replaceAll('_', '-');
   return vocabularyAssets[normalizedKey] || vocabularyAssets.star;
 }
 
 export const assetManifest = {
+  ...Object.fromEntries(Object.entries(toyAssets).map(([key, url]) => [
+    key,
+    { key, url, kind: 'illustration', fallback: 'star' },
+  ])),
   ...Object.fromEntries(Object.entries(vocabularyAssets).map(([key, url]) => [
     key,
     { key, url, kind: 'vocabulary', fallback: 'star' },
