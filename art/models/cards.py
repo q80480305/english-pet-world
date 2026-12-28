@@ -1,5 +1,7 @@
 """Small-format cards and tactile navigation symbols, sharing the R4 product studio."""
 
+import bpy
+
 from objects import *
 
 key = sys.argv[1]
@@ -765,5 +767,12 @@ studio(
     32 if furniture_view else 8,
     -26 if furniture_view else -5,
 )
-scene.cycles.samples = 16
+portrait = key in ('boy', 'girl', 'teacher', 'parents', 'hello', 'goodbye', 'wave', 'jump', 'clap', 'connection')
+if portrait:
+    # Preserve a soft fill while separating fingers, fringe and fabric in small cards.
+    bpy.data.lights['Sky window'].energy *= .66
+    bpy.data.lights['Warm reflector'].energy *= .64
+    bpy.data.lights['Garden bounce'].energy *= 1.24
+    bpy.data.lights['Honey key'].size *= .82
+scene.cycles.samples = 32 if portrait else 16
 render("card-" + key, 1024, 1024)
