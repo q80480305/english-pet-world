@@ -616,8 +616,8 @@ function createIslandScene(Phaser, variant) {
         // Keep the raised hand inside the left quarter of the cropped mobile scene.
         const visibleWidth = width / zoom;
         const compact = width <= 760 || visibleWidth < 1280;
-        const x = compact ? WORLD_WIDTH / 2 - visibleWidth * .37 : 655;
-        const scale = compact ? Math.min(.78, visibleWidth * .21 / 234) : 1;
+        const x = compact ? WORLD_WIDTH / 2 - visibleWidth * .385 : 626;
+        const scale = compact ? Math.min(.78, visibleWidth * .19 / 234) : 1;
         this.companion.setPosition(x, 710).setScale(scale);
       }
       this.cameras.main.setZoom(zoom).centerOn(WORLD_WIDTH / 2, variant === 'learn' || variant === 'care' || variant.startsWith('care-') || variant === 'wardrobe' || variant === 'room' ? 490 : 540);
