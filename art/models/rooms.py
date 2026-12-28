@@ -359,16 +359,18 @@ def bowl(x, y, z, food=False):
 
 def kitchen_scene():
     p = wall_and_floor("kitchen")
-    window(-4.60, p, size=.88)
+    window(-2.98, p, size=.74)
     tile = mat("Glazed backsplash tile", "f8edd8", .25)
     for col in range(14):
         for row in range(3):
             x = -6.60 + col*.93
             z = 2.52 + row*.68
+            if row and -4.7 < x < -1.2:
+                continue
             box("Backsplash field tile", x, 4.17, z, .88, .10, .62, tile if (col+row)%4 else mat("Soft aqua accent tile", "b9ded6", .25), .025)
-    line("Tile grout horizontal", [(-7.05,4.105,2.84),(7.00,4.105,2.84)], .009, mat("Tile grout", "cdbb99", .84), curved=False)
+    line("Tile grout horizontal", [(-1.2,4.105,2.84),(7.00,4.105,2.84)], .009, mat("Tile grout", "cdbb99", .84), curved=False)
     rear_y = 3.23
-    kitchen_counter(-2.88, rear_y, 8.85, p)
+    kitchen_counter(-1.73, rear_y, 6.55, p)
     sink(-3.36, rear_y-.63, 1.62)
     # Range in the far left counter and hood; circular plates and dials are
     # visibly attached to the enamel body.
@@ -378,13 +380,18 @@ def kitchen_scene():
     frame_rect("Oven door rim", -5.88, rear_y-.67, .97, 1.28, .87, .072, .055, mat("Oven edge", "d9c39a", .4))
     for dx in (-.46,-.15,.15,.46):
         oval("Range control dial", (-5.88+dx,rear_y-.65,1.75), (.10,.05,.10), mat("Dial ivory", "fff2d0", .4))
-    for x in (-6.32,-5.72,-5.13):
-        oval("Cooktop burner", (x,rear_y-.48,1.66), (.22,.20,.045), mat("Burner ring", "4f5f5e", .32, .24))
+    iron = mat("Burnished cast iron", "414f51", .41, .36)
+    nickel = mat("Brushed nickel", "bfcac5", .32, .62)
+    for x in (-6.29, -5.48):
+        oval("Burner outer ring", (x, rear_y-.05, 1.935), (.33,.33,.035), iron)
+        oval("Burner rim", (x, rear_y-.05, 1.965), (.23,.23,.025), nickel)
+        oval("Burner cap", (x, rear_y-.05, 1.986), (.16,.16,.023), iron)
+    line("Oven handle", [(-6.42,2.56,1.47), (-6.42,2.42,1.47), (-5.34,2.42,1.47), (-5.34,2.56,1.47)], .038, nickel)
     hood = mat("Range hood", "eadfc6", .38)
     box("Hood flue", -5.88, 3.98, 3.48, .82, .58, 1.18, hood, .06)
     box("Hood canopy", -5.88, 3.77, 2.92, 1.88, 1.03, .20, mat("Hood lower edge", "e0d1b2", .36), .08)
-    # Open shelves, visible brackets, mugs and a hanging pan.
-    for z in (3.78, 4.36):
+    # Oak shelves and glazed ceramic storage jars.
+    for z in (3.78, 4.52):
         box("Floating oak shelf", 1.40, 3.98, z, 3.35, .46, .16, mat("Kitchen shelf oak", "c18450", .63), .05)
         for sx in (-.94,.94):
             box("Shelf iron bracket", 1.40+sx, 4.01, z-.17, .12, .24, .31, mat("Shelf brass bracket", "bb8140", .34,.52), .025)
