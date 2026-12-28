@@ -522,12 +522,19 @@ def hands():
             oval("Middle knuckle", joint, (.065, .063, .064), skin)
             oval("Fingertip", tip, (.05, .05, .054), skin)
             oval("Nail", (tip[0], tip[1] - .046, tip[2]), (.029, .009, .039), nail, (0, -side * tilt, 0))
-        thumb = [hand_point(.175, .09, -.054), hand_point(.313, .204, -.127),
-                 hand_point(.459, .298, -.121)]
-        sweep("Thumb", thumb, [.118, .091, .067], skin)
-        oval("Thumb tip", thumb[-1], (.066,) * 3, skin)
-        tx, ty, tz = thumb[-1]
-        oval("Thumbnail", (tx, ty - .059, tz), (.035, .012, .041), nail)
+        # Roll the thumb toward the viewer and bend the distal joint inward.
+        thumb = [hand_point(.124, .081, -.026), hand_point(.231, .151, -.086),
+                 hand_point(.349, .251, -.122), hand_point(.476, .285, -.149)]
+        sweep("Thumb", thumb, [.103, .113, .081, .062], skin)
+        oval("Thenar pad", hand_point(.203, .102, -.079), (.116, .083, .151), skin,
+             (0, side * (.54 - tilt), 0))
+        oval("Thumb joint", thumb[-2], (.082, .079, .082), skin)
+        oval("Thumb tip", thumb[-1], (.063,) * 3, skin)
+        tx, ty, tz = hand_point(.459, .281, -.149)
+        oval("Thumbnail", (tx, ty - .059, tz), (.036, .012, .047), nail,
+             (0, side * (.26 - tilt), 0))
+        oval("Fleece lining", hand_point(.003), (.19, .156, .029), cream,
+             (0, -side * tilt, 0))
         for offset in (-.26, -.207):
             oval("Sleeve stripe", hand_point(offset), (.225, .187, .012), cream,
                  (0, -side * tilt, 0))
@@ -535,9 +542,9 @@ def hands():
         for side in (-1, 0, 1):
             stroke([(side * .218, 1.658), (side * .354, 1.885)], sun, .048)
     else:
-        badge(0, -.108, 1.448, .524, red, True)
-        line("Heart glint", [(-.355, -.244, 1.59), (-.327, -.244, 1.697),
-                              (-.239, -.244, 1.731)], .021, milk)
+        badge(0, -.054, 1.389, .524, red, True)
+        line("Heart glint", [(-.355, -.190, 1.531), (-.327, -.190, 1.638),
+                              (-.239, -.190, 1.672)], .021, milk)
 
 
 def blanket():
