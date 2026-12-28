@@ -1,3 +1,15 @@
+## df3cd40 生产构建复测
+
+[221 个文件与 118 张原稿对照](v3-paths.csv) · [111 张透明原稿缩图](current-masters.webp) · [衣柜七种窗口](wardrobe-sizes.webp)
+
+清单按游戏导出路径列出对应原稿。相同原稿共用预评，空白项仍需逐项复评。词卡和道具的预评已根据八项分值重新计算。指定的 V3 风格图缺失，风格分仍为暂估。文件一致性检查只核验导出和透明边界。
+
+Chromium 生产预览使用独立存档，在 320、390、568、844、768、1024 和 1440 像素宽度检查衣柜。小屏与横屏核对操作区、宠物镜面和底部导航的边界。预加载后快速切页仍可能等待图片解码。
+
+[厨房果蔬对照](kitchen-produce.webp) · [词卡轮廓对照](portrait-contours.webp) · [词卡评分](cards-v3-review.csv) · [道具评分](objects.csv)
+
+以下为各轮记录。
+
 ## 宠物屋与商店结构修正
 
 [宠物屋对比](room-comparison.webp) · [商店对比](market-comparison.webp)
