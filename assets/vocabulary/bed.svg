@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bed illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#eaf5ec"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><path d="M47 101h106v50H47z" fill="#7ca8cb"/><path d="M42 146h116v16H42z" fill="#a8795a"/><path d="M48 148v21m103-21v21" stroke="#8a604b" stroke-width="8"/><rect x="57" y="83" width="34" height="24" rx="9" fill="#f6dfaa"/><path d="M96 102q18-22 48 0v34H96z" fill="#e6a5b3"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="cozy child's bed">
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1b878"/><stop offset=".48" stop-color="#ce8150"/><stop offset="1" stop-color="#995837"/></linearGradient>
+    <linearGradient id="mattress" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d8f4ff"/><stop offset=".62" stop-color="#8fc9e5"/><stop offset="1" stop-color="#5d9fc5"/></linearGradient>
+    <linearGradient id="quilt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe98c"/><stop offset="1" stop-color="#f2aa4b"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-25%" width="140%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="101" cy="167" rx="68" ry="10" fill="#455b58" opacity=".2" filter="url(#shadow)"/>
+  <path d="M37 73q0-8 9-8h22q9 0 9 8v54H37zm87 0q0-8 9-8h22q9 0 9 8v54h-40z" fill="url(#frame)" stroke="#8e5437" stroke-width="4"/>
+  <path d="M44 82q0-10 10-10h12v24H44zm79 0q0-10 10-10h12v24h-22z" fill="#fff0d5" stroke="#c18a59" stroke-width="3"/>
+  <path d="M44 98h112q9 0 9 10v38H35v-38q0-10 9-10z" fill="url(#mattress)" stroke="#4f89a9" stroke-width="4"/>
+  <path d="M39 119q25-17 52 0t66 0v28H39z" fill="url(#quilt)" stroke="#dc9640" stroke-width="3"/>
+  <path d="M49 125q20-8 38 1m16-2q18 8 41 0" fill="none" stroke="#fff0b1" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <path d="M45 145v21m108-21v21" stroke="#8d5137" stroke-width="8" stroke-linecap="round"/>
+  <path d="M53 164h92" stroke="#f7c890" stroke-width="3" stroke-linecap="round" opacity=".75"/>
 </svg>

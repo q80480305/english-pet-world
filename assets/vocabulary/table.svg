@@ -1,6 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="table illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#f8f0da"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><rect x="43" y="78" width="114" height="23" rx="10" fill="#d8955e"/><path d="M59 101l-9 62m91-62 9 62M76 101v60m48-60v60" fill="none" stroke="#9a6343" stroke-width="9"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="small wooden table">
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd789"/><stop offset=".5" stop-color="#e9a65e"/><stop offset="1" stop-color="#b76d40"/></linearGradient>
+    <linearGradient id="leg" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a65c37"/><stop offset=".4" stop-color="#e08a4c"/><stop offset="1" stop-color="#88482f"/></linearGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="100" cy="165" rx="62" ry="10" fill="#455b58" opacity=".18" filter="url(#shadow)"/>
+  <path d="M34 69q0-7 8-10l56-22q3-1 6 0l55 22q8 3 8 10l-7 15q-2 5-9 3l-47-18q-4-2-8 0L50 87q-7 2-9-3z" fill="url(#top)" stroke="#935632" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M43 68l57 22 57-22m-103 11 46 18q5 2 10 0l45-18" fill="none" stroke="#ffedc5" stroke-width="3" opacity=".7"/>
+  <path d="M50 84l-4 69q0 8 8 9l8-2 7-70m65-7 7 70q1 8-7 9l-8-2-8-70" fill="url(#leg)" stroke="#88482f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M57 91l-4 57m78-57 5 57" stroke="#ffc078" stroke-width="4" stroke-linecap="round" opacity=".72"/>
+  <path d="M51 157l-3 8m105-8 3 8" stroke="#613b2c" stroke-width="4" stroke-linecap="round"/>
 </svg>

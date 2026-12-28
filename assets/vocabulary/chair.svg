@@ -1,6 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="chair illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#e9f2ed"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><path d="M62 78v54q0 10 10 10h56q10 0 10-10V77h-17v35H79V78z" fill="#e48659"/><path d="M69 142l-8 25m70-25 8 25M80 125v38m41-38v38" fill="none" stroke="#9a573c" stroke-width="9"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="blue wooden chair">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f6b16d"/><stop offset=".45" stop-color="#c97945"/><stop offset="1" stop-color="#8f4f34"/></linearGradient>
+    <linearGradient id="cushion" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#90d5ed"/><stop offset=".58" stop-color="#4799c7"/><stop offset="1" stop-color="#2873a7"/></linearGradient>
+    <filter id="shadow" x="-25%" y="-25%" width="150%" height="170%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="101" cy="169" rx="57" ry="10" fill="#455b58" opacity=".2" filter="url(#shadow)"/>
+  <path d="M54 43q0-8 9-8h74q9 0 9 8v77H54z" fill="url(#wood)" stroke="#855032" stroke-width="4"/>
+  <path d="M67 49v57m25-57v57m25-57v57m16-57v57" stroke="#ffd18a" stroke-width="5" stroke-linecap="round" opacity=".58"/>
+  <path d="M50 111q0-10 10-10h80q10 0 10 10v24q0 8-9 10H59q-9-2-9-10z" fill="url(#cushion)" stroke="#296d94" stroke-width="4"/>
+  <path d="M62 112q34 9 77 0" fill="none" stroke="#d9f5ff" stroke-width="5" stroke-linecap="round" opacity=".72"/>
+  <path d="M61 143l-7 26m84-26 8 26" stroke="#9a5837" stroke-width="9" stroke-linecap="round"/>
+  <path d="M54 165l-4 6m98-6 4 6" stroke="#613b2c" stroke-width="4" stroke-linecap="round"/>
 </svg>

@@ -1,6 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="school illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#e9f2ed"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><path d="M45 85 100 48l55 37v70H45z" fill="#e8ad68"/><path d="M36 85l64-46 64 46-8 11-56-40-56 40z" fill="#d97868"/><rect x="83" y="111" width="34" height="44" rx="15" fill="#739abd"/><rect x="56" y="96" width="19" height="20" rx="3" fill="#c9ebed"/><rect x="125" y="96" width="19" height="20" rx="3" fill="#c9ebed"/><path d="M97 68h6v18h-6z" fill="#f7df84"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="school building with a bell tower and classroom windows">
+  <defs>
+    <linearGradient id="wall" x1=".18" y1="0" x2=".84" y2="1"><stop stop-color="#fff4c8"/><stop offset=".58" stop-color="#f6d68d"/><stop offset="1" stop-color="#dea85c"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad72"/><stop offset=".48" stop-color="#ee7054"/><stop offset="1" stop-color="#bd4c4c"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#baf2f4"/><stop offset=".52" stop-color="#73cce2"/><stop offset="1" stop-color="#499bbd"/></linearGradient>
+    <linearGradient id="door" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#76d7c6"/><stop offset="1" stop-color="#32999c"/></linearGradient>
+    <filter id="shadow" x="-25%" y="-30%" width="150%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="100" cy="171" rx="72" ry="10" fill="#4d665e" opacity=".2" filter="url(#shadow)"/>
+  <path d="M32 90l68-39 68 39v66H32z" fill="url(#wall)" stroke="#a16b48" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M24 88l72-43q4-3 8 0l72 43q7 4 2 11l-3 4-73-43-73 43-6-4q-5-6 1-11z" fill="url(#roof)" stroke="#a94b45" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M76 63V35q0-8 8-8h32q8 0 8 8v28z" fill="url(#wall)" stroke="#a16b48" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M70 37l24-22q6-5 12 0l24 22-5 5H75z" fill="url(#roof)" stroke="#a94b45" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M86 39q0-10 7-10h14q7 0 7 10v20H86z" fill="url(#glass)" stroke="#597d79" stroke-width="3.5"/>
+  <path d="M107 22V11m0 0 20 6-20 7" fill="#f7d765" stroke="#8f6343" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M43 96q0-7 7-7h22q7 0 7 7v25H43zm78 0q0-7 7-7h22q7 0 7 7v25h-36z" fill="url(#glass)" stroke="#648a8a" stroke-width="4"/>
+  <path d="M60 90v30m-17-13h36m61-17v30m-18-13h36" stroke="#fff1cb" stroke-width="3.5" opacity=".9"/>
+  <path d="M85 126q0-9 9-9h12q9 0 9 9v33H85z" fill="url(#door)" stroke="#347e7e" stroke-width="4"/>
+  <circle cx="106" cy="142" r="3" fill="#ffe987"/>
+  <path d="M28 158h144" fill="none" stroke="#c78958" stroke-width="5" stroke-linecap="round"/>
+  <path d="M66 159v8m67-8v8" stroke="#f9e9c4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M39 151q-8-7-14 1-3 5 2 7 9 3 13-8m122 0q8-7 14 1 3 5-2 7-9 3-13-8" fill="#73bf6e" stroke="#4e945b" stroke-width="2.5"/>
+  <path d="M51 70q19-10 31-8m-22-8q13-7 23-6" fill="none" stroke="#ffd1a0" stroke-width="4" stroke-linecap="round" opacity=".7"/>
 </svg>

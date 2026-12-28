@@ -1,6 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="toy illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#f7eaf0"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><path d="M67 76q0-21 21-21h24q21 0 21 21v56q0 21-21 21H88q-21 0-21-21z" fill="#e3a46d"/><circle cx="81" cy="67" r="13" fill="#f0c28e"/><circle cx="119" cy="67" r="13" fill="#f0c28e"/><circle cx="87" cy="101" r="4" fill="#35455c" stroke="none"/><circle cx="112" cy="101" r="4" fill="#35455c" stroke="none"/><ellipse cx="100" cy="115" rx="9" ry="6" fill="#77564a"/><path d="M91 129q9 9 18 0" fill="none" stroke="#77564a" stroke-width="4"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="colourful wooden toy blocks">
+  <defs>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9b79"/><stop offset=".55" stop-color="#ed5b58"/><stop offset="1" stop-color="#bd3d4d"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8bd9f1"/><stop offset=".5" stop-color="#439dcc"/><stop offset="1" stop-color="#276eaa"/></linearGradient>
+    <linearGradient id="yellow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff19a"/><stop offset=".55" stop-color="#ffcb50"/><stop offset="1" stop-color="#de9132"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b8eb89"/><stop offset=".5" stop-color="#65bd73"/><stop offset="1" stop-color="#3d8c5b"/></linearGradient>
+    <filter id="shadow" x="-25%" y="-35%" width="150%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="102" cy="164" rx="62" ry="10" fill="#46575a" opacity=".18" filter="url(#shadow)"/>
+  <path d="M49 117l42-20q5-2 10 0l49 21q7 3 3 9l-44 23q-7 4-13 0l-47-24q-7-4 0-9z" fill="url(#blue)" stroke="#286f9f" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58 120l37 18q5 2 10 0l36-18m-84 6 38 19q6 3 12 0l38-20" fill="none" stroke="#c7f4ff" stroke-width="3.5" stroke-linecap="round" opacity=".72"/>
+  <path d="M76 78l34-17q5-2 10 0l36 17q8 4 0 9l-33 18q-6 3-12 0L76 87q-8-5 0-9z" fill="url(#green)" stroke="#43895a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M86 80l28 14q5 3 10 0l26-14" fill="none" stroke="#d7ffd1" stroke-width="4" stroke-linecap="round" opacity=".72"/>
+  <path d="M100 49q0-12 12-12t12 12v24q0 7-7 10l-16 8q-8 4-12-3l-8-15q-4-8 4-12z" fill="url(#yellow)" stroke="#bd8030" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M100 49q0-12 12-12 12 0 12 12v24q0 7-7 10l-16 8q-8 4-12-3l-8-15q-4-8 4-12z" fill="url(#red)" stroke="#ab4450" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M92 49q0-11 11-11t11 11v23l-19 10-8-15q-4-7 4-12z" fill="url(#yellow)" stroke="#c58a36" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M96 47q7-5 13 0" fill="none" stroke="#fff5bf" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <circle cx="119" cy="84" r="3" fill="#fff2b0" opacity=".85"/>
+  <path d="M58 143q20 6 38 5" fill="none" stroke="#d2f8ff" stroke-width="3" stroke-linecap="round" opacity=".65"/>
 </svg>
