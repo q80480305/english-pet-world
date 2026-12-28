@@ -66,8 +66,15 @@ def house():
     block("House", (0, 0, 0.721), (1.619, 0.896, 1.211), cream, 0.056)
     for s in (-1, 1):
         block("Roof", (0.464 * s, 0, 1.54), (1.154, 1.122, 0.195), red, 0.053, (0, s * 0.543, 0))
-        for z in (1.49, 1.60):
-            line("Roof tile seam", [(-0.04, -0.55, z), (0.97 * s, -0.55, z + 0.03 * s)], 0.012, wood)
+        for row in range(3):
+            offset = .157 + row * .324
+            for column in range(5):
+                block("Overlapping clay tile", (s * offset, (column - 2) * .223, 1.953 - .602 * offset),
+                      (.421, .218, .071), red, .025, (0, s * .543, 0))
+        block("Rafter", (.464 * s, -.565, 1.54), (1.149, .069, .103), wood, .026, (0, s * .543, 0))
+        block("Window trim", (.526 * s, -.452, .844), (.417, .098, .496), wood, .029)
+        block("Cross sash", (.526 * s, -.536, .895), (.346, .046, .033), milk, .009)
+        block("Door jamb", (.254 * s, -.493, .564), (.051, .128, .928), wood, .014)
         block("Window", (0.526 * s, -0.468, 0.844), (0.346, 0.113, 0.409), blue, 0.043)
         block("Sill", (0.526 * s, -0.541, 0.616), (0.411, 0.154, 0.072), wood, 0.02)
         block("Sash", (0.526 * s, -0.538, 0.841), (0.031, 0.056, 0.399), milk, 0.012)
@@ -77,24 +84,61 @@ def house():
         cream,
         0.018,
     )
+    block("Ridge cap", (0, 0, 1.966), (.142, 1.157, .123), red, .045)
+    block("Lintel", (0, -.498, 1.043), (.592, .143, .075), wood, .021)
+    block("Door light", (0, -.55, .823), (.338, .046, .225), blue, .02)
+    block("Raised panel", (0, -.545, .354), (.342, .037, .197), mint, .017)
     block("Door", (0, -0.472, 0.57), (0.49, 0.146, 0.918), lake, 0.057)
     block("Step", (0, -0.586, 0.129), (0.674, 0.331, 0.123), wood, 0.047)
     face_disc("Handle", (0.142, -0.56, 0.549), 0.045, 0.043, gold)
     if key == "school":
+        for side in (-1, 1):
+            block("Classroom wing", (side * .973, .037, .587), (.409, .736, .937), wood, .026)
+            block("Wing eave", (side * .985, .037, 1.082), (.495, .838, .104), navy, .033)
+            for level in (.41, .798):
+                block("School window", (side * .984, -.352, level), (.264, .064, .278), blue, .018)
+                block("Mullion", (side * .984, -.393, level), (.029, .036, .276), cream, .008)
         face_disc("Clock", (0, -0.462, 1.39), 0.217, 0.071, navy)
         face_disc("Dial", (0, -0.509, 1.39), 0.176, 0.044, milk)
         stroke([(0, 1.512), (0, 1.39), (0.101, 1.39)], navy, 0.017, -0.548)
         stroke([(0, 1.819), (0, 2.157)], wood, 0.026, 0)
         block("Flag", (0.172, 0, 2.091), (0.344, 0.058, 0.169), blue, 0.024)
     else:
+        block("Chimney", (-.566, .185, 1.683), (.224, .252, .523), bark, .022)
+        block("Chimney pot", (-.566, .185, 1.944), (.278, .306, .092), wood, .024)
         badge(0, -0.481, 1.375, 0.214, red, True)
+
+
+def collection():
+    block("Chest", (0, 0, .639), (1.818, .996, .948), wood, .082)
+    block("Top opening", (0, 0, 1.105), (1.67, .861, .06), bark, .027)
+    block("Open lid", (0, .458, 1.466), (1.825, .171, .852), bark, .059, (-.161, 0, 0))
+    block("Velvet lining", (0, .355, 1.474), (1.618, .051, .651), lake, .022, (-.161, 0, 0))
+    for height in (.247, .99):
+        block("Chest rail", (0, 0, height), (1.873, 1.055, .119), bark, .024)
+    for side in (-1, 1):
+        block("Brass strap", (.697 * side, -.531, .622), (.139, .059, .906), gold, .017)
+        for height in (.283, .926):
+            face_disc("Rivet", (.697 * side, -.575, height), .032, .027, cream)
+        face_disc("Token rim", (.508 * side, -.052, 1.237), .237, .117, gold)
+        face_disc("Token face", (.508 * side, -.125, 1.237), .196, .034, sun)
+    badge(0, -.163, 1.372, .374, sun)
+    block("Latch plate", (0, -.552, .748), (.369, .104, .393), gold, .052)
+    face_disc("Keyhole", (0, -.616, .794), .069, .042, bark)
+    block("Slot", (0, -.622, .715), (.07, .04, .134), bark, .012)
 
 
 def blocks():
     for i, (x, z, color) in enumerate([(-0.436, 0.548, blue), (0.436, 0.548, red), (0, 1.395, sun)]):
         block("Wooden toy", (x, 0, z), (0.861, 0.831, 0.832), color, 0.106)
         block("Recessed panel", (x, -0.421, z), (0.667, 0.05, 0.664), milk, 0.025)
-        badge(x, -0.482, z, 0.244, color, i == 0)
+        for side in (-1, 1):
+            block("Side rail", (x + .345 * side, -.43, z), (.052, .067, .726), wood, .016)
+            block("End rail", (x, -.43, z + .34 * side), (.659, .067, .052), wood, .016)
+        if i == 1:
+            face_disc("Round peg", (x, -.477, z), .213, .072, color)
+        else:
+            badge(x, -.482, z, .244, color, i == 0)
 
 
 def drop():
@@ -479,7 +523,9 @@ elif key == "parents":
     person(False, .53, 1.68, .43)
 elif key in ("clap", "connection"):
     hands()
-elif key in ("toy", "collection"):
+elif key == "collection":
+    collection()
+elif key == "toy":
     blocks()
 elif key == "wardrobe":
     wardrobe()
