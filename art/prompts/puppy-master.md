@@ -35,3 +35,7 @@ NEGATIVE CONSTRAINTS: featureless round blob, stacked spheres, generic toy-like 
 ## R2 · Blender
 
 Rebuild cheek flow along the zygoma and lower jowl, layer feathering along the ear folds, deepen sockets, retain forehead blaze and teal collar.
+
+## R3 · Blender
+
+Blend cream sock markings into tapered wrists, round toe clefts and shorten bib locks. Preserve collar, blaze and head tilt.

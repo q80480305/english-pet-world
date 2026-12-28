@@ -246,7 +246,7 @@ def studio(target, width, elevation, azimuth, distance=18, perspective=False):
 
 
 def render(name, width, height):
-    name += "-r2"
+    name += "-r3"
     preview = "--preview" in sys.argv
     scene.render.resolution_x = width
     scene.render.resolution_y = height

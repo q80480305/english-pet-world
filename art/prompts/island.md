@@ -35,3 +35,7 @@ NEGATIVE CONSTRAINTS: featureless round blob, stacked spheres, generic toy-like 
 ## R2 · Blender
 
 Group leaf sprays by growing direction, add orchard fruit on spurs and shallow wakes around the beacon and boat. Keep the open center and the cottage.
+
+## R3 · Blender
+
+Clear the center behind the puppy, seat fruit on outward sprays and construct the lantern gallery, mullions and finial. Preserve the courtyard path.

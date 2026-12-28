@@ -27,3 +27,7 @@ NEGATIVE CONSTRAINTS: featureless round blob, stacked spheres, generic toy-like 
 ## R2 · Blender
 
 Reshape five basal lobes and asymmetric shoulders, deepen the stem recess, curl the leaf and strengthen its branching veins. Preserve one fruit and a single leaf.
+
+## R3 · Blender
+
+Refine shoulder pigmentation, soften wax reflection and narrow branching veins. Keep the stem and single leaf readable at 48 px.

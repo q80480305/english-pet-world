@@ -20,6 +20,7 @@ from studio import (
     solid,
     face_disc,
     studio,
+    loft,
     render,
 )
 from mathutils import Matrix
@@ -291,7 +292,7 @@ def tree(x, y, h, seed):
                 h
                 * (0.225 + 0.042 * cos(i * 3 + seed))
                 * cos(t) ** 0.8
-                * (1 + 0.121 * cos(5 * a + 2 * t + i) + 0.046 * sin(9 * a + 4 * t) - 0.11 * sin(t))
+                * (1 + 0.088 * cos(5 * a + 2 * t + i) + 0.063 * sin(9 * a + 4 * t + seed) - 0.11 * sin(t))
             )
             return base + Vector(
                 (
@@ -306,12 +307,12 @@ def tree(x, y, h, seed):
         for j in range(16):
             a = 2.4 * j + seed * 0.69 + i * 0.7
             level = 0.24 + 0.038 * j
-            start = base.lerp(clump(level, a / (2 * pi)), 0.83)
+            start = base.lerp(clump(level, a / (2 * pi)), 0.916)
             for k in (-1, 0, 1):
                 frond(
                     *start,
                     a + 0.48 * k,
-                    h * (0.123 - 0.018 * abs(k)),
+                    h * (0.101 - 0.019 * abs(k)),
                     h * 0.037,
                     level - 0.74 + 0.19 * k,
                     leaves[min(3, int(level * 3) + (i + seed) % 2)],
@@ -449,8 +450,8 @@ for i, (x, y, h) in enumerate(
         (-7.64, -2.95, 3.39),
         (7.07, 0.624, 3.71),
         (8.12, -2.09, 4.58),
-        (-2.122, 4.21, 3.097),
-        (0.23, 4.06, 2.18),
+        (-3.05, 4.36, 3.53),
+        (7.46, 3.87, 2.78),
         (6.25, -5.444, 2.27),
         (-6.52, -6.45, 2.65),
     ]
@@ -585,12 +586,25 @@ for cx, cy, radius in [(3.512,8.372,1.49),(5.886,9.184,0.93)]:
 for obj in list(scene.objects):
     if not obj.name.startswith("Leaf mass"):
         continue
-    for index in (236, 243):
+    for index in (276, 354):
         p = obj.data.vertices[index].co
         if p.z<2.0:
             continue
         q = p + Vector((0,-0.058,-0.083))
         line("Spur",[p,q],0.012,wood)
         oval("Orchard fruit",q-Vector((0,0,0.099)),(0.112,0.11,0.116),tiles[0])
+# Gallery railing and lantern mullions.
+for i in range(8):
+    a = i*pi/4
+    x, y = 3.512+0.411*cos(a), 8.372+0.411*sin(a)
+    line('Gallery post',[(x,y,2.77),(x,y,2.97)],0.018,slate)
+line('Gallery rim',[(3.512+0.411*cos(i*pi/12),8.372+0.411*sin(i*pi/12),2.97)
+                    for i in range(24)],0.021,slate,True)
+for dx in [-0.25,0.25]:
+    for dy in [-0.25,0.25]:
+        block('Lantern stile',(3.512+dx,8.372+dy,3.042),(0.056,0.056,0.45),slate,0.009)
+loft('Beacon roof',[(3.32,3.512,8.372,0.468,0.468),(3.38,3.512,8.372,0.422,0.422),
+                     (3.605,3.512,8.372,0.106,0.106),(3.65,3.512,8.372,0,0)],tiles[1])
+oval('Finial',(3.512,8.372,3.684),(0.069,0.069,0.104),brass)
 studio((0, -0.35, 1.52), 21.3, 28, 0, 33, True)
 render("island", 2560, 1440)

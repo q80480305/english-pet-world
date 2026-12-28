@@ -61,27 +61,16 @@ def paw(x, y):
         t = pi * (u - 0.5)
         angle = 2 * pi * v
         radius = cos(t) ** 0.78
-        dx = 0.265 * radius * cos(angle)
+        dx = 0.251 * radius * cos(angle)
         forward = max(0, -sin(angle))
         cleft = exp(-(((abs(dx) - 0.09) / 0.022) ** 2)) * forward**4
-        dy = radius * (0.284 * sin(angle) - 0.048 - 0.058 * forward**2 + 0.069 * cleft)
-        height = 0.175 * (1 + sin(t)) ** 1.15
-        height *= 1 - 0.38 * forward * radius - 0.171 * cleft
+        dy = radius * (0.284 * sin(angle) - 0.048 - 0.058 * forward**2 + 0.052 * cleft)
+        height = 0.158 * (1 + sin(t)) ** 1.15
+        height *= 1 - 0.38 * forward * radius - 0.148 * cleft
         return x + dx, y + dy, height
 
     grid("Arched paw and toes", 42, 144, arch, cream_tip, True)
     shade("Toe contact", (x, y - 0.114, -0.001), (0.42, 0.53), 0.55)
-    for off in [-0.08, 0.028, 0.106]:
-        tuft(
-            [
-                (x + off, y - 0.094, 0.255),
-                (x + off, y - 0.16, 0.323),
-                (x + off * 0.84, y - 0.166, 0.383),
-                (x + off * 0.77 + 0.03, y - 0.164, 0.451 + 0.04 * cos(off * 30)),
-            ],
-            0.072,
-            cream,
-        )
 
 
 # Tail arcs out from the left hip. The tip turns slightly toward the camera.
@@ -151,19 +140,23 @@ for sign in (-1, 1):
         ],
         honey,
     )
-    loft(
-        "Shoulder, elbow, wrist",
-        [
-            (0.12, x, -0.46, 0, 0),
-            (0.26, x, -0.46, 0.19, 0.21),
-            (0.43, x, -0.41, 0.175, 0.18),
-            (0.69, x, -0.36, 0.207, 0.201),
-            (0.96, x, -0.34, 0.285, 0.29),
-            (1.24, x, -0.32, 0.253, 0.27),
-            (1.47, x, -0.3, 0, 0),
-        ],
-        honey,
-    )
+    # Blend the cream sock into a tapered wrist above the toes.
+    def foreleg(u, v):
+        a = v * 2 * pi
+        z = 0.155 + 1.26 * u
+        shoulder = exp(-((u - 0.717) / 0.228)**2)
+        r = 0.167 + 0.122 * shoulder + 0.043 * exp(-((u-0.08)/0.094)**2)
+        r *= min(1, (1-u)*8, u*17)**0.5
+        return x + r*cos(a), -0.493 + 0.19*sin(u*pi/2) + r*sin(a), z
+
+    def sock(u, v):
+        a = 2*pi*v
+        edge = 0.163 + 0.017*cos(5*a) + 0.009*sin(9*a) - 0.024*sin(a)
+        weight = min(1, max(0, (u-edge)*38+0.5))
+        return tuple(lo+(hi-lo)*weight for lo,hi in zip(linear('fff6e4'),linear('e99137')))
+
+    grid('Foreleg and scalloped sock', 104, 80, foreleg,
+         painted(material('Fawn to ivory', 'ffe0ba', 0.79, velvet=0.15)), True, sock)
     for z, y in [(1.21, -0.32), (1.01, -0.31), (1.04, 0.87), (0.87, 0.93)]:
         tuft(
             [
@@ -206,19 +199,13 @@ loft(
     ],
     cream,
 )
-for i in range(-3, 4):
-    x = i * 0.098
-    z = 0.456 + 0.025 * i * i
-    tuft(
-        [
-            (x, -0.749, z + 0.39),
-            (x, -0.861, z + 0.259),
-            (x * 1.05, -0.853, z + 0.1),
-            (x * 1.18, -0.79, z - 0.05 * cos(3 * i)),
-        ],
-        0.109,
-        cream,
-    )
+for i in range(-4, 5):
+    x = i*0.079
+    z = 0.497 + 0.017*i*i
+    depth = -0.84 + 0.006*i*i
+    tuft([(x*0.63,depth+0.19,z+0.36), (x*0.81,depth-0.012,z+0.24),
+          (x,depth-0.019,z+0.117), (x*1.12+0.019,depth+0.07,z+0.032*sin(i*2))],
+         0.087,cream)
 
 
 # Woven collar with rolled rims, contrasted stitches, slide buckle and pendant.
@@ -437,10 +424,10 @@ for s in [-1, 1]:
     for i in range(6):
         level = 0.458 - 0.02 * i
         points = []
-        for j, (phase, offset) in enumerate([(0.068,-0.082),(0.097,-0.024),(0.137,0.009),(0.172,0.053 + 0.025*cos(2*i))]):
+        for j, (phase, offset) in enumerate([(0.068,-0.082),(0.097,-0.024),(0.137,0.009),(0.172,0.029 + 0.017*cos(2*i))]):
             x, y, z = skull(level - (0,0.012,0.041,0.068 + 0.012*sin(i))[j], phase)
             points.append((s*(x+offset), y+0.004, z))
-        tuft(points, 0.046 if i%2 else 0.059, honey if i<4 else cream)
+        tuft(points, 0.035 if i%2 else 0.046, honey if i<4 else cream)
     # Ear feathering runs along the fold, narrowing to the lower edge.
     for j in range(6):
         x = 0.904 + j * 0.078
