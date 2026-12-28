@@ -445,61 +445,45 @@ def charm(key):
 
 
 def bow():
-    satin = material("Ribbon satin highlight", "ffb1bd", 0.32, velvet=0.12)
-    for side in [-1, 1]:
-        sweep(
-            "Ribbon end",
-            [(0, 0, 0.96), (0.26 * side, 0.1, 0.74), (0.36 * side, 0.09, 0.5), (0.631 * side, -0.04, 0.213)],
-            [0.08, 0.168, 0.15, 0.233],
-            red,
-            0.27,
-        )
-        for sign in [-1, 1]:
-            sweep(
-                "Loop",
-                [
-                    (0.04 * side, 0, 0.95),
-                    (0.45 * side, sign * 0.25, 1.04),
-                    (0.826 * side, sign * 0.17, 1.14),
-                    (0.877 * side, 0, 1.14),
-                ],
-                [0.127, 0.29, 0.452, 0.367],
-                satin,
-                0.18,
-            )
-        oval("Rolled fold", (0.864 * side, 0, 1.14), (0.067, 0.136, 0.364), red)
-        line(
-            "Pleat",
-            [(0.16 * side, -0.157, 0.95), (0.442 * side, -0.263, 1.032), (0.669 * side, -0.225, 1.114)],
-            0.013,
-            red,
-        )
-        line(
-            "Satin fold highlight",
-            [(0.23 * side, -0.42, 1.01), (0.49 * side, -0.39, 1.08), (0.72 * side, -0.25, 1.12)],
-            0.009,
-            satin,
-        )
-    block("Satin wrapped knot", (0, -0.076, 0.939), (0.346, 0.491, 0.424), satin, 0.16)
+    from math import sin, cos, pi
+    satin = material("Rose silk", "ed4169", .31, velvet=.22)
+    selvedge = material("Woven blush border", "ff9b9c", .39, velvet=.15)
+
+    def cloth(name, surface):
+        fabric = grid(name, 80, 36, surface, satin)
+        shell = fabric.modifiers.new("Double weave", "SOLIDIFY")
+        shell.thickness = .021
+        for edge in (.035, .965):
+            line("Woven edge", [surface(i / 80, edge) for i in range(81)], .009, selvedge)
 
     for side in (-1, 1):
-        line(
-            "Knot fold",
-            [(side * 0.118, -0.312, 0.726), (side * 0.102, -0.37, 0.875), (side * 0.139, -0.342, 1.139)],
-            0.012,
-            pink,
-        )
-        for j in range(2):
-            line(
-                "Woven pleat",
-                [
-                    (side * 0.142, -0.128, 0.949),
-                    (side * 0.368, -0.209, 0.855 + 0.226 * j),
-                    (side * 0.697, -0.158, 0.792 + 0.506 * j),
-                ],
-                0.014,
-                red,
-            )
+        def loop(u, v):
+            # Return the cloth behind the front fold, pinching both ends at the knot.
+            spread = sin(pi * u)
+            across = 2 * v - 1
+            radius = .09 + .87 * spread - .08 * across ** 4 * spread
+            width = .114 + .298 * spread
+            pleat = .082 * cos(2 * pi * across) * (1 - spread ** 3)
+            depth = -.26 * sin(2 * pi * u) + pleat - .035 * spread
+            return side * radius, depth, .97 + .2 * spread + width * across
+
+        def tail(u, v):
+            across = 2 * v - 1
+            drop = u - .15 * (1 - abs(across)) * u ** 5
+            radius = .06 + .56 * drop + (.09 + .1 * u) * across
+            depth = .13 * sin(2 * pi * drop) + .04 * across ** 2
+            return side * radius, depth, .97 - .79 * drop + .11 * across
+
+        cloth("Looped silk", loop)
+        cloth("Swallowtail", tail)
+
+    def wrap(u, v):
+        angle = 2 * pi * u + pi
+        across = 2 * v - 1
+        roll = .205 + .02 * cos(2 * pi * v) - .023 * across ** 6
+        return .164 * across + .044 * sin(angle), -.046 - roll * cos(angle), .967 + roll * sin(angle)
+
+    cloth("Bias cut knot", wrap)
 
 
 def fish():
