@@ -278,7 +278,11 @@ def person(girl, x=0, z=1.296, r=0.618):
     oval("Chin", (x, -0.74 * r, z - 0.344 * r), (0.235 * r, 0.072 * r, 0.115 * r), warm_skin)
     for s in [-1, 1]:
         oval("Ear", (x + s * r * 0.923, -0.373 * r, z - 0.059 * r), (0.172 * r, 0.164 * r, 0.209 * r), skin)
-        oval("Inner ear", (x + s * r * 0.923, -0.464 * r, z - 0.054 * r), (0.082 * r, 0.028 * r, 0.111 * r), pink)
+        ear_x = x + s * .954 * r
+        oval("Ear concha", (ear_x, -.517 * r, z - .059 * r), (.086 * r, .034 * r, .126 * r), skin_shadow)
+        line("Inner ear fold", [(ear_x + s * dx * r, -.55 * r, z + dz * r)
+                                for dx, dz in [(-.032, -.018), (.021, .006), (.044, -.043), (.006, -.088)]],
+             .016 * r, warm_skin)
         if girl and not adult:
             for lock in (-1, 1):
                 sweep("Tapered pigtail", [
@@ -288,17 +292,38 @@ def person(girl, x=0, z=1.296, r=0.618):
                     (x + s * (1.235 + .12 * lock) * r, -.055 * r, z + (.044 + .055 * lock) * r)],
                     [.106 * r, .233 * r, .151 * r, .019 * r], hair)
             oval("Hair tie", (x + s * r * 0.817, -0.319 * r, z + 0.57 * r), (0.132 * r,) * 3, red)
-        oval("Eye", (x + s * r * 0.336, -1.017 * r, z), (0.093 * r, 0.066 * r, 0.131 * r), navy)
-        oval("Reflection", (x + s * r * 0.336 - 0.023 * r, -1.081 * r, z + 0.048 * r), (0.032 * r,) * 3, milk)
-        oval("Blush", (x + s * r * 0.563, -0.919 * r, z - 0.209 * r), (0.116 * r, 0.04 * r, 0.059 * r), pink)
-        line("Upper eyelid", [(x + s * r * 0.25, -1.005 * r, z + 0.126 * r), (x + s * r * 0.336, -1.047 * r, z + 0.151 * r), (x + s * r * 0.422, -1.005 * r, z + 0.126 * r)], 0.017 * r, hair)
-        line("Lower eyelid", [(x + s * r * 0.255, -1.066 * r, z - 0.087 * r), (x + s * r * 0.336, -1.089 * r, z - 0.111 * r), (x + s * r * 0.417, -1.066 * r, z - 0.087 * r)], 0.010 * r, warm_skin)
+        eye_x = x + s * .336 * r
+        iris = material("Honey iris", "854528", .29)
+        oval("Sclera", (eye_x, -1.006 * r, z), (.127 * r, .071 * r, .147 * r), milk)
+        oval("Iris", (eye_x, -1.044 * r, z), (.101 * r, .058 * r, .134 * r), iris)
+        oval("Pupil", (eye_x, -1.078 * r, z + .018 * r), (.079 * r, .035 * r, .099 * r), navy)
+        oval("Window glint", (eye_x - .031 * r, -1.11 * r, z + .059 * r), (.033 * r,) * 3, milk)
+        oval("Blush", (x + s * .563 * r, -.885 * r, z - .209 * r), (.117 * r, .038 * r, .063 * r), pink,
+             (0, 0, s * .55))
+        line("Upper eyelid", [(eye_x + s * dx * r, depth * r, z + dz * r)
+                              for dx, depth, dz in [(-.124, -1.041, .045), (-.056, -1.06, .129),
+                                                    (.052, -1.051, .135), (.129, -1.008, .054)]], .021 * r, hair)
+        line("Lower eyelid", [(eye_x + s * dx * r, depth * r, z + dz * r)
+                              for dx, depth, dz in [(-.11, -1.035, -.065), (0, -1.039, -.143),
+                                                    (.115, -1.005, -.068)]], .014 * r, warm_skin)
         inner, outer = (.356, .197) if key == "sad" else (.239, .254)
         line("Brow", [(x + s * .207 * r, -1.022 * r, z + inner * r),
                       (x + s * .328 * r, -.999 * r, z + (.045 + (inner + outer) / 2) * r),
                       (x + s * .464 * r, -.934 * r, z + outer * r)], .027 * r, hair)
         if key == "sad":
-            oval("Tear", (x + s * .36 * r, -1.025 * r, z - .204 * r), (.054 * r, .039 * r, .089 * r), blue)
+            water = material("Tear meniscus", "69c4e3", .13)
+            length = .329 if s < 0 else .256
+            def tear_point(t):
+                offset = .355 + .042 * t
+                down = .119 + (length - .119) * t
+                depth = .289 + .771 * (1 - (offset / .934)**2 - (down / .95)**2)**.5
+                return (x + s * offset * r, -(depth + .018 + .019 * (1 - t)) * r, z - down * r)
+
+            sweep("Tear track", [tear_point(t) for t in (0, .34, .72, 1)],
+                  [.028 * r, .035 * r, .061 * r, .048 * r], water)
+            tx, ty, tz = tear_point(.94)
+            oval("Droplet", (tx, ty, tz), (.063 * r, .052 * r, .07 * r), water)
+            oval("Wet glint", (tx - .018 * r, ty - .049 * r, tz + .018 * r), (.016 * r,) * 3, milk)
     oval("Nose bridge", (x, -0.999 * r, z - 0.123 * r), (0.077 * r, 0.044 * r, 0.095 * r), warm_skin)
     oval("Nose tip", (x, -1.027 * r, z - 0.162 * r), (0.069 * r, 0.033 * r, 0.047 * r), material("Nose rose", "c98267", 0.59))
     line("Nostril shadow", [(x - 0.036 * r, -1.061 * r, z - 0.178 * r), (x, -1.073 * r, z - 0.191 * r), (x + 0.036 * r, -1.061 * r, z - 0.178 * r)], 0.009 * r, skin_shadow)

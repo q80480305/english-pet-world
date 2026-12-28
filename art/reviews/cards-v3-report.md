@@ -1,3 +1,7 @@
+## 人物表情复核
+
+[九组对比，每组左旧右新](face-pairs.webp)。依次为 sad、girl、teacher、parents、boy、wave、jump、goodbye、hello。眼睑、虹膜、耳廓已重新建模，泪滴沿脸颊表面放置。以下旧总览和预评分保留作改稿基线，九张新图仍待手机端和风格参考复评。
+
 # V3 词卡复评
 
 [持物与手势](grip-v3.webp) · [人物手部](gesture-detail-v3.webp)
