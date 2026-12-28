@@ -3,7 +3,7 @@
 from math import cos, pi, sin
 import sys
 
-from studio import block, face_disc, line, loft, material, oval, render, scene, solid, studio
+from studio import block, grid, face_disc, line, loft, material, oval, render, scene, solid, studio
 
 
 PALETTES = {
@@ -42,8 +42,6 @@ def leaf(name, root, length, width, angle, lift, surface, veins=True):
             rz + lift * u + 0.10 * length * sin(pi * u) - 0.07 * (2 * v - 1) ** 2 * width,
         )
 
-    mesh = scene.objects.new if False else None
-    from studio import grid
     blade = grid(name + " blade", 12, 6, point, surface)
     solidify = blade.modifiers.new("Leaf body thickness", "SOLIDIFY")
     solidify.thickness = 0.018
@@ -498,7 +496,14 @@ def bath_scene():
     frame_rect("Tub apron moulding",x,y-1.42,.78,3.88,.77,.075,.055,mat("Apron trim","d3bd91",.43))
     box("Basin recess", x, y, 1.31, 4.12, 2.27, .08, tub_shadow, .038)
     water = mat("Turquoise water", "5dbec9", .14)
-    box("Water surface", x, y, 1.36, 4.01, 2.13, .06, water, .025)
+    def surface(u, v):
+        dx, dy = (u - .5)*4.01, (v - .5)*2.13
+        radius = ((dx + 1.48)**2 + (dy - .39)**2)**.5
+        ripple = .018*sin(16*radius)/(1 + 1.7*radius)
+        return x + dx, y + dy, 1.39 + ripple + .009*sin(6*dx + 4*dy)
+
+    water_mesh = grid("Water surface", 128, 72, surface, water)
+    water_mesh.modifiers.new("Water depth", "SOLIDIFY").thickness = .065
     rim = mat("Bath rim glaze", "fff8e9", .22)
     for side in (-1, 1):
         box("Basin slope", x, y + side * 1.08, 1.4, 4.12, .13, .24, tub_inner, .05)
@@ -507,7 +512,9 @@ def bath_scene():
         box("Tub short rim", x + side * 2.14, y, 1.48, .34, 2.23, .36, rim, .1)
     glint = mat("Window reflection", "d5faf6", .12)
     for dx, dy, length in ((-.84,.30,.67),(-.65,.13,.33),(.65,-.32,.48)):
-        line("Ripple", [(x+dx+length*i/8, y+dy+.035*sin(i*pi/4),1.396) for i in range(9)], .015, glint)
+        points = [surface(.5 + (dx + length*i/8)/4.01, .5 + (dy + .035*sin(i*pi/4))/2.13)
+                  for i in range(9)]
+        line("Ripple", points, .012, glint)
     foam = mat("Foam clusters", "eefbf7", .3)
     for dx, dy, size in [(-1.63,.48,.16),(-1.38,.53,.11),(-1.52,.29,.09),(.99,.53,.13),(1.22,.55,.18),(1.4,.38,.1)]:
         oval("Floating suds", (x+dx,y+dy,1.40), (size,size,.85*size), foam)
