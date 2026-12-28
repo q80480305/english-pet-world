@@ -173,37 +173,58 @@ def blocks():
 
 
 def drop():
-    loft(
-        "Teardrop",
-        [
-            (0.098, 0, 0, 0, 0),
-            (0.144, 0, 0, 0.415, 0.388),
-            (0.474, 0, 0, 0.714, 0.519),
-            (1, 0, 0, 0.675, 0.49),
-            (1.482, 0, 0, 0.247, 0.247),
-            (1.975, 0.036, 0, 0, 0),
-        ],
-        blue,
-    )
-    line("Caustic", [(-0.49, -0.321, 0.579), (-0.385, -0.401, 0.436), (-0.201, -0.444, 0.389)], 0.041, mint)
-    oval("Glint", (-0.31, -0.446, 1), (0.072, 0.038, 0.156), milk, (0, 0.41, 0))
+    water = material("Clear azure", "139fed", .14)
+    rim = material("Refracted edge", "68e2ff", .21)
+
+    def surface(u, v):
+        radius = .94 * sin(pi * u) ** .58 * (1 - .79 * u)
+        angle = 2 * pi * v
+        return radius * cos(angle), .84 * radius * sin(angle), .14 + 1.906 * u
+
+    grid("Water", 96, 96, surface, water, True)
+    for side in (-1, 1):
+        edge = .75 + side * .192
+        line("Reflected rim", [surface(.035 + j * .014, edge) for j in range(58)], .015, rim)
+    line("Lower caustic", [surface(.064 + .124 * t ** 2, .75 + .146 * t)
+                            for t in [i / 22 for i in range(-22, 23)]], .033, rim)
+    line("Window reflection", [surface(.388 + j * .011, .62 + .038 * sin(j * pi / 37)) for j in range(20)], .032, milk)
+    for radius in (.68, .95):
+        ring(0, 0, .133, radius, .027, rim, .43)
 
 
 def food():
-    oval("Dish", (0, 0, 0.382), (1.06, 0.884, 0.222), lake)
-    ring(0, 0, 0.477, 0.949, 0.071, milk, 0.827)
-    oval("Rice", (-0.311, 0.061, 0.588), (0.552, 0.519, 0.471), milk)
-    for j in range(4):
-        oval(
-            "Broccoli",
-            (0.46 + 0.137 * cos(j * pi / 2), 0.28 + 0.141 * sin(j * pi / 2), 0.761),
-            (0.191, 0.193, 0.212),
-            leaf,
-        )
-    oval("Egg", (0.349, -0.269, 0.652), (0.518, 0.369, 0.099), milk)
-    oval("Yolk", (0.341, -0.253, 0.745), (0.214, 0.209, 0.119), sun)
+    glaze = material("Seafoam porcelain", "45bdaa", .24)
+    loft("Plate", [(.121, 0, 0, .53, .42), (.17, 0, 0, .68, .56),
+                   (.348, 0, 0, 1.026, .85), (.46, 0, 0, 1.081, .905),
+                   (.492, 0, 0, 1.026, .854), (.336, 0, 0, .81, .681),
+                   (.294, 0, 0, 0, 0)], glaze)
+    ring(0, 0, .46, 1.045, .033, cream, .839)
+    ring(0, 0, .148, .56, .042, glaze, .825)
+    rice = material("Steamed rice", "f9e3b9", .77)
+    oval("Rice", (-.311, .061, .55), (.552, .519, .471), rice)
+    for level, count in enumerate((12, 10, 7, 4)):
+        angle = .35 + .309 * level
+        for index in range(count):
+            azimuth = 2 * pi * (index + .5 * level) / count
+            x = -.311 + .548 * cos(azimuth) * cos(angle)
+            y = .061 + .519 * sin(azimuth) * cos(angle)
+            oval("Rice grain", (x, y, .55 + .47 * sin(angle)), (.075, .039, .037), milk,
+                 (0, .19, azimuth + 1.16))
     for j in range(3):
-        oval("Tomato", (-0.648 + j * 0.213, -0.487, 0.701), (0.126,) * 3, red)
+        x = .498 + .172 * cos(j * 2.094)
+        y = .26 + .141 * sin(j * 2.094)
+        sweep("Stem", [(x, y, .354), (x, y, .589), (x, y, .718)], [.041, .074, .096], mint)
+        oval("Floret", (x, y, .746), (.185, .167, .17), leaf)
+        for k in range(5):
+            oval("Buds", (x + .119 * cos(k * 1.257), y + .104 * sin(k * 1.257), .817),
+                 (.093, .085, .096), leaf)
+    oval("Egg", (.349, -.269, .607), (.518, .369, .099), milk)
+    oval("Yolk", (.341, -.253, .705), (.214, .209, .119), sun)
+    for j in range(3):
+        x = -.648 + j * .236
+        oval("Tomato", (x, -.487, .596), (.126,) * 3, red)
+        for k in range(3):
+            oval("Calyx", (x, -.487, .719), (.065, .019, .013), leaf, (0, 0, k * pi / 3))
 
 
 def wardrobe():
@@ -585,16 +606,26 @@ elif key == "name":
     line("Name card bottom edge", [(-0.68, -0.158, 0.57), (0.68, -0.158, 0.57)], 0.012, material("Card edge", "d5b878", 0.74))
     block("Clip", (0, -0.076, 1.547), (0.39, 0.134, 0.352), gold, 0.053)
     oval("Clip hinge", (0, -0.161, 1.43), (0.10, 0.025, 0.06), bark)
-    badge(-0.432, -0.175, 0.877, 0.294, sun)
+    face_disc("Portrait field", (-.432, -.173, .877), .273, .035, lake)
+    face_disc("Head", (-.432, -.211, .943), .093, .037, cream)
+    oval("Shoulders", (-.432, -.222, .762), (.157, .028, .073), cream)
+    block("Clip jaw", (0, -.183, 1.376), (.318, .048, .046), bark, .014)
+    for side in (-1, 1):
+        face_disc("Clip pin", (side * .125, -.167, 1.557), .027, .022, cream)
     for z in (0.796, 1.006):
-        stroke([(0.024, z), (0.604, z)], blue, 0.035, -0.174)
+        stroke([(.006, z), (.604 if z > .9 else .414, z)], navy, .042, -.174)
 elif key == "sleep":
-    oval("Moon", (0, 0, 1), (0.879, 0.219, 0.88), sun)
-    for s in [-1, 1]:
-        line(
-            "Lash", [(s * 0.311 + t * 0.144, -0.234, 1.066 + 0.086 * t * t) for t in (-1, 0, 1)], 0.032, navy
-        )
-    badge(0.547, -0.198, 1.589, 0.273, cream)
+    face_disc("Amber moon bezel", (0, 0, 1), .892, .151, gold)
+    oval("Moon", (0, -.094, 1), (.838, .209, .838), sun)
+    for side in (-1, 1):
+        lid = [(side * (.314 + t * .155), -.291 + .019 * t, 1.019 + .077 * t * t)
+               for t in [j / 12 for j in range(-12, 13)]]
+        line("Closed eyelid", lid, .036, navy)
+        line("Outer lash", [lid[-4], (.524 * side, -.265, 1.106)], .019, navy)
+        oval("Blush", (side * .442, -.263, .887), (.101, .026, .046), pink)
+    line("Smile", [(-.11, -.297, .823), (0, -.303, .774), (.11, -.297, .823)], .018, bark)
+    badge(.547, -.198, 1.589, .273, cream)
+    badge(-.656, -.18, 1.469, .147, milk)
 else:
     assert key in ("paw", "energy", "check", "close", "speaker", "pause", "back", "play", "yes", "no")
     symbol()
