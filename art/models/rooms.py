@@ -424,11 +424,13 @@ def bath_scene():
     tile_alt = mat("Bath tile pale aqua", "acd9dc", .27)
     for col in range(13):
         for row in range(9):
+            if col in (1, 2, 3) and 1 <= row <= 6:
+                continue
             box("Bath wall ceramic tile", -6.48+col*1.04, 4.17, 2.18+row*.52, .98,.09,.47,
                 tile_alt if (col+row)%6==0 else tile_base, .025)
     # Stone dado and a raised checker panel visually separate the wet zone.
-    box("Wet zone tile edge", 0, 4.02, 4.62, 13.75, .16, .15, mat("Wet zone cap", "6facb0", .3), .035)
-    window(-4.60,p,curtains=False,size=.88)
+    box("Wet zone tile edge", 2.25, 4.02, 4.62, 9.25, .16, .15, mat("Wet zone cap", "6facb0", .3), .035)
+    window(-4.40,p,curtains=False,size=.88)
     # Deep tub with layered foot, outer apron, heavy rim and visible interior.
     tub_outer = mat("Bath enamel exterior", "f8f5e9", .27)
     tub_inner = mat("Bath porcelain basin", "d3eef0", .22)
@@ -438,13 +440,21 @@ def bath_scene():
     box("Tub body", x,y,.79,4.58,2.75,1.03,tub_outer,.24)
     box("Tub front apron inset", x,y-1.34,.79,3.68,.12,.70,mat("Tub apron panel","e8eee3",.32),.15)
     frame_rect("Tub apron moulding",x,y-1.42,.78,3.88,.77,.075,.055,mat("Apron trim","d3bd91",.43))
-    oval("Tub inner basin",(x,y-.01,1.29),(1.91,1.02,.19),tub_shadow)
-    oval("Tub water surface",(x-.15,y-.12,1.39),(1.60,.79,.11),mat("Still bath water","9ed9df",.17))
+    box("Basin recess", x, y, 1.31, 4.12, 2.27, .08, tub_shadow, .038)
+    water = mat("Turquoise water", "5dbec9", .14)
+    box("Water surface", x, y, 1.36, 4.01, 2.13, .06, water, .025)
     rim = mat("Bath rim glaze", "fff8e9", .22)
     for side in (-1, 1):
-        box("Tub long rim", x, y + side * 1.23, 1.4, 4.62, .34, .23, rim, .1)
-        box("Tub short rim", x + side * 2.14, y, 1.4, .34, 2.23, .23, rim, .1)
-    box("Water inside rim", x, y, 1.36, 4.06, 2.22, .14, tub_inner, .064)
+        box("Basin slope", x, y + side * 1.08, 1.4, 4.12, .13, .24, tub_inner, .05)
+        box("Basin end", x + side * 2, y, 1.4, .13, 2.12, .24, tub_inner, .05)
+        box("Tub long rim", x, y + side * 1.23, 1.48, 4.62, .34, .36, rim, .1)
+        box("Tub short rim", x + side * 2.14, y, 1.48, .34, 2.23, .36, rim, .1)
+    glint = mat("Window reflection", "d5faf6", .12)
+    for dx, dy, length in ((-.84,.30,.67),(-.65,.13,.33),(.65,-.32,.48)):
+        line("Ripple", [(x+dx+length*i/8, y+dy+.035*sin(i*pi/4),1.396) for i in range(9)], .015, glint)
+    foam = mat("Foam clusters", "eefbf7", .3)
+    for dx, dy, size in [(-1.63,.48,.16),(-1.38,.53,.11),(-1.52,.29,.09),(.99,.53,.13),(1.22,.55,.18),(1.4,.38,.1)]:
+        oval("Floating suds", (x+dx,y+dy,1.40), (size,size,.85*size), foam)
     # Shower column and hand shower are fixed to the tile wall with articulated support.
     metal = mat("Chrome shower metal","9ebaba",.20,.58)
     line("Shower riser",[(x+1.50,3.88,1.65),(x+1.50,3.88,5.28),(x+1.50,3.02,5.42)],.065,metal)
@@ -460,6 +470,9 @@ def bath_scene():
     line("Hand shower cradle",[(x+1.91,3.90,2.84),(x+2.01,3.91,3.16),(x+1.86,3.90,3.48)],.047,metal)
     oval("Hand shower grip",(x+1.86,3.87,3.53),(.13,.07,.30),metal)
     # Three bottles have pump collars, shoulders and a visible liquid tint.
+    box("Bath caddy", 3.39, 3.56, 1.5, 2.35, 1.27, .16, mat("Teak shelf", "bc8655", .54), .045)
+    for support in (2.5, 4.28):
+        line("Caddy bracket", [(support,4.13,1.0),(support,3.28,1.42),(support,4.13,1.42)], .046, metal, curved=False)
     bottle_color = ["e6b05a","7fbac0","d28b83"]
     for index in range(3):
         bx = 2.76 + index*.63
