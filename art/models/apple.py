@@ -2,9 +2,9 @@
 
 from studio import cos, sin, pi, grid, material, painted, linear, line, sweep, shade, studio, render
 
-skin = painted(material("Satin peel", "e22e27", 0.51))
+skin = painted(material("Satin peel", "e22e27", 0.415))
 shader = skin.node_tree.nodes["Principled BSDF"]
-shader.inputs["Coat Weight"].default_value = 0.09
+shader.inputs["Coat Weight"].default_value = 0.145
 shader.inputs["Coat Roughness"].default_value = 0.31
 wood = material("Warm bark", "774123", 0.71)
 grain = material("Exposed medulla", "cd9658", 0.76)
@@ -18,10 +18,10 @@ def shape(u, v):
     t, a = pi * u, 2 * pi * v
     lobes = cos(5 * a + 0.42)
     crown = sin(t) ** 0.84
-    radius = crown * (1.01 - 0.212 * cos(t) + 0.044 * lobes * (0.52 + cos(t) ** 2))
+    radius = crown * (1.01 - 0.168 * cos(t) + 0.062 * lobes * (0.52 + cos(t) ** 2))
     # Depress the poles without pinching the shoulders.
-    z = 0.876 - 0.88 * cos(t) + 0.187 * (1 - u) ** 28 - 0.394 * u**14
-    z += 0.046 * lobes * cos(t) ** 3 * crown * 2.1 + 0.072 * radius * cos(a + 0.3)
+    z = 0.876 - 0.88 * cos(t) + 0.187 * (1 - u) ** 28 - 0.468 * u**12
+    z += 0.046 * lobes * cos(t) ** 3 * crown * 2.1 + 0.042 * radius * cos(a + 0.3)
     return (radius * cos(a) + 0.043 * cos(t), radius * sin(a), z)
 
 
@@ -33,12 +33,12 @@ def flush(u, v):
     amount = max(
         0,
         min(
-            1, 0.52 * u + 0.37 * blush + 0.32 * cheek + 0.055 * cos(13 * a + sin(pi * u)) * sin(pi * u) ** 2
+            1, 0.38 * u + 0.41 * blush + 0.43 * cheek + 0.055 * cos(13 * a + sin(pi * u)) * sin(pi * u) ** 2
         ),
     )
-    red = linear("b50923")
-    warm = linear("ff4224")
-    rim = max(0, (u - 0.745) * 3.92) ** 2
+    red = linear("840524")
+    warm = linear("ff4320")
+    rim = max(0, (u - 0.691) * 3.23) ** 2
     return tuple(
         (low * (1 - amount) + hi * amount) * (1 - rim) + sink * rim
         for low, hi, sink in zip(red, warm, linear("f7952c"))
@@ -48,7 +48,7 @@ def flush(u, v):
 grid("Shoulders and blossom lobes", 132, 192, shape, skin, True, flush)
 # Stem follows a bent axis, cut top is visible from the product camera.
 stem = [
-    (-0.035, 0, 1.284),
+    (-0.035, 0, 1.156),
     (-0.027, 0, 1.596),
     (-0.068, 0.012, 1.826),
     (-0.17, 0.032, 2.021),
@@ -77,9 +77,9 @@ for i in range(5):
 
 def blade(u, v):
     lateral = 2 * v - 1
-    half = 0.21 * sin(u * pi) ** 0.77 * (1.19 - 0.3 * u)
+    half = 0.263 * sin(u * pi) ** 0.77 * (1.19 - 0.3 * u)
     width = half * lateral
-    curl = 0.091 * sin(u * pi) * abs(lateral) ** 1.45 + 0.028 * sin(2 * pi * u) * lateral
+    curl = 0.054 * sin(u * pi) * abs(lateral) ** 1.45 + 0.028 * sin(2 * pi * u) * lateral
     return (
         -0.061 + 0.831 * u,
         0.013 + 0.112 * u + width * 0.64,
@@ -88,7 +88,7 @@ def blade(u, v):
 
 
 def tint(u, v):
-    amount = 0.16 + 0.38 * u + 0.18 * v + 0.15 * sin(pi * u)
+    amount = 0.05 + 0.26 * u + 0.38 * v + 0.12 * cos(7 * pi * u - abs(2 * v - 1) * 3) * sin(pi * v)
     return tuple(a + (b - a) * amount for a, b in zip(linear("185625"), linear("a7d82b")))
 
 
@@ -102,11 +102,11 @@ for i in range(1, 6):
         line(
             "Leaf vein",
             [blade(t + 0.163 * j / 7, 0.5 + s * 0.425 * (j / 7) ** 0.8) for j in range(8)],
-            0.0038,
+            0.0056,
             branch,
         )
 ground = min(shape(i / 500, j / 100)[2] for i in range(75) for j in range(100))
 shade("Contact", (0.02, 0.028, ground - 0.001), (0.62, 0.6), 0.47)
 shade("Short cast", (0.215, 0.125, ground - 0.004), (1.16, 1.04), 0.125)
-studio((0.016, 0, 1.117), 3.02, 17, -15)
+studio((0.016, 0, 1.098), 2.95, 12, -12)
 render("apple", 1024, 1024)

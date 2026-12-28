@@ -24,8 +24,8 @@ from studio import (
 from mathutils import Matrix, Vector
 from math import exp
 
-honey = material("Warm undercoat", "e99137", 0.78, velvet=0.13)
-caramel = material("Caramel ear", "b95a20", 0.74, velvet=0.13)
+honey = material("Warm undercoat", "ea8f26", 0.78, velvet=0.13)
+caramel = material("Caramel ear", "b45018", 0.74, velvet=0.13)
 tip = material("Sunlit guard clumps", "ffb653", 0.73, velvet=0.14)
 ear_ridge = material("Ginger highlights", "d27125", 0.75, velvet=0.12)
 cream = material("Cream bib", "fff1cc", 0.76, velvet=0.16)
@@ -37,7 +37,7 @@ tongue = material("Rose tongue", "f47c83", 0.4)
 nostril = material("Nostril", "1c1116", 0.57)
 nose = material("Satin nose", "38252b", 0.32)
 lid = material("Lid edge", "572922", 0.57)
-cornea = painted(material("Chocolate iris and limbus", "321b14", 0.205))
+cornea = painted(material("Chocolate iris and limbus", "321b14", 0.28))
 glint = material("Corneal lights", "ffffff", 0.19)
 glint_shader = glint.node_tree.nodes["Principled BSDF"]
 glint_shader.inputs["Emission Color"].default_value = (1, 0.945, 0.89, 1)
@@ -294,8 +294,8 @@ def skull(u, v):
     z = 2.297 + 0.921 * sin(lat)
     # A shallow socket, brow shelf and rounded zygoma lay beneath each lid.
     distance = ((abs(x) - 0.427) / 0.307) ** 2 + ((z - 2.37) / 0.33) ** 2
-    socket = 0.042 * max(0, 1 - distance) ** 2
-    ridge = 0.072 * max(0, 1 - abs(distance - 1.04) / 1.04) ** 2
+    socket = 0.062 * max(0, 1 - distance) ** 2
+    ridge = 0.047 * max(0, 1 - abs(distance - 1.04) / 1.04) ** 2
     # Swept cheek ridges grow from the actual surface and taper below the eyes.
     flow = exp(-(((abs(x) - 0.772) / 0.206) ** 2) - ((z - 2.06) / 0.235) ** 2)
     lock = flow * (0.021 + 0.022 * cos(38 * (z + 0.29 * abs(x)) + 0.8 * sin(9 * x)))
@@ -309,11 +309,11 @@ def skull(u, v):
 def pattern(u, v):
     x, y, z = skull(u, v)
     border = (
-        0.166
-        + 0.13 * max(0, z - 2.5)
+        0.123
+        + 0.108 * max(0, z - 2.5)
         + max(0, 2.31 - z) * 1.35
-        + 0.011 * sin(31 * z)
-        + 0.014 * sin(48 * z + x * 6)
+        + 0.013 * sin(25 * z)
+        + 0.008 * sin(59 * z + x * 6)
     )
     mask = min(1, max(0, (border - abs(x + 0.023 * sin(z * 9))) * 26 + 0.5))
     mask *= min(1, max(0, (-0.29 - y) * 8, (1.94 - z) * 6))
@@ -336,11 +336,11 @@ def eye(sign):
         x = (x - sign * 0.424 + 0.008) / 0.206
         z = (z - 2.351) / 0.235
         radius = sqrt(x * x + (z - 0.071) ** 2)
-        if radius < 0.656:
+        if radius < 0.60:
             return linear("1a0f19")
         if radius > 0.962:
             return linear("faeacf")
-        if radius > 0.844:
+        if radius > 0.884:
             return linear("321923")
         bounce = max(0, -z) ** 1.25
         return tuple(a * (1 - bounce) + b * bounce for a, b in zip(linear("482120"), linear("d88838")))
@@ -433,19 +433,21 @@ for s in [-1, 1]:
             caramel,
             (s, 0, 0),
         )
-    for i in range(3):
-        x = 0.76 - 0.064 * i
-        z = 2.16 - 0.117 * i
-        tuft(
-            [
-                (s * (x - 0.19), -0.894, z + 0.121),
-                (s * x, -0.936, z),
-                (s * (x + 0.119), -0.86, z - 0.065),
-                (s * (x + 0.238), -0.819, z - 0.026),
-            ],
-            0.102,
-            cream if i > 0 else honey,
-        )
+    # Cheek fringe sweeps from the zygoma into the jowl, with buried roots.
+    for i in range(6):
+        level = 0.458 - 0.02 * i
+        points = []
+        for j, (phase, offset) in enumerate([(0.068,-0.082),(0.097,-0.024),(0.137,0.009),(0.172,0.053 + 0.025*cos(2*i))]):
+            x, y, z = skull(level - (0,0.012,0.041,0.068 + 0.012*sin(i))[j], phase)
+            points.append((s*(x+offset), y+0.004, z))
+        tuft(points, 0.046 if i%2 else 0.059, honey if i<4 else cream)
+    # Ear feathering runs along the fold, narrowing to the lower edge.
+    for j in range(6):
+        x = 0.904 + j * 0.078
+        arc = (j - 2.6)**2
+        tuft([(s*(x-0.118),-0.49,2.755), (s*x,-0.625+0.016*arc,2.46),
+              (s*(x+0.067),-0.649+0.015*arc,2.21), (s*(x+0.046),-0.57,1.856+arc*0.031)],
+             0.073, caramel)
     eye(s)
     tuft(
         [
@@ -454,8 +456,8 @@ for s in [-1, 1]:
             (s * 0.517, -1.034, 2.747),
             (s * 0.601, -0.933, 2.644),
         ],
-        0.063,
-        tip,
+        0.049,
+        shadow_fur,
     )
     for i in range(3):
         z = 2.618 + i * 0.131
@@ -467,7 +469,7 @@ for s in [-1, 1]:
                 (s * 0.17, y + 0.025, z + 0.063),
                 (s * 0.212, y + 0.096, z + 0.124),
             ],
-            0.053,
+            0.031,
             cream,
         )
 for i in range(3):
@@ -532,11 +534,11 @@ for s in [-1, 1]:
 line("Philtrum", [(0, -1.484, 2.078), (0, -1.473, 2.002), (0, -1.425, 1.938)], 0.012, lip)
 scene.view_layers[0].update()
 neck = Vector((0, -0.4, 1.46))
-tilt = Matrix.Translation(neck) @ Matrix.Rotation(radians(-3), 4, "Y") @ Matrix.Translation(-neck)
+tilt = Matrix.Translation(neck) @ Matrix.Rotation(radians(-6), 4, "Y") @ Matrix.Translation(-neck)
 for part in set(scene.objects) - body_parts:
     part.matrix_world = tilt @ part.matrix_world
 
-studio((-0.105, 0, 1.56), 4.17, 7, -21)
+studio((-0.105, 0, 1.56), 4.08, 5, -15)
 if "--turnaround" in sys.argv:
     for name, angle in [("front", 0), ("side", -90), ("back", 180)]:
         scene.camera.rotation_euler = (radians(83), 0, radians(angle))

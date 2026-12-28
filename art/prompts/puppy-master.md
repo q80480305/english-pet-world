@@ -31,3 +31,7 @@ Materials must differ: plush fur scatters light softly; nose is satin-moist; eye
 
 NEGATIVE CONSTRAINTS: featureless round blob, stacked spheres, generic toy-like plastic character, cheap sticker art, flat vector illustration, low-poly geometry, primitive geometry, no anatomy, no material separation, smooth empty surfaces, random noise texture, random spots, dirty grunge, excessive tiny details, messy fur strands, blurry details, muddy colors, harsh black outline, oversaturated gradients, excessive bloom, blown highlights, mirror-like plastic, inconsistent light direction, malformed paws, extra limbs, missing toes, asymmetrical eyes, changed character markings, floating accessories, fused objects, cut-off ears or tail, text, pseudo-text, letters, numbers, logo, watermark, collage, contact sheet, border, fake checkerboard transparency
 ~~~
+
+## R2 · Blender
+
+Rebuild cheek flow along the zygoma and lower jowl, layer feathering along the ear folds, deepen sockets, retain forehead blaze and teal collar.

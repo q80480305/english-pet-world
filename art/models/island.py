@@ -41,10 +41,10 @@ teal = material("Deep green", "225654", 0.76)
 brass = material("Brass", "ffba34", 0.31, 0.73)
 slate = material("Slate", "495877", 0.67)
 tiles = [material("Fired clay", color, 0.76) for color in ("cc4127", "df5234", "ed6741", "e04d29")]
-lawn = material("Meadow", "87bd38", 0.87)
+lawn = material("Meadow", "81b942", 0.87)
 under = material("Undergrowth", "388642")
 leaves = [
-    material("Sunlit leaf", color, 0.63) for color in ("327742", "419842", "77af32", "a0c83c", "bfd753")
+    material("Sunlit leaf", color, 0.63) for color in ("166637", "24893b", "58ae32", "8dc637", "bde856")
 ]
 stones = [
     material("Limestone", color, 0.86) for color in ("edbf87", "f7d3a1", "e6b786", "eed0a2", "edc38d")
@@ -63,7 +63,7 @@ def seabed(u, v):
     radius = hypot((x + 0.37) / 9.95, (y + 1.43) / 7.44)
     shore = 1.09 * (1 + 0.054 * sin(3 * angle) + 0.044 * cos(5 * angle - 0.41) + 0.026 * sin(8 * angle))
     grade = min(1, max(0, (radius - shore) * 1.64))
-    return tuple(a + (b - a) * grade for a, b in zip(linear("53ead2"), linear("0756b1")))
+    return tuple(a + (b - a) * grade for a, b in zip(linear("33eaca"), linear("2497cf")))
 
 
 def ocean(u, v):
@@ -289,32 +289,32 @@ def tree(x, y, h, seed):
             t, a = (u - 0.5) * pi, v * 2 * pi
             r = (
                 h
-                * (0.184 + 0.033 * cos(i * 3 + seed))
+                * (0.225 + 0.042 * cos(i * 3 + seed))
                 * cos(t) ** 0.8
-                * (1 + 0.146 * cos(4 * a + 2 * t + i) - 0.11 * sin(t))
+                * (1 + 0.121 * cos(5 * a + 2 * t + i) + 0.046 * sin(9 * a + 4 * t) - 0.11 * sin(t))
             )
             return base + Vector(
                 (
                     r * cos(a) + dx * 0.176 * h * sin(t),
                     0.86 * r * sin(a),
-                    (0.091 + 0.012 * i) * h * sin(t) + 0.117 * r * sin(a * 3 + i),
+                    (0.151 + 0.009 * i) * h * sin(t) + 0.117 * r * sin(a * 3 + i),
                 )
             )
 
         grid("Leaf mass", 18, 36, clump, leaves[1 + (i + seed) % 2], True)
         # Layered sprays follow the orientation of each bough. Seat the roots within the crown.
-        for j in range(10):
+        for j in range(16):
             a = 2.4 * j + seed * 0.69 + i * 0.7
-            level = 0.31 + 0.062 * j
-            start = base.lerp(clump(level, a / (2 * pi)), 0.81)
+            level = 0.24 + 0.038 * j
+            start = base.lerp(clump(level, a / (2 * pi)), 0.83)
             for k in (-1, 0, 1):
                 frond(
                     *start,
                     a + 0.48 * k,
-                    h * (0.131 - 0.014 * abs(k)),
-                    h * 0.055,
-                    level - 0.635 + 0.153 * k,
-                    leaves[min(4, int(level * 4) + abs(k) % 2)],
+                    h * (0.123 - 0.018 * abs(k)),
+                    h * 0.037,
+                    level - 0.74 + 0.19 * k,
+                    leaves[min(3, int(level * 3) + (i + seed) % 2)],
                     k == 0 and j == 2
                 )
     for a in (0.9, 3.5, 5.2):
@@ -571,5 +571,26 @@ for s in [-1, 1]:
         0.014,
     )
 
-studio((0, 0, 1.31), 22.6, 32, 0, 30, True)
+# Low foamy currents break around the beacon and the sailboat.
+for cx, cy, radius in [(3.512,8.372,1.49),(5.886,9.184,0.93)]:
+    for band in range(3):
+        for start, length in [(3.43,1.02),(4.64,1.26),(0.27,1.19)]:
+            arc = []
+            for k in range(13):
+                a = start + 0.19 * band + length*k/12
+                r = radius + band*0.226 + 0.052*sin(5*a)
+                arc.append((cx+r*cos(a),cy+r*sin(a)*0.79,-0.435))
+            sweep("Wake",arc,[0.028*sin(pi*i/12) for i in range(13)],foam,0.33,(0,0,1))
+# Fruit is seated on outward facing sprays below the canopy.
+for obj in list(scene.objects):
+    if not obj.name.startswith("Leaf mass"):
+        continue
+    for index in (236, 243):
+        p = obj.data.vertices[index].co
+        if p.z<2.0:
+            continue
+        q = p + Vector((0,-0.058,-0.083))
+        line("Spur",[p,q],0.012,wood)
+        oval("Orchard fruit",q-Vector((0,0,0.099)),(0.112,0.11,0.116),tiles[0])
+studio((0, -0.35, 1.52), 21.3, 28, 0, 33, True)
 render("island", 2560, 1440)
