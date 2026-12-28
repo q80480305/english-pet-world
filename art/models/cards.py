@@ -12,6 +12,28 @@ def stroke(points, color=lake, width=0.071, y=-0.16):
         oval("Round joint", p, (width,) * 3, color)
 
 
+def timber(name, dark, light, axis):
+    from studio import linear
+    finish = material(name, light, .71)
+    nodes, links = finish.node_tree.nodes, finish.node_tree.links
+    grain = nodes.new("ShaderNodeTexWave")
+    grain.bands_direction = axis
+    grain.inputs["Scale"].default_value = 2.1
+    grain.inputs["Distortion"].default_value = 2.6
+    grain.inputs["Detail"].default_value = 1
+    shades = nodes.new("ShaderNodeValToRGB")
+    shades.color_ramp.elements[0].color = (*linear(dark), 1)
+    shades.color_ramp.elements[1].color = (*linear(light), 1)
+    links.new(grain.outputs["Fac"], shades.inputs["Fac"])
+    links.new(shades.outputs["Color"], nodes["Principled BSDF"].inputs["Base Color"])
+    return finish
+
+
+if key in ("toy", "table", "chair", "wardrobe", "bed"):
+    wood = timber("Maple", "c68449", "e7ab6b", "Z")
+    bark = timber("Walnut", "794124", "9a5e36", "X")
+
+
 def bed():
     block("Frame", (0, 0, 0.544), (1.936, 1.154, 0.238), wood, 0.063)
     block("Quilt", (0, 0, 0.756), (1.875, 1.131, 0.282), milk, 0.125)
@@ -52,9 +74,13 @@ def furniture(chair):
             )
             if chair:
                 block("Back post", (w * 0.844 * s, 0.426, 1.198), (0.126, 0.131, 1.383), wood, 0.044)
-    block("Seat" if chair else "Top", (0, 0, 0.973), (2 * w, 1.133, 0.203), lake if chair else wood, 0.075)
+    surface = timber("Waxed top", "cb8749", "e7a663", "Y")
+    block("Seat" if chair else "Top", (0, 0, 0.973), (2 * w, 1.133, 0.203), lake if chair else surface, 0.075)
     if chair:
+        block("Seat pad", (0, -.083, 1.08), (.963, .846, .102), mint, .048)
         for h in [1.473, 1.769]:
+            for side in (-1, 1):
+                face_disc("Brass peg", (side * .456, .328, h), .033, .024, gold)
             block("Back slat", (0, 0.413, h), (1.108, 0.149, 0.246), mint, 0.062)
     else:
         for y in [-0.192, 0.192]:
@@ -129,12 +155,17 @@ def collection():
 
 
 def blocks():
+    enamel = [timber("Blue stain", "2076ba", "479dde", "Y"),
+              timber("Cherry stain", "c63442", "ea5a56", "Y"),
+              timber("Honey stain", "eda027", "ffcb54", "Y")]
     for i, (x, z, color) in enumerate([(-0.436, 0.548, blue), (0.436, 0.548, red), (0, 1.395, sun)]):
-        block("Wooden toy", (x, 0, z), (0.861, 0.831, 0.832), color, 0.106)
+        block("Wooden toy", (x, 0, z), (0.861, 0.831, 0.832), enamel[i], 0.106)
         block("Recessed panel", (x, -0.421, z), (0.667, 0.05, 0.664), milk, 0.025)
         for side in (-1, 1):
             block("Side rail", (x + .345 * side, -.43, z), (.052, .067, .726), wood, .016)
             block("End rail", (x, -.43, z + .34 * side), (.659, .067, .052), wood, .016)
+            for end in (-1, 1):
+                face_disc("Corner dowel", (x + .343 * side, -.466, z + .338 * end), .023, .016, bark)
         if i == 1:
             face_disc("Round peg", (x, -.477, z), .213, .072, color)
         else:
@@ -184,7 +215,15 @@ def wardrobe():
         block("Foot", (side * 0.643, -0.173, 0.081), (0.152, 0.261, 0.161), bark, 0.03)
     block("Cornice", (0, 0, 1.94), (1.767, 0.886, 0.168), cream, 0.064)
     for side in [-1, 1]:
-        line("Door inset", [(side * 0.61, -0.49, 0.44), (side * 0.61, -0.49, 1.55)], 0.012, lake)
+        center = side * .378
+        for level in (.405, 1.583):
+            block("Hinge barrel", (side * .747, -.486, level), (.053, .071, .182), gold, .022)
+            block("Hinge leaf", (side * .694, -.486, level), (.094, .033, .091), gold, .012)
+        for edge in (-1, 1):
+            block("Raised stile", (center + .282 * edge, -.507, 1.107), (.053, .075, 1.207), lake, .018)
+            block("Panel rail", (center, -.507, 1.107 + .576 * edge), (.545, .075, .056), lake, .018)
+        block("Lower panel", (center, -.477, .366), (.514, .041, .164), mint, .019)
+    block("Base moulding", (0, -.029, .152), (1.705, .89, .112), bark, .034)
 
 
 def person(girl, x=0, z=1.296, r=0.618):
