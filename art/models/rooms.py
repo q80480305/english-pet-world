@@ -441,9 +441,33 @@ def kitchen_scene():
     box("Fridge seam", 5.85, 1.89, 3.08, 1.76, .10, .07, mat("Fridge gasket", "aab8b5", .85), .025)
     # Fruit and a clean pet bowl sit against the side edge, never in the play zone.
     crate = mat("Produce tray wood", "b87949", .69)
-    box("Vegetable tray", -1.28, 2.47, 1.78, 1.34, .64, .17, crate, .04)
-    for index, color in enumerate(("e98650","df6550","e6b649","76a85d")):
-        oval("Fresh produce", (-1.64+index*.24,2.40,1.98), (.15,.14,.17), mat("Fruit and vegetable skin", color, .52))
+    # Rest the tray on the 1.615-high stone slab, behind its bullnose.
+    box("Vegetable tray", -1.22, 3.02, 1.665, 2.12, .82, .1, crate, .04)
+    for edge in (-1, 1):
+        box("Tray lip", -1.22, 3.02 + edge*.38, 1.77, 2.12, .06, .15, crate, .02)
+        box("Tray end", -1.22 + edge*1.03, 3.02, 1.77, .06, .72, .15, crate, .02)
+    green = mat("Fresh leaf", "518644", .59)
+    stem = mat("Fruit stem", "67432c", .72)
+    pumpkin = mat("Pumpkin rind", "f48b2b", .43)
+    for i in range(8):
+        angle = i*pi/4
+        oval("Pumpkin rib", (-1.91+.14*cos(angle), 3.02+.14*sin(angle), 1.93),
+             (.154, .154, .218), pumpkin)
+    line("Pumpkin stem", [(-1.91,3.02,2.08), (-1.91,3.02,2.18), (-1.98,3.02,2.25)], .039, stem)
+    tomato = mat("Tomato skin", "df402b", .32)
+    oval("Tomato", (-1.39, 2.96, 1.92), (.24,.23,.208), tomato)
+    for i in range(5):
+        leaf("Tomato calyx", (-1.39,2.96,2.14), .16,.036, i*2*pi/5, -.05, green, False)
+    pear = mat("Golden pear", "eaba36", .51)
+    oval("Pear base", (-.94,3.12,1.94), (.225,.214,.225), pear)
+    oval("Pear shoulder", (-.93,3.12,2.11), (.149,.15,.224), pear, (0,.14,0))
+    line("Pear stem", [(-.91,3.12,2.30),(-.88,3.12,2.39),(-.91,3.12,2.45)], .022, stem)
+    leaf("Pear leaf", (-.89,3.12,2.39), .26,.093, 3.35,.062,green)
+    pepper = mat("Pepper skin", "7ca641", .32)
+    for i in range(4):
+        angle = i*pi/2
+        oval("Pepper lobe", (-.49+.103*cos(angle),2.95+.103*sin(angle),1.96), (.136,.136,.243),pepper)
+    line("Pepper stalk", [(-.49,2.95,2.15),(-.49,2.95,2.25),(-.42,2.95,2.30)], .037,green)
     bowl(-4.62,-2.90,.06,True)
     room_rug(mat("Kitchen central runner", "87bbb0", .94), 0,-1.38,5.4,3.0)
     plant(-6.43,-1.12,"d79a67",[mat("Kitchen leaf green","608e62",.66),mat("Soft herb leaf","8cb674",.7)],.91)
