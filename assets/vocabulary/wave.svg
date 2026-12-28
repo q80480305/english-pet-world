@@ -1,6 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="wave illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#f4eedf"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><path d="M58 158c4-28 18-42 42-42s38 14 42 42z" fill="#9c86c4"/><circle cx="100" cy="75" r="30" fill="#f1c3a3"/><path d="M70 76c0-24 12-38 31-38 20 0 31 14 31 36-16-4-25-12-31-20-8 11-17 17-31 22z" fill="#4c3b38"/><path d="M79 80h1m39 0h1" stroke="#34435b" stroke-width="5"/><path d="M90 93q10 8 20 0" fill="none" stroke="#c45d61" stroke-width="4"/><path d="M135 117l19-22m-10 31 25-4m-24 17 16 12" stroke="#f1c3a3" stroke-width="11" stroke-linecap="round"/><path d="M149 77l8-12m4 18 15-1m-16 12 9 11" stroke="#f1b455" stroke-width="4"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-label="wave">
+  <defs>
+    <radialGradient id="paint" cx="32%" cy="20%" r="85%">
+      <stop stop-color="#fff2c9"/><stop offset=".62" stop-color="#ffbf8b"/><stop offset="1" stop-color="#d47350"/>
+    </radialGradient>
+    <filter id="blur" y="-100%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+  </defs>
+  <ellipse cx="100" cy="182" rx="56" ry="6" fill="#714130" opacity=".2" filter="url(#blur)"/>
+  <g fill="url(#paint)" stroke="#d47350" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+    <g transform="rotate(-18 100 100) translate(-3 4)">
+      <path d="M73 144Q54 121 54 105V62a7 7 0 0 1 14 0v25-44a7 7 0 0 1 14 0v40-51a7 7 0 0 1 14 0v50-40a7 7 0 0 1 14 0v61l13-18c10-13 22-2 15 10l-19 35-10 14Z"/>
+      <path d="M106 103q-17 4-20 21" fill="none" opacity=".65"/>
+      <path d="M61 68v29m28-60v22" stroke="#fff7da" opacity=".9"/>
+      <rect x="65" y="141" width="52" height="23" rx="9" fill="#49bad4" stroke="#247591"/>
+      <path d="M74 148h30" stroke="#b8fcff"/>
+    </g>
+    <path d="M33 77Q22 47 47 27m-30 35q-4-24 17-42m121 52q25 35-2 65m19-75q28 41-1 84" fill="none" stroke="#ffa72c" stroke-width="7"/>
+  </g>
 </svg>
