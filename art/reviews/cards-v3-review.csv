@@ -21,12 +21,12 @@ name,art/candidates/card-name-r4.png,prop,9,9,9,9,9,9,8,10,90.0,pending-referenc
 no,art/candidates/card-no-r4.png,symbol,9,9,9,9,9,9,9,10,91.0,pending-reference,Inset piping remains concentric. Symbol reads at 48px.,Compare against V3 style anchor.
 parents,art/candidates/card-parents-r4.png,person,9,9,8,9,8,9,8,10,87.5,redraw-required,"Adult proportions, bun, moustache, buttoned shirts and a shared hand contact now distinguish the pair from the children. Facial craft remains below the V3 gate.",Refine the joined hand silhouette and add subtle adult facial planes before final review.
 pause,art/candidates/card-pause-r4.png,symbol,9,9,9,9,9,9,9,10,91.0,pending-reference,Inset piping remains concentric. Symbol reads at 48px.,Compare against V3 style anchor.
-paw,art/candidates/card-paw-r4.png,symbol,9,9,8,9,9,9,8,10,88.5,redraw-required,Toe gaps and mint piping are legible.,Compare against V3 style anchor.
-play,art/candidates/card-play-r4.png,symbol,9,9,8,9,9,9,8,10,88.5,redraw-required,Inset triangle and circular piping survive downsampling.,Compare against V3 style anchor.
+paw,art/candidates/card-paw-r4.png,symbol,10,9,8,9,9,9,8,10,90.0,pending-reference,Three-lobed pad separates from four distinct toes at 48px.,Compare with V3 anchor.
+play,art/candidates/card-play-r4.png,symbol,9,9,9,9,9,9,8,10,90.0,pending-reference,Amber inset is distinguishable from the cream triangular bevel at 48px.,Compare with V3 anchor.
 sad,art/candidates/card-sad-r4.png,person,8,8,7,8,8,9,8,10,81.5,redraw-required,Downturned mouth visible at review scale.,Reinforce brow attitude at 48px.
 school,art/candidates/card-school-r4.png,architecture,10,9,9,9,9,9,8,10,91.5,pending-reference,"Clock, flag and flanking classrooms distinguish school at 48px.",Compare with V3 anchor.
 sleep,art/candidates/card-sleep-r4.png,symbol,9,9,9,9,9,9,8,10,90.0,pending-reference,"Closed lids, lashes, cheek shading, brass bezel and stars read at thumbnail size.",Compare with V3 anchor.
-speaker,art/candidates/card-speaker-r4.png,symbol,9,9,8,8,9,9,8,10,87.0,redraw-required,Horn lip separates from the two sound waves.,Refine horn depth.
+speaker,art/candidates/card-speaker-r4.png,symbol,9,9,9,9,9,9,8,10,90.0,pending-reference,Horn bezel and driver band separate the speaker from the wave marks.,Compare with V3 anchor.
 table,art/candidates/card-table-r4.png,furniture,9,9,9,9,9,9,8,10,90.0,pending-reference,"Waxed boards, seams and darker stretchers remain distinct.",Compare with V3 anchor.
 teacher,art/candidates/card-teacher-r4.png,person,9,8,8,9,8,9,8,10,86.0,redraw-required,"Glasses, raised greeting hand and a red bound textbook held by the lower hand establish the teacher role. Face and hand micro-structure remain below the V3 gate.","Refine textbook page thickness and hand contact shadow, then re-score at 48px."
 toy,art/candidates/card-toy-r4.png,prop,9,9,9,9,9,9,8,10,90.0,pending-reference,Corner dowels and stained faces distinguish the painted timber from the inset ivory panels.,Compare with V3 anchor.

@@ -552,7 +552,10 @@ def symbol():
                 0.056,
                 milk,
             )
-        line("Speaker lip", [(-0.54, -0.36, 0.80), (-0.54, -0.36, 1.20)], 0.020, sun)
+        block("Horn bezel", (-.055, -.297, 1), (.092, .157, 1.025), cream, .043)
+        block("Magnet band", (-.454, -.338, 1), (.051, .037, .403), gold, .016)
+        for z in (.899, 1, 1.101):
+            face_disc("Vent", (-.543, -.338, z), .023, .021, bark)
     if key == "play":
         solid(
             "Triangle",
@@ -560,7 +563,8 @@ def symbol():
             milk,
             0.059,
         )
-        stroke([(-0.22, 0.60), (0.46, 1), (-0.22, 1.40), (-0.22, 0.60)], milk, 0.018, -0.37)
+        solid("Amber inlay", [(x, y, z) for y in (-.324, -.358)
+              for x, z in [(-.216, .628), (.387, 1), (-.216, 1.372)]], sun, .016)
     if key == "paw":
         for j in range(4):
             oval(
@@ -569,7 +573,13 @@ def symbol():
                 (0.136, 0.079, 0.164),
                 cream,
             )
-        oval("Pad", (0, -0.222, 0.811), (0.416, 0.099, 0.31), cream)
+        def pad(u, v):
+            angle = 2 * pi * v
+            radius = sin(pi * u) * (1 + .16 * cos(3 * angle))
+            return (.411 * radius * sin(angle), -.236 + .115 * cos(pi * u),
+                    .824 + .32 * radius * cos(angle))
+
+        grid("Three-lobed metacarpal pad", 36, 64, pad, cream, True)
 
 
 if key in ("chair", "table"):
