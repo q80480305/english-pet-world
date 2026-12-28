@@ -280,6 +280,33 @@ def knit(name, color):
     return fabric
 
 
+def cheek_tint(skin):
+    face = skin.copy()
+    nodes, links = face.node_tree.nodes, face.node_tree.links
+    shader = nodes['Principled BSDF']
+    coords = nodes.new('ShaderNodeTexCoord')
+    color = shader.inputs['Base Color'].default_value[:]
+    for side in (-1, 1):
+        distance = nodes.new('ShaderNodeVectorMath')
+        distance.operation = 'DISTANCE'
+        links.new(coords.outputs['Generated'], distance.inputs[0])
+        distance.inputs[1].default_value = (.5 + side * .30, .116, .39)
+        tint = nodes.new('ShaderNodeMapRange')
+        tint.interpolation_type = 'SMOOTHSTEP'
+        tint.inputs['From Max'].default_value = .135
+        links.new(distance.outputs['Value'], tint.inputs['Value'])
+        mix = nodes.new('ShaderNodeMixRGB')
+        links.new(tint.outputs[0], mix.inputs[0])
+        mix.inputs[1].default_value = (1, .22, .18, 1)
+        if side < 0:
+            mix.inputs[2].default_value = color
+        else:
+            links.new(color, mix.inputs[2])
+        color = mix.outputs[0]
+    links.new(color, shader.inputs['Base Color'])
+    return face
+
+
 def person(girl, x=0, z=1.296, r=0.618):
     adult = key == "parents"
     scale = .91 if adult else r / .618
@@ -292,7 +319,7 @@ def person(girl, x=0, z=1.296, r=0.618):
     # so the silhouette stays compact at the 48px card size.
     oval("Neck", (x, -0.03 * r, z - 0.56 * r), (0.215 * r, 0.23 * r, 0.31 * r), skin)
     oval("Hair", (x, 0, z + 0.109 * r), (r * 1.025, 0.79 * r, 1.057 * r), hair)
-    oval("Cheeks", (x, -0.289 * r, z), (r * 0.934, 0.771 * r, r * 0.95), skin)
+    oval("Cheeks", (x, -0.289 * r, z), (r * 0.934, 0.771 * r, r * 0.95), cheek_tint(skin))
     oval("Jaw plane", (x, -0.42 * r, z - 0.25 * r), (0.68 * r, 0.33 * r, 0.31 * r), skin_shadow)
     oval("Chin", (x, -0.74 * r, z - 0.344 * r), (0.235 * r, 0.072 * r, 0.115 * r), warm_skin)
     for s in [-1, 1]:
@@ -308,8 +335,9 @@ def person(girl, x=0, z=1.296, r=0.618):
                     (x + s * .79 * r, -.09 * r, z + .56 * r),
                     (x + s * 1.046 * r, -.065 * r, z + .522 * r),
                     (x + s * (1.08 + .06 * lock) * r, -.08 * r, z + .21 * r),
-                    (x + s * (1.235 + .12 * lock) * r, -.055 * r, z + (.044 + .055 * lock) * r)],
-                    [.106 * r, .233 * r, .151 * r, .019 * r], hair)
+                    (x + s * (1.235 + .12 * lock) * r, -.055 * r, z + (.09 + .055 * lock) * r),
+                    (x + s * (1.204 + .12 * lock) * r, -.083 * r, z + (.038 + .055 * lock) * r)],
+                    [.106 * r, .233 * r, .151 * r, .083 * r, .012 * r], hair)
             oval("Hair tie", (x + s * r * 0.817, -0.319 * r, z + 0.57 * r), (0.132 * r,) * 3, red)
         eye_x = x + s * .336 * r
         iris = material("Honey iris", "854528", .29)
@@ -317,8 +345,6 @@ def person(girl, x=0, z=1.296, r=0.618):
         oval("Iris", (eye_x, -1.044 * r, z), (.101 * r, .058 * r, .134 * r), iris)
         oval("Pupil", (eye_x, -1.078 * r, z + .018 * r), (.079 * r, .035 * r, .099 * r), navy)
         oval("Window glint", (eye_x - .031 * r, -1.11 * r, z + .059 * r), (.033 * r,) * 3, milk)
-        oval("Blush", (x + s * .563 * r, -.885 * r, z - .209 * r), (.117 * r, .038 * r, .063 * r), pink,
-             (0, 0, s * .55))
         line("Upper eyelid", [(eye_x + s * dx * r, depth * r, z + dz * r)
                               for dx, depth, dz in [(-.124, -1.041, .045), (-.056, -1.06, .129),
                                                     (.052, -1.051, .135), (.129, -1.008, .054)]], .021 * r, hair)
@@ -537,17 +563,14 @@ def hands():
             joint = hand_point(.404 + .53 * length, lateral * 1.16, -.027)
             tip = hand_point(.404 + length, lateral * 1.23 + (.082 if not clapping else 0), -.043 + side * .055)
             distal = tuple(.45 * a + .55 * b for a, b in zip(joint, tip))
-            sweep("Finger", [start, joint, distal, tip], [.07, .062, .054, .049], skin)
-            oval("Middle knuckle", joint, (.065, .063, .064), skin)
+            sweep("Finger", [start, joint, distal, tip], [.069, .064, .055, .049], skin)
+
             oval("Fingertip", tip, (.05, .05, .054), skin)
             oval("Nail", (tip[0], tip[1] - .046, tip[2]), (.029, .009, .039), nail, (0, -side * tilt, 0))
         # Roll the thumb toward the viewer and bend the distal joint inward.
-        thumb = [hand_point(.124, .081, -.026), hand_point(.231, .151, -.086),
-                 hand_point(.349, .251, -.122), hand_point(.476, .285, -.149)]
+        thumb = [hand_point(.124, .081, -.026), hand_point(.231, .151, -.049),
+                 hand_point(.349, .251, -.102), hand_point(.476, .285, -.149)]
         sweep("Thumb", thumb, [.103, .113, .081, .062], skin)
-        oval("Thenar pad", hand_point(.203, .102, -.079), (.116, .083, .151), skin,
-             (0, side * (.54 - tilt), 0))
-        oval("Thumb joint", thumb[-2], (.082, .079, .082), skin)
         oval("Thumb tip", thumb[-1], (.063,) * 3, skin)
         tx, ty, tz = hand_point(.459, .281, -.149)
         oval("Thumbnail", (tx, ty - .059, tz), (.036, .012, .047), nail,
