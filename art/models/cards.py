@@ -303,40 +303,112 @@ def person(girl, x=0, z=1.296, r=0.618):
 
 
 def hands():
-    for s in [-1, 1]:
-        x = s * 0.363
-        # Forearms, cuffs and palms are separate volumes.  The cuff seam and
-        # knuckle landmarks keep the hand study readable instead of a pair of
-        # floating orange mitts.
-        sweep(
-            "Forearm",
-            [(s * 0.62, 0, 0.39), (s * 0.54, -0.01, 0.55), (x, 0, 0.72)],
-            [0.18, 0.17, 0.16],
-            blue,
-            flatten=0.86,
-        )
-        oval("Palm", (x, 0, 0.793), (0.343, 0.157, 0.458), wood, (0, s * 0.35, 0))
-        oval("Palm pad", (x - s * 0.01, -0.172, 0.79), (0.19, 0.035, 0.20), material("Palm warm", "d98b6c", 0.77))
-        for j in range(4):
-            oval(
-                "Finger",
-                (s * (0.125 + j * 0.136), -0.033, 1.281 - abs(j - 1) * 0.064),
-                (0.087, 0.118, 0.328),
-                wood,
-                (0, -s * 0.19, 0),
-            )
-            oval("Finger joint", (s * (0.125 + j * 0.136), -0.155, 1.12), (0.038, 0.022, 0.034), material("Knuckle warm", "c98361", 0.8))
-        oval("Thumb", (s * 0.15, -0.115, 0.802), (0.131, 0.129, 0.269), wood, (0, s * 0.673, 0))
-        block("Cuff", (s * 0.551, 0, 0.436), (0.51, 0.342, 0.222), blue, 0.075, (0, s * 0.383, 0))
-        line("Cuff seam", [(s * 0.40, -0.19, 0.38), (s * 0.70, -0.19, 0.38)], 0.012, milk)
-        line("Wrist seam", [(s * 0.40, -0.17, 0.59), (s * 0.44, -0.18, 0.69)], 0.010, milk)
-        for j in range(3):
-            oval("Knuckle", (s * (0.06 + j * 0.20), -0.15, 1.13), (0.045, 0.03, 0.045), material("Palm warm", "c98361", 0.8))
-    if key == "clap":
-        for s in [-1, 0, 1]:
-            stroke([(s * 0.211, 1.703), (s * 0.307, 1.932)], sun, 0.048)
+    skin = material("Peach", "f3ad76", .61)
+    nail = material("Nail", "ffcfab", .43)
+    clapping = key == "clap"
+    for side in (-1, 1):
+        # Local coordinates point from each wrist to the fingertips.
+        tilt = .48 if clapping else 1.12
+        wrist_x, wrist_z = (.575, .522) if clapping else (.907, .54)
+
+        def hand_point(along, across=0, depth=0):
+            return (side * (wrist_x - along * sin(tilt) + across * cos(tilt)),
+                    depth, wrist_z + along * cos(tilt) + across * sin(tilt))
+
+        sweep("Cotton sleeve", [hand_point(-.34), hand_point(-.19), hand_point(.01)],
+              [.228, .213, .175], blue, flatten=.79)
+        for offset, radius, fabric in [(-.096, .227, lake), (-.061, .224, mint), (-.026, .215, lake)]:
+            oval("Ribbed cuff", hand_point(offset), (radius, .17, .045), fabric, (0, -side * tilt, 0))
+        oval("Palm", hand_point(.247), (.231, .137, .319), skin, (0, -side * tilt, 0))
+        for j, length in enumerate((.56, .62, .56, .429)):
+            lateral = (j - 1.5) * .107
+            start = hand_point(.404, lateral)
+            joint = hand_point(.404 + .53 * length, lateral * 1.16, -.027)
+            tip = hand_point(.404 + length, lateral * 1.23 + (.082 if not clapping else 0), -.043)
+            sweep("Finger", [start, joint, tip], [.072, .06, .049], skin)
+            oval("Fingertip", tip, (.05, .05, .054), skin)
+            oval("Nail", (tip[0], tip[1] - .046, tip[2]), (.029, .009, .039), nail, (0, -side * tilt, 0))
+        thumb = [hand_point(.175, .09, -.054), hand_point(.313, .204, -.127),
+                 hand_point(.459, .298, -.121)]
+        sweep("Thumb", thumb, [.118, .091, .067], skin)
+        oval("Thumb tip", thumb[-1], (.066,) * 3, skin)
+    if clapping:
+        for side in (-1, 0, 1):
+            stroke([(side * .218, 1.658), (side * .354, 1.885)], sun, .048)
     else:
-        badge(0, -0.284, 1.419, 0.461, red, True)
+        badge(0, -.108, 1.448, .524, red, True)
+        line("Heart glint", [(-.355, -.244, 1.59), (-.327, -.244, 1.697),
+                              (-.239, -.244, 1.731)], .021, milk)
+
+
+def blanket():
+    wool = material("Blueberry wool", "5365bd", .91, velvet=.32)
+    binding = material("Lavender binding", "acb7ff", .74, velvet=.19)
+    # Fold a single quilt over itself, leaving the bound edge towards the viewer.
+    def surface(u, v):
+        x = 1.904 * (v - .5)
+        if u < .41:
+            y, z = -.673 + 2.8 * u, .454
+        elif u <= .59:
+            angle = pi * (u - .41) / .18
+            y, z = .475 + .22 * sin(angle), .68 - .226 * cos(angle)
+        else:
+            y, z = .475 - 2.53 * (u - .59), .906
+        quilt = .049 * sin(5 * pi * v) ** 2 * sin(8 * pi * u) ** 2
+        return x, y + .031 * cos(5 * x), z + quilt - .069 * x ** 4
+
+    cloth = grid("Quilted throw", 104, 80, surface, wool)
+    shell = cloth.modifiers.new("Batting", "SOLIDIFY")
+    shell.thickness = .389
+    shell.offset = 0
+    bevel = cloth.modifiers.new("Soft edge", "BEVEL")
+    bevel.width = .094
+    bevel.segments = 5
+    for end in (0, 1):
+        edge = [surface(end, j / 64) for j in range(65)]
+        line("Satin bound edge", [(x, y - .027, z) for x, y, z in edge], .072, binding)
+    for v in (.095, .905):
+        stitch = []
+        for j in range(49):
+            x, y, z = surface(.61 + .39 * j / 48, v)
+            stitch.append((x, y, z + .195))
+        line("Quilt border", stitch, .021, cream)
+    for j in range(16):
+        x, y, z = surface(0, .055 + .89 * j / 15)
+        line("Knotted fringe", [(x, y - .042, z), (x, y - .112, z - .045),
+                                (x + .021, y - .124, z - .147)], .019, binding)
+    badge(0, -.643, .885, .191, red, True)
+
+
+def dress():
+    silk = material("Coral twill", "df3151", .59, velvet=.19)
+    lining = material("Lining", "902340", .75)
+
+    def skirt(u, v):
+        angle = 2 * pi * v
+        flare = .383 + .419 * u + .071 * u * sin(10 * angle)
+        return (flare * cos(angle), .55 * flare * sin(angle),
+                1.003 - .769 * u + .031 * u * cos(10 * angle))
+
+    fabric = grid("Pleated skirt", 32, 144, skirt, silk, True)
+    fabric.modifiers.new("Turned hem", "SOLIDIFY").thickness = .026
+    for level in (.898, .957):
+        border = []
+        for j in range(144):
+            x, y, z = skirt(level, j / 144)
+            border.append((x * 1.046, y * 1.075, z))
+        line("Hem piping", border, .014, cream, True)
+    block("Fitted bodice", (0, 0, 1.285), (.845, .442, .714), silk, .153)
+    for side in (-1, 1):
+        oval("Gathered sleeve", (.485 * side, 0, 1.438), (.239, .228, .263), silk, (0, -.57 * side, 0))
+        oval("Sleeve binding", (.594 * side, 0, 1.292), (.212, .21, .059), cream, (0, -.57 * side, 0))
+        oval("Collar", (.13 * side, -.214, 1.57), (.161, .042, .098), milk, (0, -.37 * side, 0))
+    oval("Neck opening", (0, -.071, 1.645), (.215, .125, .038), lining)
+    ring(0, -.071, 1.659, .211, .024, cream, .61)
+    block("Sash", (0, 0, 1.016), (.869, .502, .126), cream, .05)
+    badge(0, -.286, 1.016, .134, sun)
+    for z in (1.254, 1.391):
+        oval("Pearl button", (0, -.23, z), (.034, .024, .034), milk)
 
 
 def symbol():
@@ -418,18 +490,9 @@ elif key == "water":
 elif key == "bed":
     bed()
 elif key == "blanket":
-    towel()
-    badge(0, -0.644, 0.671, 0.227, red, True)
+    blanket()
 elif key == "dress":
-    block("Shirt", (0, 0, 0.912), (1.09, 0.488, 1.41), red, 0.112)
-    for s in [-1, 1]:
-        block("Sleeve", (0.687 * s, 0, 1.281), (0.544, 0.461, 0.548), red, 0.092, (0, s * 0.37, 0))
-    ring(0, 0, 1.596, 0.323, 0.063, milk, 0.69)
-    line("Dress center seam", [(0, -0.27, 0.46), (0, -0.27, 1.18)], 0.012, material("Dress seam", "b72e3b", 0.72))
-    line("Dress hem", [(-0.42, -0.27, 0.34), (0.42, -0.27, 0.34)], 0.018, milk)
-    for s in [-1, 1]:
-        line("Sleeve cuff", [(s * 0.48, -0.24, 1.29), (s * 0.77, -0.24, 1.29)], 0.016, milk)
-    badge(0, -0.272, 0.994, 0.301, sun)
+    dress()
 elif key == "name":
     block("Badge", (0, 0, 0.918), (1.87, 0.192, 1.141), blue, 0.089)
     block("Insert", (0, -0.104, 0.873), (1.643, 0.089, 0.864), milk, 0.043)
