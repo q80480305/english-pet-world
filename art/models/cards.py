@@ -247,15 +247,32 @@ def wardrobe():
     block("Base moulding", (0, -.029, .152), (1.705, .89, .112), bark, .034)
 
 
+def peach_skin(color):
+    skin = material("Peach", color, .54)
+    shader = skin.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Subsurface Weight"].default_value = .23
+    shader.inputs["Subsurface Scale"].default_value = .045
+    shader.inputs["Subsurface Radius"].default_value = (1.0, .44, .26)
+    return skin
+
+
 def knit(name, color):
     fabric = material(name, color, .89, velvet=.32)
     nodes, links = fabric.node_tree.nodes, fabric.node_tree.links
     rib = nodes.new("ShaderNodeTexWave")
     rib.bands_direction = "X"
-    rib.inputs["Scale"].default_value = 13
+    rib.inputs["Scale"].default_value = 5
     bump = nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = .17
     bump.inputs["Distance"].default_value = .012
+    # Shade the recessed channels as well as the raised yarn at icon sizes.
+    shader = nodes["Principled BSDF"]
+    yarn = tuple(shader.inputs["Base Color"].default_value)
+    rib_color = nodes.new("ShaderNodeMixRGB")
+    rib_color.inputs[1].default_value = tuple(c * .72 for c in yarn[:3]) + (1,)
+    rib_color.inputs[2].default_value = yarn
+    links.new(rib.outputs["Fac"], rib_color.inputs[0])
+    links.new(rib_color.outputs[0], shader.inputs["Base Color"])
     links.new(rib.outputs["Fac"], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
     return fabric
@@ -264,7 +281,7 @@ def knit(name, color):
 def person(girl, x=0, z=1.296, r=0.618):
     adult = key == "parents"
     scale = .91 if adult else r / .618
-    skin = material("Peach", "f5bb85", 0.684)
+    skin = peach_skin("f5bb85")
     warm_skin = material("Warm skin", "eaa676", 0.73)
     skin_shadow = material("Skin shadow", "d98b6c", 0.77)
     hair = bark if girl else material("Chestnut", "5d3130", 0.68)
@@ -494,8 +511,8 @@ def person(girl, x=0, z=1.296, r=0.618):
 
 
 def hands():
-    skin = material("Peach", "f3ad76", .61)
-    nail = material("Nail", "ffcfab", .43)
+    skin = peach_skin("f3ad76")
+    nail = material("Nail", "ffd6c2", .32)
     sleeve = knit("Blue fleece", "2874bc")
     clapping = key == "clap"
     for side in (-1, 1):
