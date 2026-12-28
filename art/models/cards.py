@@ -266,29 +266,37 @@ def person(girl, x=0, z=1.296, r=0.618):
         oval("Ear", (x + s * r * 0.923, -0.373 * r, z - 0.059 * r), (0.172 * r, 0.164 * r, 0.209 * r), skin)
         oval("Inner ear", (x + s * r * 0.923, -0.464 * r, z - 0.054 * r), (0.082 * r, 0.028 * r, 0.111 * r), pink)
         if girl and not adult:
-            oval("Ponytail", (x + s * r * 0.923, 0, z + 0.394 * r), (0.317 * r, 0.331 * r, 0.437 * r), hair)
+            for lock in (-1, 1):
+                sweep("Tapered pigtail", [
+                    (x + s * .79 * r, -.09 * r, z + .56 * r),
+                    (x + s * 1.046 * r, -.065 * r, z + .522 * r),
+                    (x + s * (1.08 + .06 * lock) * r, -.08 * r, z + .21 * r),
+                    (x + s * (1.235 + .12 * lock) * r, -.055 * r, z + (.044 + .055 * lock) * r)],
+                    [.106 * r, .233 * r, .151 * r, .019 * r], hair)
             oval("Hair tie", (x + s * r * 0.817, -0.319 * r, z + 0.57 * r), (0.132 * r,) * 3, red)
         oval("Eye", (x + s * r * 0.336, -1.017 * r, z), (0.093 * r, 0.066 * r, 0.131 * r), navy)
         oval("Reflection", (x + s * r * 0.336 - 0.023 * r, -1.081 * r, z + 0.048 * r), (0.032 * r,) * 3, milk)
         oval("Blush", (x + s * r * 0.563, -0.919 * r, z - 0.209 * r), (0.116 * r, 0.04 * r, 0.059 * r), pink)
         line("Upper eyelid", [(x + s * r * 0.25, -1.005 * r, z + 0.126 * r), (x + s * r * 0.336, -1.047 * r, z + 0.151 * r), (x + s * r * 0.422, -1.005 * r, z + 0.126 * r)], 0.017 * r, hair)
         line("Lower eyelid", [(x + s * r * 0.255, -1.066 * r, z - 0.087 * r), (x + s * r * 0.336, -1.089 * r, z - 0.111 * r), (x + s * r * 0.417, -1.066 * r, z - 0.087 * r)], 0.010 * r, warm_skin)
-        line("Brow", [(x + s * r * 0.22, -0.921 * r, z + 0.206 * r), (x + s * r * 0.43, -0.904 * r, z + 0.225 * r)], 0.021 * r, hair)
+        inner, outer = (.356, .197) if key == "sad" else (.239, .254)
+        line("Brow", [(x + s * .207 * r, -1.022 * r, z + inner * r),
+                      (x + s * .328 * r, -.999 * r, z + (.045 + (inner + outer) / 2) * r),
+                      (x + s * .464 * r, -.934 * r, z + outer * r)], .027 * r, hair)
+        if key == "sad":
+            oval("Tear", (x + s * .36 * r, -1.025 * r, z - .204 * r), (.054 * r, .039 * r, .089 * r), blue)
     oval("Nose bridge", (x, -0.999 * r, z - 0.123 * r), (0.077 * r, 0.044 * r, 0.095 * r), warm_skin)
     oval("Nose tip", (x, -1.027 * r, z - 0.162 * r), (0.069 * r, 0.033 * r, 0.047 * r), material("Nose rose", "c98267", 0.59))
     line("Nostril shadow", [(x - 0.036 * r, -1.061 * r, z - 0.178 * r), (x, -1.073 * r, z - 0.191 * r), (x + 0.036 * r, -1.061 * r, z - 0.178 * r)], 0.009 * r, skin_shadow)
-    for j in range(4):
-        oval(
-            "Forelock",
-            (x + (j - 1.5) * 0.357 * r, -0.709 * r, z + (0.696 - 0.101 * abs(j - 1.5)) * r),
-            (0.303 * r, 0.23 * r, 0.369 * r),
-            hair,
-            (0, -0.444, 0),
-        )
-    # Side locks and a small crown highlight give the hair a designed silhouette.
-    for s in (-1, 1):
-        sweep("Side lock", [(x + s * 0.43 * r, -0.63 * r, z + 0.54 * r), (x + s * 0.53 * r, -0.66 * r, z + 0.30 * r)], [0.055, 0.035], hair, flatten=0.72)
-    line("Hair part", [(x - 0.14 * r, -0.76 * r, z + 0.76 * r), (x + 0.14 * r, -0.76 * r, z + 0.76 * r)], 0.013, material("Hair sheen", "8c5147", 0.72))
+    part = .17 if girl else -.18
+    for endpoint, height in [(-.831, .214), (-.562, .404), (-.166, .521), (.307, .468), (.784, .236)]:
+        tip = -endpoint if girl else endpoint
+        sweep("Swept fringe", [
+            (x + part * r, -.39 * r, z + .98 * r),
+            (x + (.26 * part + .57 * tip) * r, -.63 * r, z + .813 * r),
+            (x + .87 * tip * r, -.781 * r, z + (.175 + height) * r),
+            (x + tip * r, -(.94 - .28 * abs(tip)) * r, z + height * r)],
+            [.108 * r, .242 * r, .164 * r, .014 * r], hair, flatten=.77)
     smile = -1 if key == "sad" else 1
     line(
         "Mouth",
@@ -321,7 +329,13 @@ def person(girl, x=0, z=1.296, r=0.618):
         knee = x + side*.17*scale
         foot = x + side*(.39 if jumping else .195)*scale
         ankle = base + (.23 if jumping else .15)*scale
-        sweep("Trouser leg", [(knee,0,waist+.07*scale),(knee,0,waist-.09*scale),(foot,0,ankle)], [.155*scale,.14*scale,.113*scale], trousers)
+        bend = 0
+        if jumping and side == 1:
+            ankle += .141 * scale
+            bend = .144 * scale
+        sweep("Trouser leg", [(knee, 0, waist + .07 * scale),
+              (knee + bend, -bend, waist - .09 * scale), (foot, 0, ankle)],
+              [.155 * scale, .14 * scale, .113 * scale], trousers)
         oval("Trainer sole", (foot,-.075*scale,ankle-.09*scale), (.158*scale,.234*scale,.06*scale), milk)
         oval("Trainer upper", (foot,-.075*scale,ankle-.025*scale), (.153*scale,.23*scale,.1*scale), red if jumping else bark)
         for height in (.01,.05):
@@ -413,7 +427,7 @@ def hands():
     for side in (-1, 1):
         # Local coordinates point from each wrist to the fingertips.
         tilt = .48 if clapping else 1.12
-        wrist_x, wrist_z = (.575, .522) if clapping else (.907, .54)
+        wrist_x, wrist_z = (.615, .522) if clapping else (.956, .54)
 
         def hand_point(along, across=0, depth=0):
             return (side * (wrist_x - along * sin(tilt) + across * cos(tilt)),
@@ -424,11 +438,11 @@ def hands():
         for offset, radius, fabric in [(-.096, .227, lake), (-.061, .224, mint), (-.026, .215, lake)]:
             oval("Ribbed cuff", hand_point(offset), (radius, .17, .045), fabric, (0, -side * tilt, 0))
         oval("Palm", hand_point(.247), (.231, .137, .319), skin, (0, -side * tilt, 0))
-        for j, length in enumerate((.56, .62, .56, .429)):
+        for j, length in enumerate((.51, .62, .56, .429)):
             lateral = (j - 1.5) * .107
             start = hand_point(.404, lateral)
             joint = hand_point(.404 + .53 * length, lateral * 1.16, -.027)
-            tip = hand_point(.404 + length, lateral * 1.23 + (.082 if not clapping else 0), -.043)
+            tip = hand_point(.404 + length, lateral * 1.23 + (.082 if not clapping else 0), -.043 + side * .055)
             sweep("Finger", [start, joint, tip], [.072, .06, .049], skin)
             oval("Fingertip", tip, (.05, .05, .054), skin)
             oval("Nail", (tip[0], tip[1] - .046, tip[2]), (.029, .009, .039), nail, (0, -side * tilt, 0))
@@ -642,7 +656,7 @@ else:
 furniture_view = key in ("chair", "table", "bed", "food", "blanket")
 studio(
     (0, 0, 0.809 if furniture_view else 1.014),
-    2.87 if key in ("wave", "hello") else 3.05 if key in ('goodbye', 'parents') else 2.91 if furniture_view else 2.697,
+    2.87 if key in ("wave", "hello") else 3.05 if key in ('goodbye', 'parents', 'connection') else 2.91 if furniture_view else 2.697,
     32 if furniture_view else 8,
     -26 if furniture_view else -5,
 )
