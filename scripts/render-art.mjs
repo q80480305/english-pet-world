@@ -1,5 +1,5 @@
-import { readFile, writeFile, rename } from 'node:fs/promises';
-import { basename, extname, join } from 'node:path';
+import { readFile, readdir, writeFile, rename } from 'node:fs/promises';
+import { basename, extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { iconAssets, petSpecies, toyAssets, vocabularyAssets } from '../src/assets/manifest.js';
@@ -30,10 +30,20 @@ function sourceFor(path) {
 
 const register = await readFile(join(project, 'art/reviews/redraw.csv'), 'utf8');
 const files = register.trim().split(/\r?\n/).slice(1).map(row => row.split(',')[0]);
-if (new Set(files).size !== 215) throw Error('Check the 215 legacy asset paths');
+if (files.length !== 215 || new Set(files).size !== files.length) throw Error('Check the 215 legacy asset paths');
 for (const room of ['room', 'kitchen', 'bath', 'classroom', 'market', 'closet']) {
   files.push('public/assets/world/' + room + '.webp');
 }
+if (check) {
+  const registered = new Set(files);
+  const entries = await readdir(join(project, 'public'), { recursive: true });
+  const unlisted = entries
+    .filter(name => /[.](svg|png|webp|jpe?g|gif|avif|ico)$/i.test(name))
+    .map(name => 'public/' + name.split(sep).join('/'))
+    .filter(path => !registered.has(path));
+  if (unlisted.length) throw Error('Unlisted images: ' + unlisted.sort().join(', '));
+}
+
 const masters = new Map();
 const outputs = [];
 for (const file of files) {
