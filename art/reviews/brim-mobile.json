@@ -1,0 +1,251 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "count": 6,
+    "size": {
+      ".topbar": [
+        0,
+        0,
+        390,
+        60,
+        16
+      ],
+      ".wardrobe-pet": [
+        13,
+        298,
+        236,
+        236,
+        16
+      ],
+      ".wardrobe-layout": [
+        8,
+        135,
+        374,
+        562,
+        16
+      ],
+      ".wardrobe-mirror": [
+        13,
+        298,
+        236,
+        236,
+        16
+      ],
+      ".pet-selector": [
+        8,
+        645,
+        374,
+        52,
+        16
+      ],
+      ".wardrobe-item": [
+        262,
+        135,
+        120,
+        245,
+        16
+      ],
+      ".wardrobe-item strong": [
+        291,
+        277,
+        63,
+        22,
+        16
+      ],
+      ".wardrobe-item > span:last-child": [
+        290,
+        328,
+        64,
+        36,
+        16
+      ],
+      ".mobile-nav": [
+        0,
+        772,
+        390,
+        72,
+        16
+      ],
+      ".wardrobe-items": [
+        262,
+        135,
+        120,
+        502,
+        16
+      ],
+      "body": [
+        390,
+        844,
+        0
+      ]
+    },
+    "errors": []
+  },
+  {
+    "width": 320,
+    "height": 568,
+    "count": 6,
+    "size": {
+      ".topbar": [
+        0,
+        0,
+        320,
+        60,
+        16
+      ],
+      ".wardrobe-pet": [
+        13,
+        202,
+        172,
+        172,
+        16
+      ],
+      ".wardrobe-layout": [
+        8,
+        68,
+        304,
+        420,
+        16
+      ],
+      ".wardrobe-mirror": [
+        13,
+        202,
+        172,
+        172,
+        16
+      ],
+      ".pet-selector": [
+        8,
+        436,
+        304,
+        52,
+        16
+      ],
+      ".wardrobe-item": [
+        198,
+        68,
+        114,
+        174,
+        16
+      ],
+      ".wardrobe-item strong": [
+        224,
+        144,
+        63,
+        22,
+        16
+      ],
+      ".wardrobe-item > span:last-child": [
+        223,
+        195,
+        64,
+        36,
+        16
+      ],
+      ".mobile-nav": [
+        0,
+        496,
+        320,
+        72,
+        16
+      ],
+      ".wardrobe-items": [
+        198,
+        68,
+        114,
+        360,
+        16
+      ],
+      "body": [
+        320,
+        568,
+        0
+      ]
+    },
+    "errors": []
+  },
+  {
+    "width": 568,
+    "height": 320,
+    "count": 6,
+    "size": {
+      ".topbar": [
+        0,
+        0,
+        568,
+        48,
+        16
+      ],
+      ".wardrobe-pet": [
+        15,
+        60,
+        139,
+        139,
+        16
+      ],
+      ".wardrobe-layout": [
+        10,
+        54,
+        548,
+        202,
+        16
+      ],
+      ".wardrobe-mirror": [
+        15,
+        60,
+        139,
+        139,
+        16
+      ],
+      ".pet-selector": [
+        10,
+        210,
+        548,
+        46,
+        16
+      ],
+      ".wardrobe-item": [
+        328,
+        54,
+        112,
+        150,
+        16
+      ],
+      ".wardrobe-item strong": [
+        352,
+        120,
+        63,
+        22,
+        16
+      ],
+      ".wardrobe-item > span:last-child": [
+        356,
+        165,
+        56,
+        32,
+        16
+      ],
+      ".mobile-nav": [
+        0,
+        262,
+        568,
+        58,
+        16
+      ],
+      ".wardrobe-items": [
+        328,
+        54,
+        230,
+        150,
+        16
+      ],
+      "body": [
+        568,
+        320,
+        0
+      ]
+    },
+    "errors": []
+  }
+]
