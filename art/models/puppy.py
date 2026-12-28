@@ -578,11 +578,19 @@ if "--sleep" in sys.argv or "--surprised" in sys.argv:
     if "--sleep" in sys.argv:
         line("Relaxed mouth", [(-0.18, -1.419, 1.915), (0, -1.427, 1.889), (0.18, -1.419, 1.915)], 0.016, lip)
     else:
-        oval("Gasp", (0, -1.365, 1.851), (0.099, 0.051, 0.105), dark)
+        oval("Gasp", (0, -1.365, 1.851), (0.149, 0.072, 0.152), dark)
 scene.view_layers[0].update()
 neck = Vector((0, -0.4, 1.46))
 tilt = Matrix.Translation(neck) @ Matrix.Rotation(radians(-6), 4, "Y") @ Matrix.Translation(-neck)
-if "--eat" in sys.argv:
+if "--play" in sys.argv or "--comfort" in sys.argv:
+    pitch = 19 if "--play" in sys.argv else 11
+    tilt = (
+        Matrix.Translation(neck)
+        @ Matrix.Rotation(radians(19), 4, "Z")
+        @ Matrix.Rotation(radians(pitch), 4, "X")
+        @ Matrix.Translation(-neck)
+    )
+elif "--eat" in sys.argv:
     # Pivot around the collar so the ears, muzzle and forehead stay together.
     tilt = (
         Matrix.Translation(neck)

@@ -142,15 +142,24 @@ if bunny:
     oval("Cotton tail", (-0.731, 0.29, 0.603), (0.315, 0.294, 0.309), white)
 if turtle:
     oval("Carapace", (-0.15, 0.37, 1.014), (1.15, 1.01, 0.998), lake)
-    for j in range(7):
-        a = j * 2 * pi / 7
-        oval(
-            "Scute",
-            (-0.15 + 0.794 * cos(a), 0.37 + 0.706 * sin(a), 1.215),
-            (0.449, 0.411, 0.61),
-            accent if j % 2 else leaf,
-            (0, 0.66, a),
-        )
+    # Bevel the shields individually and leave the dark shell visible in the seams.
+    jade = material("Jade scutes", "328c65", .34)
+    moss = material("Moss scutes", "76ac3c", .39)
+    for j in range(8):
+        a = j * pi / 4
+        def shield(u, v):
+            t = 2*pi*v
+            edge = cos(pi/6) / cos(t % (pi/3) - pi/6)
+            azimuth = a + .431*u*edge*cos(t)
+            elevation = .38 + .61*u*edge*sin(t)
+            radius = 1.105 - .064*u**6
+            return (-.15 + radius*1.15*cos(azimuth)*cos(elevation),
+                    .37 + radius*1.01*sin(azimuth)*cos(elevation),
+                    1.014 + radius*sin(elevation))
+
+        plate = grid("Bevelled shield", 18, 48, shield, jade if j%2 else moss, True)
+        plate.modifiers.new("Shell thickness", "SOLIDIFY").thickness = .04
+    ring(-.15, .37, 1.044, 1.225, .042, jade, .91)
     ring(-0.15, 0.37, 0.886, 1.214, 0.076, cream, 0.91)
     ring(-0.15, 0.37, 0.968, 1.222, 0.048, lake, 0.91)
     oval("Plastron", (-0.15, 0.37, 0.723), (1.086, 0.97, 0.49), cream)
@@ -390,6 +399,9 @@ for s in [-1, 1]:
     if cat:
         oval("Blush", (s * 0.642, -0.908, z - 0.215), (0.132, 0.044, 0.068), pink)
     x = s * 0.419
+    if surprise:
+        line("Raised brow", [(x + s*t, -1.005 + t*.39, z + .391 - 1.9*t*t)
+                             for t in (-.121,-.064,0,.064,.121)], .025, bark)
     if closed:
         line(
             "Lash",
@@ -431,7 +443,7 @@ for s in [-1, 1]:
             )
 if bird:
     bill = material("Amber keratin", "ff9b28", .34)
-    gape = .115 if surprise else .052 if pose == "happy" else .018
+    gape = .185 if surprise else .052 if pose == "happy" else .018
     for side in (-1, 1):
         def mandible(u, v):
             arch = sin(pi * v)

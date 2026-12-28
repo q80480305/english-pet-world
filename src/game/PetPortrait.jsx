@@ -35,6 +35,11 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
     x += species === 'puppy' ? 24 : 5;
     brimY += species === 'puppy' ? 16 : 11;
     angle = -2;
+  } else if (species === 'puppy' && ['play', 'playing', 'comfort', 'sad'].includes(animation)) {
+    const playing = animation === 'play' || animation === 'playing';
+    x += playing ? 28 : 18;
+    brimY += playing ? 13 : 7;
+    angle = 2;
   } else if (sleeping) {
     const [shift, drop, rotation] = SLEEP_FIT[species] || SLEEP_FIT.puppy;
     x += shift;
