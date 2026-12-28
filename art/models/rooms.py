@@ -213,9 +213,9 @@ def bed(x=4.35, y=2.05, palette=None):
 
     def quilt_point(u, v):
         # A quarter turn wraps the cover around the foot of the mattress.
-        turn = max(0, min(pi / 2, (v - 2.13) / .34))
-        drop = max(0, v - 2.13 - .34 * pi / 2)
-        distance = min(v, 2.13) + .34 * sin(turn)
+        turn = max(0, min(pi / 2, (v - 2.29) / .34))
+        drop = max(0, v - 2.29 - .34 * pi / 2)
+        distance = min(v, 2.29) + .34 * sin(turn)
         height = 1.32 - .34 * (1 - cos(turn)) - drop
         loft_height = .052 * sin(5 * pi * u) ** 2 * sin(pi * v / .71) ** 2
         fold = .035 * cos(9 * pi * u) * exp(-4 * (v - 2.85) ** 2)
