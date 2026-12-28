@@ -273,13 +273,13 @@ def nightstand(x, y, palette=None):
     # Lamp base, stem and textile shade are separately constructed.
     oval("Lamp foot", (x, y, 1.43), (.30, .30, .09), gold)
     line("Lamp stem", [(x, y, 1.47), (x, y, 1.88)], .046, gold)
-    shade = mat("Pleated lamp shade", "ffe8a2", .57)
-    loft("Lamp shade", [(1.77, x, y, .26, .26), (2.26, x, y, .43, .43), (2.32, x, y, .43, .43)], shade, 1)
+    shade = mat("Pleated lamp shade", "e68452", .75)
+    loft("Lamp shade", [(1.77, x, y, .43, .43), (2.26, x, y, .27, .27), (2.32, x, y, .26, .26)], shade, 1)
     oval("Lamp shade lower seam", (x, y, 1.79), (.43, .43, .035), gold)
     for index in range(8):
         angle = index * pi / 4
-        line("Lamp shade pleat", [(x + .26*cos(angle), y + .26*sin(angle), 1.80),
-                                  (x + .42*cos(angle), y + .42*sin(angle), 2.26)], .012, mat("Shade stitch", "d4b675", .68))
+        line("Lamp shade pleat", [(x + .42*cos(angle), y + .42*sin(angle), 1.80),
+                                  (x + .27*cos(angle), y + .27*sin(angle), 2.26)], .012, mat("Shade stitch", "d4b675", .68))
     oval("Lamp warm diffuser", (x, y, 1.75), (.19, .19, .04), mat("Warm lamp light", "fff4cb", .26))
 
 
@@ -519,7 +519,7 @@ def bath_scene():
     for dx, dy, size in [(-1.63,.48,.16),(-1.38,.53,.11),(-1.52,.29,.09),(.99,.53,.13),(1.22,.55,.18),(1.4,.38,.1)]:
         oval("Floating suds", (x+dx,y+dy,1.40), (size,size,.85*size), foam)
     # Shower column and hand shower are fixed to the tile wall with articulated support.
-    metal = mat("Chrome shower metal","9ebaba",.20,.58)
+    metal = mat("Chrome shower metal","487782",.23,.72)
     line("Shower riser",[(x+1.50,3.88,1.65),(x+1.50,3.88,5.28),(x+1.50,3.02,5.42)],.065,metal)
     line("Shower arm",[(x+1.50,3.02,5.42),(x+1.50,2.42,5.42)],.052,metal)
     oval("Shower head",(x+1.50,2.38,5.40),(.34,.26,.09),metal,segments=24)
@@ -656,6 +656,11 @@ def classroom_scene():
         line("Easel rear leg",[(x,1.86,.18),(x,2.48,3.70)],.085,oak)
     line("Easel cross brace",[(5.96,2.12,1.10),(6.46,2.12,1.10)],.050,oak)
     box("Easel drawing board",6.22,2.05,2.79,1.68,.22,2.14,mat("Blank drawing paper","fff4d8",.88),.04)
+    box("Canvas pad",6.22,1.89,2.79,1.52,.09,1.96,mat("Cotton paper","f9fcf2",.92),.028)
+    box("Easel clamp",6.22,1.80,3.77,.54,.13,.18,mat("Clamp metal","51777a",.27,.54),.04)
+    box("Chalk ledge",6.22,1.71,1.68,1.91,.42,.13,oak,.04)
+    for i, color in enumerate(["ec8159","4f9d8b","f3c54e"]):
+        box("Pastel",5.72+i*.43,1.64,1.799,.32,.11,.104,mat("Pastel wax",color,.64),.032)
     frame_rect("Easel board frame",6.22,1.90,2.79,1.84,2.26,.11,.15,oak)
     plant(-6.36,-.88,"e6ad69",[mat("Classroom green leaf","5c9467",.67),mat("Classroom lime leaf","94bd69",.70)],.85)
     basket(-5.40,-3.95,.34,"b7774c",.72)
@@ -663,7 +668,7 @@ def classroom_scene():
 
 def shelf_unit(x,y,width,height,surface,boxes=True):
     wood=mat("Shop shelf frame",surface,.61)
-    back=mat("Shop shelf warm backing","ead1a5",.78)
+    back=mat("Shop shelf backing", "4f8380" if x > 0 else "825541",.78)
     box("Shop shelf back",x,y+.36,height/2,width,.18,height,back,.04)
     for sx in (-1,1):
         box("Shelf upright",x+sx*width/2,y,height/2,.18,.72,height,wood,.045)
@@ -679,8 +684,8 @@ def shelf_unit(x,y,width,height,surface,boxes=True):
         count=max(3,round(width/.58))
         for index in range(count):
             bx=x-width*.42+index*(width*.84/max(1,count-1))
-            shape=index%3
-            color=mat("Neatly displayed goods",colors[(index+level*2)%len(colors)],.49)
+            shape = (index + level + (1 if x > 0 else 0)) % 3
+            color=mat("Neatly displayed goods",colors[(index+level*2+(3 if x>0 else 0))%len(colors)],.49)
             base = z + .08
             cy = y - .13
             if shape == 0:
@@ -816,9 +821,12 @@ def closet_scene():
     glass=mat("Mirror cool silver-blue","a7cbd0",.17,.12)
     box("Mirror backing",-4.88,3.52,3.42,2.48,.44,5.08,frame,.15)
     box("Mirror glass inset",-4.88,3.275,3.42,2.17,.08,4.72,glass,.09)
-    for xoff in (-.51, .32):
-        line("Mirror reflection band",[(-4.88+xoff,3.20,1.40),(-4.88+xoff-.35,3.20,4.40)],.055,
-             mat("Mirror reflection tint","d5eded",.15,.08))
+    # Let the opposite side of the room reflect in the glass.
+    shader = glass.node_tree.nodes["Principled BSDF"]
+    shader.inputs["Metallic"].default_value = .78
+    shader.inputs["Roughness"].default_value = .21
+    frame_rect("Inset brass trim",-4.88,3.214,3.42,2.18,4.72,.056,.044,
+               mat("Mirror liner","dca157",.34,.59))
     for x in (-5.86, -3.90):
         box("Mirror support", x, 3.49, .46, .18, .29, .82, frame, .045)
         box("Mirror foot", x, 3.42, .15, .33, .82, .17, frame, .05)
@@ -855,6 +863,9 @@ def main():
     # Keep the 20° room camera consistent across all six backgrounds. The
     # central lower-middle floor area remains clear for the live pet and UI.
     studio((0, -.42, 2.38), 14.1, 24, 4, 28.0, True)
+    if name != "kitchen":
+        scene.objects["Sky window"].data.energy *= .72
+        scene.objects["Honey key"].data.size *= .87
     render("room-" + name, 2560, 1600)
 
 

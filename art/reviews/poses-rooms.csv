@@ -52,9 +52,9 @@ art/candidates/pet-turtle-play-r4.png,9,9,9,9,9,9,8,10,90.0,下颌、鼻孔和�
 art/candidates/pet-turtle-sleep-r4.png,9,9,9,9,9,9,8,10,90.0,下颌、鼻孔和脚趾甲已分层，背甲分为深浅两色多边形盾片，甲缘与脸部分离。身体降低，眼睑闭合。
 art/candidates/pet-turtle-surprised-r4.png,9,9,9,9,9,9,8,10,90.0,眉弓抬起，眼睛和嘴部开口在缩图里分开。
 art/candidates/pet-turtle-wash-r4.png,9,9,9,9,9,9,8,10,90.0,下颌、鼻孔和脚趾甲已分层，背甲分为深浅两色多边形盾片，甲缘与脸部分离。泡沫边缘透光，高光集中。
-art/candidates/room-bath-r4.png,9,9,9,9,8,9,8,10,89.0,水波贴合水面，缸沿有深度。淋浴管与砖缝亮度接近。
-art/candidates/room-classroom-r4.png,9,9,8,9,8,9,8,10,87.5,黑板图形清楚，椅脚有支撑。右侧画架与墙面近色，画布厚度弱。
-art/candidates/room-closet-r4.png,9,9,8,9,8,8,8,10,86.5,衣架与袖口可辨，镜面两道反光像凸起的直杆。
+art/candidates/room-bath-r4.png,9,9,9,9,9,9,8,10,90.0,深青色花洒与砖缝分开，水管弯头清晰。
+art/candidates/room-classroom-r4.png,9,9,9,9,9,9,8,10,90.0,画纸和木框有层次，金属夹、托板和三色粉笔有接触阴影。
+art/candidates/room-closet-r4.png,9,9,9,9,9,9,8,10,90.0,镜面呈连续反光，去掉杆状反光线，边缘用金属细框收口。
 art/candidates/room-kitchen-r4.png,9,9,9,9,9,9,8,10,90.0,果蔬四种轮廓、木托盘、铸铁炉圈和冷柜门缝可辨。
-art/candidates/room-market-r4.png,9,9,9,9,8,9,8,10,89.0,层板、收银台和礼盒可辨。两侧货架陈列雷同，暖色货物与背板分离不足。
-art/candidates/room-room-r4.png,9,9,8,9,8,9,8,10,87.5,床单有双包边，枕头贴合床面。床头灯与墙面同色，灯罩和灯座需要拉开明度。
+art/candidates/room-market-r4.png,9,9,9,9,9,9,8,10,90.0,深棕和蓝绿背板让商品轮廓清楚，两侧陈列错开。
+art/candidates/room-room-r4.png,9,9,9,9,9,9,8,10,90.0,灯罩上窄下宽，橘色布面与墙面分离，金属底座和罩沿清晰。
