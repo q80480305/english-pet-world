@@ -175,30 +175,10 @@ function drawDock(graphics, Phaser) {
 }
 
 function addChildCompanion(scene) {
-  const child = scene.add.graphics().setDepth(-2);
-  const x = 664;
-  const foot = 710;
-  child.fillStyle(0x345c3f, .25).fillEllipse(x + 1, foot + 4, 126, 23);
-  child.fillGradientStyle(0x478ccc, 0x3177bd, 0x255390, 0x264f89, 1);
-  child.fillRoundedRect(x - 47, foot - 95, 34, 82, 14);
-  child.fillRoundedRect(x + 13, foot - 95, 34, 82, 14);
-  child.fillStyle(0x583f37, 1).fillRoundedRect(x - 53, foot - 22, 44, 20, 9).fillRoundedRect(x + 9, foot - 22, 44, 20, 9);
-  child.fillStyle(0xffd8a2, 1).fillRoundedRect(x - 54, foot - 145, 108, 91, 30);
-  child.lineStyle(5, 0x855943, 1).strokeRoundedRect(x - 54, foot - 145, 108, 91, 30);
-  child.fillGradientStyle(0xffe477, 0xffcb4c, 0xf29e36, 0xd47a30, 1);
-  child.fillRoundedRect(x - 69, foot - 238, 138, 135, 43);
-  child.lineStyle(5, 0xa46237, 1).strokeRoundedRect(x - 69, foot - 238, 138, 135, 43);
-  child.fillStyle(0xffd7a2, 1).fillCircle(x, foot - 267, 56);
-  child.lineStyle(5, 0xa46237, 1).strokeCircle(x, foot - 267, 56);
-  child.fillStyle(0x744635, 1).fillEllipse(x, foot - 303, 61, 34);
-  child.fillCircle(x - 43, foot - 282, 25).fillCircle(x + 42, foot - 286, 22);
-  child.fillStyle(0xffd7a2, 1).fillEllipse(x - 35, foot - 265, 18, 25).fillEllipse(x + 35, foot - 265, 18, 25);
-  child.fillStyle(0x38505b, 1).fillEllipse(x - 20, foot - 268, 7, 11).fillEllipse(x + 20, foot - 268, 7, 11);
-  child.fillStyle(0xffffff, .9).fillCircle(x - 22, foot - 272, 2.4).fillCircle(x + 18, foot - 272, 2.4);
-  child.lineStyle(4, 0x9a4e4b, 1).beginPath().arc(x, foot - 252, 12, .25, Math.PI - .25, false).strokePath();
-  child.fillStyle(0xf58b83, .58).fillEllipse(x - 37, foot - 251, 15, 8).fillEllipse(x + 37, foot - 251, 15, 8);
-  child.fillStyle(0xffe9a6, 1).fillRoundedRect(x - 13, foot - 207, 26, 31, 8);
-  child.fillStyle(0x81d3df, .85).fillRoundedRect(x - 11, foot - 136, 22, 52, 9);
+  if (!scene.textures.exists('companion')) return;
+  const shadow = scene.add.ellipse(-10, 1, 141, 20, 0x75421f, .18);
+  const portrait = scene.add.image(0, 0, 'companion').setOrigin(.5, 341 / 360).setDisplaySize(234, 324);
+  scene.companion = scene.add.container(655, 710, [shadow, portrait]).setDepth(-2);
 }
 
 function addGarden(scene, Phaser) {
@@ -535,6 +515,7 @@ function createIslandScene(Phaser, variant) {
       // generated locally, so a missing optional webp never blocks startup.
       if (name === 'cove') {
         this.load.image('world-cove', backdropUrl(name));
+        if (variant === 'home' || variant === 'plaza') this.load.image('companion', backdropUrl('companion'));
       }
     }
     create() {
@@ -631,6 +612,14 @@ function createIslandScene(Phaser, variant) {
       const width = size?.width || this.scale.width;
       const height = size?.height || this.scale.height;
       const zoom = Math.max(width / WORLD_WIDTH, height / WORLD_HEIGHT);
+      if (this.companion) {
+        // Keep the raised hand inside the left quarter of the cropped mobile scene.
+        const visibleWidth = width / zoom;
+        const compact = width <= 760 || visibleWidth < 1280;
+        const x = compact ? WORLD_WIDTH / 2 - visibleWidth * .37 : 655;
+        const scale = compact ? Math.min(.78, visibleWidth * .21 / 234) : 1;
+        this.companion.setPosition(x, 710).setScale(scale);
+      }
       this.cameras.main.setZoom(zoom).centerOn(WORLD_WIDTH / 2, variant === 'learn' || variant === 'care' || variant.startsWith('care-') || variant === 'wardrobe' || variant === 'room' ? 490 : 540);
     }
   };

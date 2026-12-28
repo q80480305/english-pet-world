@@ -43,6 +43,14 @@ for (const url of paths) {
   if (check && !pixels.equals(await readFile(target))) throw new Error('Regenerate ' + name);
   outputs.push({ target, pixels });
 }
+// Preserve the portrait canvas so the shoe baseline stays at y=341 of 360.
+const companion = await sharp(fileURLToPath(new URL('./companion.svg', import.meta.url)), { density: 288 })
+  .resize(520, 720)
+  .webp({ quality: 95, alphaQuality: 100 })
+  .toBuffer();
+const companionPath = join(root, 'world/companion.webp');
+if (check && !companion.equals(await readFile(companionPath))) throw new Error('Regenerate companion');
+outputs.push({ target: companionPath, pixels: companion });
 if (!check) {
   for (const { target, pixels } of outputs) {
     await mkdir(dirname(target), { recursive: true });
