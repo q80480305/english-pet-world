@@ -222,14 +222,10 @@ def person(girl, x=0, z=1.296, r=0.618):
         oval("Trainer upper", (foot,-.075*scale,ankle-.025*scale), (.153*scale,.23*scale,.1*scale), red if jumping else bark)
         for height in (.01,.05):
             line("Laces", [(foot+d*.074*scale,-.25*scale,ankle+height*scale) for d in (-1,1)], .012*scale, milk)
-        gesture_side = -1 if key == "goodbye" else 1
-        raised = jumping or (side == gesture_side and key in ("hello", "teacher", "wave", "goodbye"))
-        reach = (.54 if key == "goodbye" else .88) if raised else .51
-        if raised and key == "goodbye":
-            # The farewell hand is on the suitcase side and meets its handle.
-            palm_z = z - .60 * scale
-        else:
-            palm_z = z + {"hello":.27,"wave":.07,"teacher":.16}.get(key,.14)*scale if raised else waist+.015*scale
+        raised = jumping or (side == 1 and key in ("hello", "teacher", "wave", "goodbye"))
+        reach = .88 if raised else .51
+        lift = {"hello": .27, "wave": .07, "teacher": .16, "goodbye": -.13}
+        palm_z = z + lift.get(key, .14) * scale if raised else waist + .015 * scale
         carrying = side == -1 and key in ("teacher", "goodbye")
         if carrying:
             reach = .57 / scale
@@ -283,9 +279,6 @@ def person(girl, x=0, z=1.296, r=0.618):
             block("Spine band", (-.804,-.14,h), (.07,.16,.034), gold,.012)
         block("Title label", (-.558,-.187,.795), (.284,.017,.087), cream,.008)
         stroke([(x - 0.052 * scale, z), (x + 0.052 * scale, z)], navy, 0.02 * scale, -0.682 * scale)
-        block("Lesson book cover", (x - .52 * scale, -.31 * scale, .59 * scale), (.46 * scale, .10 * scale, .34 * scale), lake, .028 * scale)
-        block("Lesson book pages", (x - .52 * scale, -.372 * scale, .59 * scale), (.38 * scale, .025 * scale, .27 * scale), milk, .012 * scale)
-        line("Lesson book spine", [(x - .73 * scale, -.40 * scale, .44 * scale), (x - .73 * scale, -.40 * scale, .74 * scale)], .012 * scale, gold)
     if key == "jump":
         for s in (-1, 1):
 
