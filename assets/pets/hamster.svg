@@ -12,11 +12,11 @@
   </style>
   <ellipse cx="100" cy="185" rx="52" ry="8" fill="#BDD5D2" opacity=".48"/>
   <g class="pet">
-    <circle cx="66" cy="58" r="14" fill="#965F3F"/><circle cx="134" cy="58" r="14" fill="#965F3F"/><circle cx="66" cy="58" r="7" fill="#E99183"/><circle cx="134" cy="58" r="7" fill="#E99183"/>
-    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#DDA16D"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#FFF0D9"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#FFF0D9"/>
-    <circle cx="100" cy="84" r="46" fill="#DDA16D" stroke="#965F3F" stroke-width="3"/>
+    <circle cx="66" cy="58" r="14" fill="#9B4E29"/><circle cx="134" cy="58" r="14" fill="#9B4E29"/><circle cx="66" cy="58" r="7" fill="#E99183"/><circle cx="134" cy="58" r="7" fill="#E99183"/>
+    <ellipse cx="100" cy="137" rx="40" ry="34" fill="#EBA353"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="#FFF0D9"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="#FFF0D9"/>
+    <circle cx="100" cy="84" r="46" fill="#EBA353" stroke="#9B4E29" stroke-width="3"/>
     <path d="M76 66 Q100 76 124 66" fill="none" stroke="#FFF0D9" stroke-width="8" stroke-linecap="round"/>
-    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="#FFF0D9"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="#FFF0D9"/><circle cx="100" cy="99" r="5" fill="#965F3F"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#965F3F" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="84" cy="89" rx="6" ry="8" fill="#2D3748"/><ellipse cx="116" cy="89" rx="6" ry="8" fill="#2D3748"/><circle cx="82" cy="87" r="2" fill="white"/><circle cx="114" cy="87" r="2" fill="white"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="#FFF0D9"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="#FFF0D9"/><circle cx="100" cy="99" r="5" fill="#9B4E29"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#9B4E29" stroke-width="3" stroke-linecap="round"/>
     
   </g>
 </svg>

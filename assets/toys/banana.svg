@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="banana illustration">
+  <defs>
+    <linearGradient id="peel" x1=".2" y1=".2" x2=".78" y2=".88">
+      <stop stop-color="#fff39a"/><stop offset=".34" stop-color="#ffdf51"/><stop offset=".72" stop-color="#ffc629"/><stop offset="1" stop-color="#e89017"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ffe975"/><stop offset="1" stop-color="#df881d"/>
+    </linearGradient>
+    <linearGradient id="stem" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#79513a"/><stop offset="1" stop-color="#402a24"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <ellipse cx="99" cy="153" rx="58" ry="9" fill="#8b632d" opacity=".19" filter="url(#softShadow)"/>
+  <path d="M34 61c32-23 82-22 124 10 7 5 9 12 5 19-34-21-67-21-94-3-14 9-23 23-30 40-12-10-17-44-5-66Z" fill="url(#peel)" stroke="#d88b21" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M47 65c30-14 68-11 103 10-31-10-58-6-81 10-12 8-21 19-28 31-6-14-5-36 6-51Z" fill="#fff6ae" opacity=".52"/>
+  <path d="M34 61c-5-4-7-9-5-14l10-8c6 7 7 13 2 22Z" fill="url(#stem)" stroke="#563829" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M163 71c7 2 11 7 10 13l-9 8c-5-3-7-7-7-12Z" fill="#765039" stroke="#54352a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M64 58c18-5 37-4 52 1" fill="none" stroke="#fff9d0" stroke-width="5" stroke-linecap="round" opacity=".78"/>
+  <path d="M46 126c3 4 6 6 10 7" fill="none" stroke="#c77d1b" stroke-width="3" stroke-linecap="round" opacity=".48"/>
+</svg>
