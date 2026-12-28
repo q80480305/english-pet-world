@@ -208,19 +208,51 @@ def bed(x=4.35, y=2.05, palette=None):
         oval("Headboard medallion", (x + sx*1.83, y + 1.75, 1.42), (.105, .035, .105), mat("Bed hardware brass", "cf964d", .28, .45))
     box("Thick mattress", x, y, .85, 3.77, 4.05, .53, mattress, .20)
     # A softly draped blanket has a distinct lower hem and stitched quilting.
-    box("Quilted coverlet", x, y - .92, 1.17, 3.55, 2.45, .28, duvet, .16)
-    box("Folded coverlet cuff", x, y + .11, 1.34, 3.58, .48, .13, piping, .055)
-    box("Coverlet edge binding", x, y - 2.03, 1.16, 3.58, .13, .12, piping, .045)
-    seam = mat("Duvet stitch", "f3e3bf", .9)
-    for sx in (-1, 1):
-        for offset in (.7, 1.2):
-            line("Quilt seam", [(x + sx*offset, y - 1.85, 1.32), (x + sx*offset, y - .13, 1.32)], .009, seam, curved=False)
-    for offset in (-.9, -.3, .3, .9):
-        line("Quilt cross stitch", [(x - 1.3, y - .75 + offset, 1.325), (x + 1.3, y - .75 + offset, 1.325)], .007, seam, curved=False)
-    for sx in (-.95, .95):
-        box("Pillow insert", x + sx, y + 1.25, 1.32, 1.34, .91, .26, pillow, .24, rot=(0, 0, sx*.04))
-        line("Pillow seam", [(x + sx - .48, y + .79, 1.455), (x + sx + .48, y + .79, 1.455)], .009, mat("Pillow stitch", "d8c69f", .9))
-        oval("Pillow soft crease", (x + sx, y + 1.19, 1.465), (.34, .16, .015), mat("Pillow crease shade", "e2d8bf", .96))
+    import bpy
+    from math import exp
+
+    def quilt_point(u, v):
+        # A quarter turn wraps the cover around the foot of the mattress.
+        turn = max(0, min(pi / 2, (v - 2.13) / .34))
+        drop = max(0, v - 2.13 - .34 * pi / 2)
+        distance = min(v, 2.13) + .34 * sin(turn)
+        height = 1.32 - .34 * (1 - cos(turn)) - drop
+        loft_height = .052 * sin(5 * pi * u) ** 2 * sin(pi * v / .71) ** 2
+        fold = .035 * cos(9 * pi * u) * exp(-4 * (v - 2.85) ** 2)
+        relief = loft_height + fold
+        return (x + (u - .5) * 3.68, y + .34 - distance - relief * sin(turn),
+                height + relief * cos(turn))
+
+    cols, rows = 80, 84
+    points = [quilt_point(i / cols, j * 2.98 / rows)
+              for j in range(rows + 1) for i in range(cols + 1)]
+    faces = []
+    for j in range(rows):
+        for i in range(cols):
+            k = j * (cols + 1) + i
+            faces.append((k, k + cols + 1, k + cols + 2, k + 1))
+    mesh = bpy.data.meshes.new("Padded cotton quilt")
+    mesh.from_pydata(points, [], faces)
+    mesh.materials.append(duvet)
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    quilt = bpy.data.objects.new("Draped quilt", mesh)
+    bpy.context.collection.objects.link(quilt)
+    quilt.modifiers.new("Batting", "SOLIDIFY").thickness = .122
+    hem = quilt.modifiers.new("Soft binding", "BEVEL")
+    hem.width = .032
+    hem.segments = 3
+    box("Folded cuff", x, y + .18, 1.37, 3.71, .43, .16, piping, .075)
+    for u in (0, 1):
+        line("Side binding", [quilt_point(u, j * 2.98 / rows) for j in range(rows + 1)], .029, piping, curved=False)
+    for v in (2.88, 2.98):
+        line("Bound hem", [quilt_point(i / cols, v) for i in range(cols + 1)], .022, piping, curved=False)
+    for sx in (-.88, .88):
+        center = x + sx
+        oval("Down pillow", (center, y + 1.19, 1.235), (.81, .614, .24), pillow)
+        welt = [(center + .806 * cos(i * pi / 32), y + 1.19 + .612 * sin(i * pi / 32), 1.225)
+                for i in range(65)]
+        line("Pillow welt", welt, .019, piping, curved=False)
     # Four carved bed rails and understated joints keep the underframe legible.
     for sx in (-1, 1):
         box("Side apron", x + sx*1.82, y, .60, .16, 4.06, .46, wood, .05)
