@@ -17,11 +17,20 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
   const species = pet?.species || pet?.id || 'puppy';
   const animation = state || pet?.animationState || 'idle';
   const [center, y, size] = HAT_FIT[species] || HAT_FIT.puppy;
-  const tilted = petSpritePose(animation) === 'sleep' && species !== 'puppy';
-  const feeding = (animation === 'eat' || animation === 'eating') && species !== 'puppy';
-  const x = center + (tilted ? 12 : feeding ? 5 : 0);
-  const brimY = y + (feeding ? 11 : 0);
-  const angle = tilted ? 8 : feeding ? -2 : -6;
+  const sleeping = petSpritePose(animation) === 'sleep' || animation === 'sleeping';
+  const feeding = animation === 'eat' || animation === 'eating';
+  let x = center;
+  let brimY = y;
+  let angle = -6;
+  if (feeding) {
+    x += species === 'puppy' ? 24 : 5;
+    brimY += species === 'puppy' ? 16 : 11;
+    angle = -2;
+  } else if (sleeping) {
+    x += species === 'puppy' ? 39 : 12;
+    brimY += species === 'puppy' ? 60 : 0;
+    angle = species === 'puppy' ? 13 : 8;
+  }
 
   return (
     <span className={'pet-portrait ' + className} data-species={species}>

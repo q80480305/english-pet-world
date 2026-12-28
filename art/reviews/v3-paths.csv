@@ -50,11 +50,11 @@ public/assets/pets/hamster-wash.svg,art/candidates/pet-hamster-wash-r4.png,86.0,
 public/assets/pets/hamster.svg,art/candidates/pet-hamster-idle-r4.png,87.5,返工及风格原图
 public/assets/pets/puppy-celebrate.svg,art/candidates/pet-puppy-celebrate-r4.png,90.0,风格原图
 public/assets/pets/puppy-comfort.svg,art/candidates/pet-puppy-comfort-r4.png,88.5,返工及风格原图
-public/assets/pets/puppy-eat.svg,art/candidates/pet-puppy-eat-r4.png,88.5,返工及风格原图
+public/assets/pets/puppy-eat.svg,art/candidates/pet-puppy-eat-r4.png,90.0,风格原图
 public/assets/pets/puppy-happy.svg,art/candidates/pet-puppy-happy-r4.png,90.0,风格原图
 public/assets/pets/puppy-idle.svg,art/candidates/puppy-master-r4.png,90,风格原图
 public/assets/pets/puppy-play.svg,art/candidates/pet-puppy-play-r4.png,88.5,返工及风格原图
-public/assets/pets/puppy-sleep.svg,art/candidates/pet-puppy-sleep-r4.png,88.5,返工及风格原图
+public/assets/pets/puppy-sleep.svg,art/candidates/pet-puppy-sleep-r4.png,90.0,风格原图
 public/assets/pets/puppy-wash.svg,art/candidates/pet-puppy-wash-r4.png,88.5,返工及风格原图
 public/assets/pets/puppy.svg,art/candidates/puppy-master-r4.png,90,风格原图
 public/assets/pets/rabbit-celebrate.svg,art/candidates/pet-rabbit-celebrate-r4.png,86.5,返工及风格原图
@@ -80,7 +80,7 @@ public/assets/pets/sprites/hamster-sleep.png,art/candidates/pet-hamster-sleep-r4
 public/assets/pets/sprites/hamster-surprised.png,art/candidates/pet-hamster-surprised-r4.png,86.5,返工及风格原图
 public/assets/pets/sprites/puppy-happy.png,art/candidates/pet-puppy-happy-r4.png,90.0,风格原图
 public/assets/pets/sprites/puppy-idle.png,art/candidates/puppy-master-r4.png,90,风格原图
-public/assets/pets/sprites/puppy-sleep.png,art/candidates/pet-puppy-sleep-r4.png,88.5,返工及风格原图
+public/assets/pets/sprites/puppy-sleep.png,art/candidates/pet-puppy-sleep-r4.png,90.0,风格原图
 public/assets/pets/sprites/puppy-surprised.png,art/candidates/pet-puppy-surprised-r4.png,89.0,返工及风格原图
 public/assets/pets/sprites/rabbit-happy.png,art/candidates/pet-rabbit-happy-r4.png,86.5,返工及风格原图
 public/assets/pets/sprites/rabbit-idle.png,art/candidates/pet-rabbit-idle-r4.png,86.5,返工及风格原图
@@ -200,7 +200,7 @@ public/assets/vocabulary/red-hat.svg,art/candidates/object-red-hat-r4.png,93.0,�
 public/assets/vocabulary/sad.svg,art/candidates/card-sad-r4.png,90.0,风格原图
 public/assets/vocabulary/school.svg,art/candidates/card-school-r4.png,91.5,风格原图
 public/assets/vocabulary/shoe.svg,art/candidates/object-shoe-r4.png,90.0,风格原图
-public/assets/vocabulary/sleep.svg,art/candidates/pet-puppy-sleep-r4.png,88.5,返工及风格原图
+public/assets/vocabulary/sleep.svg,art/candidates/pet-puppy-sleep-r4.png,90.0,风格原图
 public/assets/vocabulary/soap.svg,art/candidates/object-soap-r4.png,90.0,风格原图
 public/assets/vocabulary/star.svg,art/candidates/object-star-r4.png,90.0,风格原图
 public/assets/vocabulary/sun.svg,art/candidates/object-sun-r4.png,90.0,风格原图

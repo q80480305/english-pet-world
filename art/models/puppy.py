@@ -133,6 +133,9 @@ for i in range(3):
         honey if i < 2 else cream,
     )
 
+resting = "--sleep" in sys.argv
+plumes = set(scene.objects)
+resting_limbs = set()
 # Preserve a sliver of air between the waving tip and the drooping ear.
 for plume in scene.objects:
     plume.location.z -= 0.222
@@ -162,6 +165,17 @@ loft(
     cream,
 )
 for sign in (-1, 1):
+    if resting:
+        # Fold each haunch back and extend the forearms along the floor.
+        before = set(scene.objects)
+        oval("Resting thigh", (sign*.49, .74, .385), (.325,.53,.365), honey)
+        paw(sign*.61, .45)
+        sweep("Bent foreleg", [(sign*.42,-.18,.65), (sign*.52,-.49,.29),
+                             (sign*.50,-.93,.20), (sign*.46,-1.32,.16)],
+              [.24,.255,.174,.14], honey)
+        paw(sign*.46, -1.32)
+        resting_limbs.update(set(scene.objects) - before)
+        continue
     # Thigh and hock change direction before the ankle, unlike the foreleg.
     x = sign * 0.448
     loft(
@@ -244,6 +258,7 @@ for sign in (-1, 1):
             (sign, 0, 0),
         )
 shade("Cast beneath barrel", (0.115, 0.324, -0.004), (1.22, 1.704), 0.12)
+before_ruff = set(scene.objects)
 # Neck ruff flows down between the forelegs.
 loft(
     "Bib",
@@ -273,6 +288,8 @@ for i in range(-4, 5):
         cream,
     )
 
+
+ruff = set(scene.objects) - before_ruff
 
 # Woven collar with rolled rims, contrasted stitches, slide buckle and pendant.
 def collar(t, z, offset=0):
@@ -337,6 +354,18 @@ for k in [-1.5, -0.5, 0.5, 1.5]:
 
 # The skull, ears and face turn as a unit about the neck, independently of the collar.
 body_parts = set(scene.objects)
+if resting:
+    scene.view_layers[0].update()
+    for part in body_parts - resting_limbs:
+        if part.name.startswith("Cast beneath barrel"):
+            continue
+        if part in plumes:
+            transform = Matrix.Translation((0, 0, -.33)) @ Matrix.Diagonal((1,1,.59,1))
+        elif part in ruff or part.name.startswith("Rib cage"):
+            transform = Matrix.Translation((0, 0, -.24)) @ Matrix.Diagonal((1,1,.66,1))
+        else:
+            transform = Matrix.Translation((0, 0, -.74))
+        part.matrix_world = transform @ part.matrix_world
 head = painted(material("Crown and blaze", "ffe0a7", 0.75, velvet=0.13))
 
 
@@ -553,6 +582,22 @@ if "--sleep" in sys.argv or "--surprised" in sys.argv:
 scene.view_layers[0].update()
 neck = Vector((0, -0.4, 1.46))
 tilt = Matrix.Translation(neck) @ Matrix.Rotation(radians(-6), 4, "Y") @ Matrix.Translation(-neck)
+if "--eat" in sys.argv:
+    # Pivot around the collar so the ears, muzzle and forehead stay together.
+    tilt = (
+        Matrix.Translation(neck)
+        @ Matrix.Rotation(radians(6), 4, "Z")
+        @ Matrix.Rotation(radians(22), 4, "X")
+        @ Matrix.Rotation(radians(-2), 4, "Y")
+        @ Matrix.Translation(-neck)
+    )
+elif "--sleep" in sys.argv:
+    tilt = (
+        Matrix.Translation(Vector((0, -.63, .72)))
+        @ Matrix.Rotation(radians(14), 4, "X")
+        @ Matrix.Rotation(radians(13), 4, "Y")
+        @ Matrix.Translation(-neck)
+    )
 head_parts = set(scene.objects) - body_parts
 for part in head_parts:
     part.matrix_world = tilt @ part.matrix_world
