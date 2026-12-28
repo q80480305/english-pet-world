@@ -522,7 +522,7 @@ def desk(x,y,width=2.1,depth=1.28,top_z=1.4):
     box("Desk writing inset",x,y-.03,top_z+.10,width*.83,depth*.74,.035,mat("Desk inset satin","ebcb8c",.6),.025)
     for sx in (-1,1):
         for sy in (-1,1):
-            box("Desk leg",x+sx*width*.40,y+sy*depth*.39,.70,.11,.11,1.3,mat("Desk leg oak","9a633f",.67),.035,
+            box("Desk leg",x+sx*width*.40,y+sy*depth*.39,(top_z-.08)/2,.11,.11,top_z-.08,mat("Desk leg oak","9a633f",.67),.035,
                 rot=(sy*.06,sx*.06,0))
     box("Drawer front",x,y-depth*.38,top_z-.18,width*.55,.065,.24,mat("Drawer front honey","deaa61",.55),.035)
     for sx in (-1,1):
@@ -537,11 +537,17 @@ def chalkboard():
     frame_rect("Chalkboard frame",1.22,3.87,4.12,6.16,2.40,.13,.14,mat("Chalkboard frame trim","bd8752",.57))
     box("Chalk tray",1.22,3.75,2.87,6.30,.39,.17,mat("Chalk tray wood","a26c43",.58),.04)
     chalk=mat("Chalk soft cream","f5e9c4",.88)
-    # Large geometric chalk marks read as abstract teaching diagrams, not text.
-    for z in (3.48,3.88,4.30):
-        line("Chalk line diagram",[(-.80,3.82,z),(0.07,3.82,z+.05),(0.92,3.82,z-.03)],.022,chalk,curved=False)
-    for x in (-.72,.05,.83):
-        oval("Chalk circle diagram",(x,3.81,4.77),(.20,.028,.20),mat("Chalk tint","fff0cd",.9))
+    # A single example of each shape mirrors the counting blocks on the desk.
+    for i, sides in enumerate((32, 3, 4)):
+        center = -.51 + 1.65 * i
+        angle = pi / 4 if sides == 4 else 0
+        points = [(center + .51 * sin(angle + 2 * pi * j / sides), 3.89,
+                   4.18 + .51 * cos(angle + 2 * pi * j / sides)) for j in range(sides)]
+        line("Chalk outline", points + [points[0]], .028, chalk, curved=False)
+    for x in (-.61, -.04):
+        box("Chalk stick", x, 3.66, 2.991, .42, .071, .071, chalk, .029)
+    box("Eraser felt", 3.16, 3.71, 3.005, .72, .24, .10, board, .024)
+    box("Eraser grip", 3.16, 3.71, 3.105, .69, .225, .115, wood, .034)
     for x in (-.95,2.93):
         box("Blackboard mount",x,4.07,4.12,.16,.30,.45,wood,.04)
 
@@ -569,15 +575,18 @@ def classroom_scene():
         box("Chair seat",x,-3.60,.74,1.22,1.08,.20,chair,.09)
         box("Chair back rail",x,-4.02,1.39,1.12,.16,1.18,mat("Chair back inset","87b9b2",.58),.12)
         for sx in (-.43,.43):
-            box("Chair leg",x+sx,-3.61,.38,.10,.10,.68,mat("Chair leg stained wood","9a704e",.66),.025)
+            stained = mat("Chair leg stained wood", "9a704e", .66)
+            for y in (-3.21, -4.02):
+                box("Chair leg", x + sx, y, .33, .11, .11, .66, stained, .025)
+            box("Chair side stretcher", x + sx, -3.615, .31, .07, .82, .07, stained, .018)
+            box("Back support", x + sx, -4.112, 1.22, .085, .095, .98, stained, .02)
     # Reusable classroom blocks in a wooden tray with purpose-based color coding.
     tray=mat("Block sorting tray","ba824d",.60)
-    box("Counting block tray",-4.72,-1.90,1.88,1.04,.80,.13,tray,.05)
+    box("Counting block tray",-4.72,-1.90,1.382,1.04,.80,.13,tray,.05)
     colors=["e88b63","66aab0","edc257","83b77a"]
     for index,color in enumerate(colors):
-        box("Wood counting cube",-5.07+index*.23,-1.90,2.09,.18,.18,.28,mat("Painted learning block",color,.54),.035)
-    desk(4.84,-2.00,1.55,1.02,1.84)
-    book_stack(4.64,-2.12,2.05,.46)
+        box("Wood counting cube",-5.07+index*.23,-1.90,1.587,.18,.18,.28,mat("Painted learning block",color,.54),.035)
+    book_stack(4.64,-2.12,1.318,.46)
     # An art easel and blank sheet make a secondary learning station.
     oak=mat("Easel frame walnut","9a6746",.63)
     for x in (5.92,6.50):
