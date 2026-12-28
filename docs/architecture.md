@@ -2,13 +2,13 @@
 
 ## 技术栈
 
-React、Vite、原生 ES modules 与 CSS。宠物场景和页面采用 DOM/CSS，素材通过本地 SVG manifest 加载。数据先写 IndexedDB，浏览器不支持 IndexedDB 时使用 localStorage 回退。
+React、Vite、Phaser 与 CSS。场景使用 Phaser，宠物和穿戴层用 DOM 和 SVG 组合。素材清单映射本地 PNG、WebP 和 SVG。数据先写 IndexedDB，浏览器不支持 IndexedDB 时使用 localStorage 回退。
 
 ## 模块
 
 - src/App.jsx 组合启动、选宠、宠物屋、课程地图、商店、衣柜、词卡、家长区和覆盖式课堂/照护流程。
 - src/content/demoCurriculum.js 保存演示词汇、32 题、4 节课和照护微任务，并提供结构校验。
-- src/game/petSystem.js 管理六维需求、活跃游玩衰减、照护恢复和宠物记录迁移。
+- src/game/petSystem.js 管理六维需求、活跃游玩衰减、照护恢复、装扮穿脱及宠物记录迁移。
 - src/game/dialogueSystem.js 管理台词节点、触发优先级、会话上限、冷却和稍后回应。
 - src/game/progressSystem.js 管理答题记录、错题、复习等级、词汇掌握和单课奖励幂等。
 - src/audio/audioProvider.js 封装浏览器英文 TTS。业务界面不直接调用 SpeechSynthesis。
@@ -17,7 +17,7 @@ React、Vite、原生 ES modules 与 CSS。宠物场景和页面采用 DOM/CSS�
 
 ## 存档
 
-单设备存档包含宠物、活动宠物 ID、钱包、库存、设置、课程和词汇进度、错题与复习队列、对话历史及教材候选状态。购买在同一次 React 状态变更里同时扣币与发放，已领取课程奖励和已得题目奖励通过 ID 集合防重复。重置需要家长区确认。
+单设备存档包含宠物、活动宠物 ID、钱包、库存、设置、课程和词汇进度、错题与复习队列、对话历史及教材候选状态。每只宠物的 equippedCosmetics 为空数组时表示脱下全部装扮。切换宠物、购买与换装直接进入存档写入队列。购买在同一次 React 状态变更里同时扣币与发放，已领取课程奖励和已得题目奖励通过 ID 集合防重复。重置需要家长区确认。
 
 ## 开发命令
 

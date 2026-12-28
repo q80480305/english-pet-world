@@ -122,6 +122,8 @@ function writeRecord(database, record) {
   return new Promise((resolve, reject) => {
     const transaction = database.transaction('saves', 'readwrite');
     transaction.objectStore('saves').put(record, SAVE_KEY);
+    // Start committing now, even when navigation immediately follows a tap.
+    transaction.commit?.();
     transaction.oncomplete = () => resolve();
     transaction.onerror = () => reject(transaction.error);
     transaction.onabort = () => reject(transaction.error);

@@ -10,7 +10,7 @@ public/assets/vocabulary/ 含 47 张原创、单主体矢量卡片，覆盖 32 �
 
 ## 游戏物品
 
-public/assets/toys/ 包含球、书本、帽子、香蕉、鞋、食物、清洁用品、家具、宠物和奖励物品。共有 21 件，香蕉和鞋分别使用新绘制的矢量图片，其他物品优先使用 WebP 图片。
+public/assets/toys/ 包含球、书本、帽子、香蕉、鞋、食物、清洁用品、家具、宠物和奖励物品。共有 21 件，香蕉和鞋使用矢量源稿导出的 WebP。红蓝帽各自共享一份商店、衣柜、照护及穿戴层图像。
 
 ## 界面图标
 
@@ -18,4 +18,4 @@ public/assets/icons/ 含 paw、feed、clean、play、dress、learn、home、ward
 
 ## 替换策略
 
-当前矢量素材为可运行的原创基础资产，不依赖远程图片。更换插画时保留 assetKey 与 manifest API，题库和界面无需写入远程资源 URL。商店中的场景装饰使用 CSS 与少量系统 emoji 装饰，宠物角色本身使用 SVG 状态资源。
+当前矢量素材为可运行的原创基础资产，不依赖远程图片。更换插画时保留 assetKey 与 manifest API，题库和界面无需写入远程资源 URL。商店中的场景装饰使用 CSS 与少量系统 emoji 装饰，宠物角色优先使用透明 PNG，加载失败时由 PetArtwork 绘制备用图。

@@ -129,7 +129,6 @@ button:disabled { cursor: default; }
 .shop-balance { display: flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 13px; background: #fff7df; color: #a88339; }.shop-balance img { width: 23px; height: 23px; }.shop-balance strong { font-size: 16px; }.shop-balance span { color: #bba66e; font-size: 9px; }
 .shop-tabs { display: flex; gap: 7px; margin-bottom: 18px; overflow-x: auto; }.shop-tabs button { border: 1px solid #e8ebe3; border-radius: 10px; background: #fdfcf8; padding: 9px 15px; white-space: nowrap; color: #87958c; font-size: 10px; font-weight: 800; cursor: pointer; }.shop-tabs button.active { border-color: #5b9b7e; background: #5b9b7e; color: white; }
 .shop-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }.shop-item { min-height: 204px; overflow: hidden; display: flex; border: 1px solid #eaede5; border-radius: 17px; background: #fdfcf8; }.shop-item-art { width: 42%; min-width: 100px; position: relative; display: grid; place-items: center; overflow: hidden; background: #e9f1e6; }.shop-item-1 .shop-item-art { background: #fff0dc; }.shop-item-2 .shop-item-art { background: #eaf0f3; }.shop-item-3 .shop-item-art { background: #f2eaf1; }.shop-item-art img { width: 80%; height: 80%; object-fit: contain; z-index: 1; }.item-shine { position: absolute; left: 14px; top: 10px; color: rgba(255,255,255,.75); font-size: 20px; }.shop-item-copy { padding: 16px 13px; flex: 1; min-width: 0; }.shop-item-copy > span { color: #9cac9f; font-size: 7px; font-weight: 900; letter-spacing: .12em; }.shop-item-copy h3 { margin: 6px 0 1px; font-size: 13px; }.shop-item-copy p { margin: 0; color: #9ba69e; font-size: 9px; }.shop-item-copy button { margin-top: 17px; max-width: 100%; border: 0; border-radius: 9px; padding: 8px 10px; display: flex; gap: 5px; align-items: center; background: #f5edda; color: #9b793b; font-size: 9px; font-weight: 900; cursor: pointer; }.shop-item-copy button:disabled { background: #eef2e9; color: #8aa294; }.shop-item-copy button img { width: 16px; height: 16px; }.shop-note { margin-top: 18px; display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 12px; background: #f2f6eb; color: #81907f; font-size: 10px; }.shop-note p { margin: 0; }
-.wardrobe-layout { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(300px, 1.1fr); gap: 18px; }.wardrobe-preview, .wardrobe-items { border: 1px solid #eaede5; border-radius: 20px; background: #fdfcf8; }.wardrobe-preview { min-height: 440px; display: flex; flex-direction: column; align-items: center; padding: 21px; background: linear-gradient(180deg, #fdfcf8, #f5f1e7); }.wardrobe-mirror { width: min(100%, 300px); height: 280px; position: relative; border: 10px solid #e7d8ba; border-radius: 48% 48% 42% 42%; background: radial-gradient(ellipse at 50% 42%, #d7e9df, #c2dbd0 55%, #b3cfbe); display: grid; place-items: center; overflow: hidden; }.wardrobe-mirror .pet-image { width: 190px; height: 205px; object-fit: contain; z-index: 1; }.mirror-stand { position: absolute; height: 22px; bottom: 0; left: -10px; right: -10px; background: #d4bc93; }.mirror-spark { position: absolute; right: 42px; top: 42px; color: #fff4cb; font-size: 26px; }.wardrobe-accessory { position: absolute; top: 70px; left: calc(50% + 25px); z-index: 3; font-size: 35px; }.wardrobe-name { text-align: center; margin-top: 12px; }.wardrobe-name strong { display: block; font-size: 14px; }.wardrobe-name span { color: #a0aaa2; font-size: 9px; }.pet-selector { display: flex; gap: 5px; margin-top: auto; }.pet-selector button { border: 1px solid transparent; border-radius: 10px; background: transparent; padding: 5px 7px; display: flex; align-items: center; gap: 4px; font-size: 8px; color: #8e9b92; cursor: pointer; }.pet-selector button.selected { border-color: #cfe2d3; background: #eef5eb; }.pet-selector img { width: 24px; height: 24px; object-fit: contain; }.wardrobe-items { padding: 22px; }.wardrobe-title > span { color: #99a69a; font-size: 8px; font-weight: 900; letter-spacing: .15em; }.wardrobe-title h2 { margin: 5px 0 15px; font-size: 19px; }.wardrobe-item { width: 100%; padding: 10px; display: flex; align-items: center; gap: 11px; text-align: left; border: 1px solid #e9eee4; border-radius: 13px; background: #fbfcf6; margin-bottom: 8px; cursor: pointer; }.wardrobe-item > img { width: 47px; height: 47px; object-fit: contain; padding: 5px; border-radius: 12px; background: #edf3e8; }.wardrobe-item div { flex: 1; }.wardrobe-item strong, .wardrobe-item small { display: block; }.wardrobe-item strong { font-size: 11px; }.wardrobe-item small { color: #9da8a0; font-size: 9px; margin-top: 3px; }.wardrobe-item > span { color: #579174; font-size: 9px; font-weight: 900; }.empty-wardrobe { text-align: center; padding: 46px 12px; color: #849389; }.empty-wardrobe > div { width: 74px; height: 74px; border-radius: 24px; display: grid; place-items: center; margin: auto; background: #f5eddf; font-size: 39px; }.empty-wardrobe h3 { margin: 13px 0 5px; color: #536c5d; font-size: 13px; }.empty-wardrobe p { margin: 0; font-size: 10px; }.empty-wardrobe span { display: block; margin-top: 16px; color: #b0b7ad; font-size: 8px; }
 .word-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }.word-card { position: relative; border: 1px solid #e9ede5; border-radius: 15px; background: #fdfcf8; padding: 11px 8px 12px; text-align: center; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }.word-card:hover { transform: translateY(-2px); box-shadow: 0 9px 17px rgba(60,82,68,.08); }.word-card > div { width: 75px; height: 75px; position: relative; margin: 0 auto 8px; padding: 8px; border-radius: 22px; background: #eef3e9; }.word-card img { width: 100%; height: 100%; object-fit: contain; }.word-card > strong { display: block; font-size: 11px; }.word-card > small { display: block; color: #9aa59c; font-size: 9px; margin-top: 2px; }.word-sound { display: block; margin-top: 8px; color: #6d9b80; font-size: 8px; font-weight: 800; }.learned-check { position: absolute; right: -4px; top: -3px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: #75b38e; color: white; font-size: 10px; border: 2px solid #fdfcf8; }
 
 /* Parent area */
@@ -149,7 +148,7 @@ button:disabled { cursor: default; }
   .sidebar { width: 204px; flex-basis: 204px; }.home-grid { grid-template-columns: minmax(0,1.15fr) minmax(270px,.85fr); gap: 14px; }.room-window { width: 125px; height: 112px; }.wall-shelf { right: 10%; }.care-grid { gap: 7px; }.care-tile { padding: 8px; gap: 7px; }.care-art { width: 40px; height: 40px; }.care-art img { width: 30px; height: 30px; }.shop-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }.word-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
 }
 @media (max-width: 820px) {
-  .sidebar { display: none; }.main-area { padding-bottom: 68px; }.topbar { height: 59px; padding: 0 18px; }.mobile-brand { display: flex; align-items: center; gap: 7px; font-size: 12px; }.mobile-brand span { font-size: 17px; }.course-status { font-size: 9px; }.course-status .demo-pill { font-size: 7px; padding: 4px 6px; }.top-actions { gap: 6px; }.coin-pill { height: 32px; padding: 0 8px; font-size: 10px; }.coin-pill img { width: 17px; height: 17px; }.sound-toggle { width: 33px; height: 33px; }.mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; height: 62px; padding: 5px 5px max(5px, env(safe-area-inset-bottom)); display: flex; justify-content: space-around; border-top: 1px solid #e8ebe2; background: rgba(253,252,247,.97); backdrop-filter: blur(12px); }.mobile-nav button { flex: 1; border: 0; border-radius: 10px; background: transparent; color: #95a198; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 7px; font-weight: 800; cursor: pointer; }.mobile-nav button.active { color: #4b9577; background: #eff6eb; }.page { padding: 24px 20px 27px; }.home-page { padding-top: 20px; }.home-heading { margin-bottom: 15px; }.page-heading { margin-bottom: 18px; }.home-grid { grid-template-columns: 1fr; gap: 12px; }.room-scene { height: 280px; }.home-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.learn-card { min-height: 166px; }.needs-card { min-height: 166px; padding: 13px; }.need-list { gap: 3px 5px; }.need-chip { gap: 4px; font-size: 8px; }.need-invite { font-size: 8px; margin-top: 5px; }.care-section { margin-top: 16px; }.care-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }.care-tile { min-height: 70px; justify-content: center; flex-direction: column; text-align: center; padding: 7px 3px; gap: 4px; position: relative; }.care-art { width: 37px; height: 36px; }.care-art img { width: 28px; height: 28px; }.care-art span { font-size: 12px; }.care-tile strong { font-size: 9px; }.care-tile small, .care-tile > b { display: none; }.extra-care-row { flex-wrap: wrap; justify-content: center; }.extra-care-row button { min-width: 42%; padding: 7px 2px; }.bottom-strip { padding: 9px; }.strip-label { display: none; }.pet-switcher { gap: 4px; }.pet-switcher button { width: 31px; height: 31px; }.progress-link { gap: 5px; }.progress-link strong { font-size: 8px; }.progress-star { width: 25px; height: 25px; }.section-note { max-width: 110px; text-align: right; font-size: 8px; }.shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.shop-item { min-height: 160px; flex-direction: column; }.shop-item-art { width: 100%; height: 100px; min-height: 100px; }.shop-item-copy { padding: 9px 10px 12px; }.shop-item-copy h3 { font-size: 11px; }.shop-item-copy button { margin-top: 10px; }.wardrobe-layout { grid-template-columns: 1fr; }.wardrobe-preview { min-height: 367px; }.wardrobe-mirror { height: 220px; }.wardrobe-mirror .pet-image { height: 170px; }.wardrobe-items { min-height: 180px; }.word-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }.word-card { padding: 8px 4px; }.word-card > div { width: 62px; height: 62px; }.parent-dashboard-grid { grid-template-columns: repeat(2,1fr); }.parent-columns, .parent-bottom { grid-template-columns: 1fr; }.lesson-row { gap: 8px; padding: 8px; }.lesson-number { width: 26px; height: 26px; }.lesson-art { width: 43px; height: 43px; }.lesson-art img { width: 34px; height: 34px; }.lesson-copy { min-width: 120px; }.lesson-copy h3 { font-size: 11px; }.lesson-copy p { font-size: 8px; }.lesson-word-preview { display: none; }.lesson-row > button { min-width: 67px; padding: 9px 6px; font-size: 8px; }.lesson-row > button span { margin-left: 2px; }.overlay-backdrop, .dialogue-backdrop { padding: 8px; }.teaching-overlay { min-height: 520px; padding: 13px 16px 16px; }.teaching-stage { min-height: 390px; }.teaching-art { width: 190px; height: 190px; }.teaching-art img { width: 126px; height: 126px; }.question-overlay { min-height: min(700px, 91vh); padding: 12px 12px 14px; }.question-body { min-height: 440px; }.answer-options { gap: 7px; }.answer-option { width: 31%; min-height: 122px; padding: 8px 4px; }.option-image { width: 68px; height: 68px; border-radius: 19px; }.answer-option strong { font-size: 9px; }.find-scene { height: 160px; }.scene-object { width: 75px; height: 80px; }.question-instruction h1 { font-size: 17px; }.question-instruction p { font-size: 9px; }.story-strip button { width: 76px; height: 58px; }.reward-screen { padding: 19px 16px 22px; }.reward-word-row { flex-wrap: wrap; }.welcome-screen { padding: 22px 18px 20px; }.welcome-content { min-height: 0; margin-top: 42px; grid-template-columns: 1fr; }.welcome-copy { position: relative; z-index: 2; }.welcome-copy h1 { font-size: clamp(47px, 13vw, 70px); margin-top: 10px; }.welcome-copy > p { margin: 7px 0; font-size: 11px; }.welcome-badges { margin-top: 11px; }.welcome-badges span { padding: 6px 7px; font-size: 8px; }.welcome-art { min-height: 310px; margin-top: -4px; }.welcome-platform { height: 280px; bottom: 0; }.welcome-platform img { height: 230px; }.art-sun { width: 58px; height: 58px; top: 5px; }.speech-pop { top: 23px; right: 0; font-size: 11px; }.welcome-start { min-height: 47px; margin-bottom: 17px; }.welcome-footer { font-size: 7px; gap: 8px; }.welcome-footer span + span { padding-left: 8px; }.adopt-panel { margin: -14px auto 12px; padding: 12px; }.species-grid { grid-template-columns: repeat(3,1fr); }.species-card img { height: 40px; width: 46px; }.adopt-button { width: 100%; }.parent-gate-card { margin-top: 38px; }
+  .sidebar { display: none; }.main-area { padding-bottom: 68px; }.topbar { height: 59px; padding: 0 18px; }.mobile-brand { display: flex; align-items: center; gap: 7px; font-size: 12px; }.mobile-brand span { font-size: 17px; }.course-status { font-size: 9px; }.course-status .demo-pill { font-size: 7px; padding: 4px 6px; }.top-actions { gap: 6px; }.coin-pill { height: 32px; padding: 0 8px; font-size: 10px; }.coin-pill img { width: 17px; height: 17px; }.sound-toggle { width: 33px; height: 33px; }.mobile-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; height: 62px; padding: 5px 5px max(5px, env(safe-area-inset-bottom)); display: flex; justify-content: space-around; border-top: 1px solid #e8ebe2; background: rgba(253,252,247,.97); backdrop-filter: blur(12px); }.mobile-nav button { flex: 1; border: 0; border-radius: 10px; background: transparent; color: #95a198; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 7px; font-weight: 800; cursor: pointer; }.mobile-nav button.active { color: #4b9577; background: #eff6eb; }.page { padding: 24px 20px 27px; }.home-page { padding-top: 20px; }.home-heading { margin-bottom: 15px; }.page-heading { margin-bottom: 18px; }.home-grid { grid-template-columns: 1fr; gap: 12px; }.room-scene { height: 280px; }.home-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }.learn-card { min-height: 166px; }.needs-card { min-height: 166px; padding: 13px; }.need-list { gap: 3px 5px; }.need-chip { gap: 4px; font-size: 8px; }.need-invite { font-size: 8px; margin-top: 5px; }.care-section { margin-top: 16px; }.care-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }.care-tile { min-height: 70px; justify-content: center; flex-direction: column; text-align: center; padding: 7px 3px; gap: 4px; position: relative; }.care-art { width: 37px; height: 36px; }.care-art img { width: 28px; height: 28px; }.care-art span { font-size: 12px; }.care-tile strong { font-size: 9px; }.care-tile small, .care-tile > b { display: none; }.extra-care-row { flex-wrap: wrap; justify-content: center; }.extra-care-row button { min-width: 42%; padding: 7px 2px; }.bottom-strip { padding: 9px; }.strip-label { display: none; }.pet-switcher { gap: 4px; }.pet-switcher button { width: 31px; height: 31px; }.progress-link { gap: 5px; }.progress-link strong { font-size: 8px; }.progress-star { width: 25px; height: 25px; }.section-note { max-width: 110px; text-align: right; font-size: 8px; }.shop-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.shop-item { min-height: 160px; flex-direction: column; }.shop-item-art { width: 100%; height: 100px; min-height: 100px; }.shop-item-copy { padding: 9px 10px 12px; }.shop-item-copy h3 { font-size: 11px; }.shop-item-copy button { margin-top: 10px; }.word-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }.word-card { padding: 8px 4px; }.word-card > div { width: 62px; height: 62px; }.parent-dashboard-grid { grid-template-columns: repeat(2,1fr); }.parent-columns, .parent-bottom { grid-template-columns: 1fr; }.lesson-row { gap: 8px; padding: 8px; }.lesson-number { width: 26px; height: 26px; }.lesson-art { width: 43px; height: 43px; }.lesson-art img { width: 34px; height: 34px; }.lesson-copy { min-width: 120px; }.lesson-copy h3 { font-size: 11px; }.lesson-copy p { font-size: 8px; }.lesson-word-preview { display: none; }.lesson-row > button { min-width: 67px; padding: 9px 6px; font-size: 8px; }.lesson-row > button span { margin-left: 2px; }.overlay-backdrop, .dialogue-backdrop { padding: 8px; }.teaching-overlay { min-height: 520px; padding: 13px 16px 16px; }.teaching-stage { min-height: 390px; }.teaching-art { width: 190px; height: 190px; }.teaching-art img { width: 126px; height: 126px; }.question-overlay { min-height: min(700px, 91vh); padding: 12px 12px 14px; }.question-body { min-height: 440px; }.answer-options { gap: 7px; }.answer-option { width: 31%; min-height: 122px; padding: 8px 4px; }.option-image { width: 68px; height: 68px; border-radius: 19px; }.answer-option strong { font-size: 9px; }.find-scene { height: 160px; }.scene-object { width: 75px; height: 80px; }.question-instruction h1 { font-size: 17px; }.question-instruction p { font-size: 9px; }.story-strip button { width: 76px; height: 58px; }.reward-screen { padding: 19px 16px 22px; }.reward-word-row { flex-wrap: wrap; }.welcome-screen { padding: 22px 18px 20px; }.welcome-content { min-height: 0; margin-top: 42px; grid-template-columns: 1fr; }.welcome-copy { position: relative; z-index: 2; }.welcome-copy h1 { font-size: clamp(47px, 13vw, 70px); margin-top: 10px; }.welcome-copy > p { margin: 7px 0; font-size: 11px; }.welcome-badges { margin-top: 11px; }.welcome-badges span { padding: 6px 7px; font-size: 8px; }.welcome-art { min-height: 310px; margin-top: -4px; }.welcome-platform { height: 280px; bottom: 0; }.welcome-platform img { height: 230px; }.art-sun { width: 58px; height: 58px; top: 5px; }.speech-pop { top: 23px; right: 0; font-size: 11px; }.welcome-start { min-height: 47px; margin-bottom: 17px; }.welcome-footer { font-size: 7px; gap: 8px; }.welcome-footer span + span { padding-left: 8px; }.adopt-panel { margin: -14px auto 12px; padding: 12px; }.species-grid { grid-template-columns: repeat(3,1fr); }.species-card img { height: 40px; width: 46px; }.adopt-button { width: 100%; }.parent-gate-card { margin-top: 38px; }
 }
 @media (max-width: 430px) {
   .course-status { gap: 6px; font-size: 8px; }.course-status .status-dot { width: 6px; height: 6px; }.mobile-brand { font-size: 10px; }.topbar { padding: 0 11px; }.page { padding-left: 13px; padding-right: 13px; }.page-heading h1 { font-size: 25px; }.page-heading p { font-size: 10px; }.room-topline { padding: 12px; }.room-topline > div { gap: 7px; }.room-weather { font-size: 8px; }.room-more { font-size: 8px; }.room-scene { height: 240px; }.room-window { width: 108px; height: 91px; top: 22px; left: 7%; }.wall-shelf { transform: scale(.8); transform-origin: top right; top: 39px; right: 7%; }.wall-picture { top: 104px; right: 16%; }.room-plant { font-size: 29px; }.room-pet { width: 140px; height: 158px; bottom: 25px; }.pet-shadow { bottom: 29px; }.room-bed { right: 7%; transform: scale(.8); transform-origin: bottom right; }.room-bowl { left: 15%; transform: scale(.8); transform-origin: bottom left; }.room-bubble { left: 57%; top: 33%; max-width: 140px; padding: 8px; font-size: 8px; }.pet-accessory { bottom: 140px; left: calc(50% + 24px); font-size: 24px; }.pet-caption { padding: 10px 11px; }.pet-caption button { font-size: 8px; padding: 8px; }.home-side { grid-template-columns: 1fr; }.learn-card { min-height: 158px; }.needs-card { min-height: unset; }.need-invite { margin-top: 8px; }.care-tile { min-height: 64px; }.extra-care-row { gap: 0; }.extra-care-row button { min-width: 48%; font-size: 8px; }.bottom-strip { align-items: flex-start; gap: 5px; flex-direction: column; }.progress-link { margin-left: 0; }.shop-grid { gap: 7px; }.shop-item-art { height: 90px; min-height: 90px; }.shop-item-copy { padding: 8px; }.shop-item-copy button { font-size: 8px; }.word-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.word-card > div { width: 70px; height: 70px; }.curriculum-warning { align-items: flex-start; padding: 10px; }.curriculum-warning .demo-pill { display: none; }.lesson-copy p { max-width: 120px; }.lesson-row > button { min-width: 58px; }.lesson-row { min-height: 74px; }.parent-gate-card { padding: 26px 17px; }.care-overlay { padding: 18px 14px 20px; }.care-question h1 { font-size: 14px; }.care-choice-row { gap: 5px; }.care-choice-row button { width: 82px; }.dialogue-card { padding: 19px 14px 15px; }.dialogue-options { grid-template-columns: 1fr; }.dialogue-options button { min-height: 38px; }.question-overlay { min-height: 0; max-height: 96vh; }.question-body { min-height: min(470px, 67vh); }.answer-option { min-height: 103px; }.option-image { width: 58px; height: 58px; }.question-scene { width: 180px; height: 100px; }.find-scene { width: 100%; height: 144px; }.scene-object { width: 64px; height: 70px; }.counted-objects img { width: 25px; height: 25px; }.count-options .answer-option { min-height: 98px; }.action-stage { width: 128px; height: 88px; }.action-stage .pet-image { width: 85px; height: 80px; }.answer-feedback { font-size: 8px; }
@@ -239,15 +238,6 @@ button:disabled { cursor: default; }
 .app-page-shop .shop-item-copy button { margin-top: 10px; min-height: 35px; border-radius: 11px; font-size: 10px; }
 .app-page-shop .shop-note { border: 2px solid white; border-radius: 15px; background: rgba(255,250,232,.9); }
 
-/* Dress-up studio */
-.app-page-wardrobe .wardrobe-layout { grid-template-columns: minmax(340px,1.05fr) minmax(320px,.95fr); gap: 16px; }
-.app-page-wardrobe .wardrobe-preview, .app-page-wardrobe .wardrobe-items { border: 2px solid white; border-radius: 23px; background: rgba(255,251,239,.93); box-shadow: 0 5px 0 rgba(47,125,158,.13),0 14px 30px rgba(34,86,112,.11); backdrop-filter: blur(8px); }
-.app-page-wardrobe .wardrobe-preview { min-height: 480px; padding: 20px; }
-.app-page-wardrobe .wardrobe-mirror { width: min(100%,380px); height: 315px; border-width: 12px; border-color: #f3c178; background: radial-gradient(ellipse at 50% 35%,#fff5cf,#b9eafa 67%,#76cce8); box-shadow: inset 0 0 0 4px rgba(255,255,255,.8),0 7px 0 #b97b44,0 15px 28px rgba(36,92,121,.13); }
-.app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 245px; height: 260px; }
-.app-page-wardrobe .wardrobe-items { padding: 22px; }
-.app-page-wardrobe .wardrobe-item { min-height: 70px; background: linear-gradient(145deg,#fffefa,#e9f8ff); border: 2px solid white; box-shadow: 0 3px 0 rgba(51,137,175,.11); }
-.app-page-wardrobe .empty-wardrobe { padding: 68px 18px; }
 
 /* Word-card garden */
 .app-page-collection .shop-tabs { padding: 9px; border: 2px solid white; border-radius: 17px; background: rgba(237,249,255,.84); box-shadow: 0 4px 0 rgba(53,128,158,.12); }
@@ -311,7 +301,6 @@ button:disabled { cursor: default; }
   .app-page-home .home-dashboard .care-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .app-shell:not(.app-page-home) .main-area > .page { padding: 20px 14px 38px; }
   .app-page-learn .lesson-list { grid-template-columns: 1fr; }
-  .app-page-wardrobe .wardrobe-layout { grid-template-columns: 1fr 1fr; }
   .app-page-shop .shop-grid { grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); }
 }
 @media (max-width: 520px) {
@@ -372,11 +361,6 @@ button:disabled { cursor: default; }
   .app-page-shop .shop-item-copy { padding: 8px; }
   .app-page-shop .shop-item-copy h3 { font-size: 12px; }
   .app-page-shop .shop-item-copy button { padding: 6px; font-size: 8px; }
-  .app-page-wardrobe .wardrobe-layout { grid-template-columns: 1fr; gap: 10px; }
-  .app-page-wardrobe .wardrobe-preview { min-height: 380px; padding: 13px; }
-  .app-page-wardrobe .wardrobe-mirror { height: 245px; }
-.app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 200px; height: 210px; }
-  .app-page-wardrobe .wardrobe-items { padding: 15px; }
   .app-page-collection .word-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
   .app-page-collection .word-card { min-height: 160px; }
   .app-page-collection .word-card > div { width: 68px; height: 68px; }
@@ -465,7 +449,7 @@ body {
 .section-heading h2, .card-title-row h2 { color: #194d75; }
 .section-note, .room-weather { color: #527b94; }
 
-.room-card, .needs-card, .lesson-row, .shop-item, .wardrobe-preview, .wardrobe-items,
+.room-card, .needs-card, .lesson-row, .shop-item,
 .parent-panel, .parent-stat-card, .data-panel, .resource-panel {
   background-color: #fffaf0;
   border: 2px solid #c2e6f4;
@@ -517,15 +501,15 @@ body {
 .need-chip.gentle_reminder i b, .need-chip.needs_attention i b { background: linear-gradient(90deg, #ffd24d, #ff9d34); }
 .need-invite { background: #fff4cf; border: 1px solid #f1d57d; color: #735622; }
 
-.care-tile, .word-card, .species-card, .wardrobe-item, .shop-item, .skill-performance > div {
+.care-tile, .word-card, .species-card, .shop-item, .skill-performance > div {
   background-color: #fffdf7;
   border-color: #d2eaf4;
   box-shadow: 0 3px 0 rgba(43,137,175,.09);
 }
 .care-tile:hover { box-shadow: 0 7px 0 rgba(43,137,175,.12), 0 12px 21px rgba(41,110,146,.13); }
 .care-art { background: linear-gradient(145deg, #e2f8ff, #beeafa); border: 1px solid white; }
-.care-tile strong, .wardrobe-item strong { color: #214f72; }
-.care-tile small, .wardrobe-item small, .shop-item-copy p { color: #54758b; }
+.care-tile strong { color: #214f72; }
+.care-tile small, .shop-item-copy p { color: #54758b; }
 .care-tile > b { color: #d77d1b; }
 
 .unit-heading {
@@ -559,14 +543,6 @@ body {
 .shop-balance { background: linear-gradient(145deg, #fff4c9, #ffe293); border: 1px solid #eed077; color: #795415; }
 .shop-tabs button.active { background: linear-gradient(180deg, #fff0a7, #ffd052); color: #674409; box-shadow: 0 3px 0 #dda52a; }
 
-.wardrobe-preview { background: linear-gradient(180deg, #e8f8ff, #fff2d6); }
-.wardrobe-mirror { border-color: #e9b777; background: radial-gradient(ellipse at 50% 42%, #d6f3ff, #8dd8ed 57%, #61b9d8); box-shadow: inset 0 0 0 3px rgba(255,255,255,.72), 0 5px 0 #c28b51; }
-.wardrobe-items { background: linear-gradient(145deg, #fffdf7, #fff8e8); }
-.wardrobe-title > span { color: #397b99; }
-.wardrobe-title h2 { color: #1e4e72; }
-.wardrobe-item > img { background: #e7f8ff; }
-.wardrobe-item > span { color: #13845f; }
-.pet-selector button.selected { border-color: #72cdec; background: #ddf6ff; color: #176b92; }
 
 .word-card { border-radius: 18px; }
 .word-card > div { background: linear-gradient(145deg, #e5f9ff, #fff1ce); border: 2px solid white; box-shadow: 0 3px 0 #b7deea; }
@@ -800,15 +776,6 @@ body {
 .pet-switcher .pet-illustration { width: 100%; height: 100%; object-fit: contain; }
 .pet-portrait { position: relative; display: block; overflow: visible; flex: 0 0 auto; }
 .pet-portrait-image { display: block; width: 100%; height: 100%; object-fit: contain; }
-.pet-portrait-accessory { position: absolute; z-index: 4; top: 25%; left: 50%; width: 42%; max-height: 27%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(37,61,77,.25)); transform: translate(-50%, -50%) rotate(-8deg); pointer-events: none; }
-.pet-portrait[data-species="rabbit"] .pet-portrait-accessory { top: 34%; width: 36%; }
-.pet-portrait[data-species="hamster"] .pet-portrait-accessory { top: 30%; width: 38%; }
-.pet-portrait[data-species="turtle"] .pet-portrait-accessory { top: 40%; width: 30%; }
-.pet-portrait[data-species="bird"] .pet-portrait-accessory { top: 28%; width: 34%; }
-.wardrobe-mirror .wardrobe-pet { z-index: 1; }
-.pet-selector { flex-wrap: wrap; align-items: center; justify-content: center; }
-.pet-selector button { min-width: 72px; min-height: 44px; flex: 0 0 auto; font-size: 12px; }
-.pet-selector .pet-portrait { width: 28px; height: 28px; }
 @keyframes petHappy { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-5px) rotate(1deg); } }
 @keyframes petNibble { from { transform: translateY(0) scale(1); } to { transform: translateY(2px) scale(1.025,.97); } }
 @keyframes petSmile { from { transform: scaleY(.94); } to { transform: scaleY(1.04); } }
@@ -988,14 +955,6 @@ body {
   .app-page-shop .shop-item-copy h3 { font-size: 16px; line-height: 1.25; }
   .app-page-shop .shop-item-copy p { font-size: 13px; line-height: 1.4; }
   .app-page-shop .shop-item-copy button { min-height: 48px; margin-top: 10px; padding: 8px 11px; font-size: 14px; }
-  .app-page-wardrobe .wardrobe-preview { min-height: 395px; }
-  .app-page-wardrobe .wardrobe-name strong, .app-page-wardrobe .wardrobe-title h2 { font-size: 18px; }
-  .app-page-wardrobe .wardrobe-name span, .app-page-wardrobe .wardrobe-title > span { font-size: 13px; }
-  .app-page-wardrobe .pet-selector { gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .app-page-wardrobe .pet-selector button { min-height: 48px; padding: 7px 10px; font-size: 14px; }
-  .app-page-wardrobe .wardrobe-item { min-height: 66px; }
-  .app-page-wardrobe .wardrobe-item strong { font-size: 14px; }
-  .app-page-wardrobe .wardrobe-item small, .app-page-wardrobe .wardrobe-item > span { font-size: 13px; }
   .app-page-collection .word-card { min-height: 168px; }
   .app-page-collection .word-card > strong { font-size: 14px; }
   .app-page-collection .word-card > small { font-size: 13px; }
@@ -1085,32 +1044,6 @@ body {
   .app-page-learn .lesson-copy p { font-size: 13px; }
   .app-page-learn .lesson-row > button { min-width: 82px; min-height: 48px; font-size: 14px; }
 
-  .app-shell.app-page-wardrobe .main-area > .page { min-height: calc(100dvh - 64px); padding: 8px 16px 68px; }
-  .app-shell.app-page-wardrobe .page-heading { min-height: 0; margin-bottom: 8px; padding: 7px 12px; }
-  .app-shell.app-page-wardrobe .page-heading h1 { padding: 4px 9px 5px; font-size: 18px; }
-  .app-shell.app-page-wardrobe .page-heading p, .app-shell.app-page-wardrobe .page-heading .eyebrow { display: none; }
-  .app-shell.app-page-wardrobe .wardrobe-layout { height: max(124px, calc(100dvh - 205px)); min-height: 124px; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 10px; }
-  .app-shell.app-page-wardrobe .wardrobe-preview { min-height: 0; display: grid; grid-template-columns: minmax(110px, .95fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; padding: 9px; }
-  .app-shell.app-page-wardrobe .wardrobe-mirror { width: 100%; height: 100%; min-height: 0; grid-row: 1 / span 2; border-width: 7px; }
-  .app-shell.app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 100%; height: 100%; max-height: 100%; }
-  .app-shell.app-page-wardrobe .wardrobe-name { align-self: end; margin: 0; text-align: left; }
-  .app-shell.app-page-wardrobe .wardrobe-name strong { font-size: 16px; }
-  .app-shell.app-page-wardrobe .wardrobe-name span { font-size: 11px; }
-  .app-shell.app-page-wardrobe .pet-selector { align-self: start; flex-wrap: wrap; justify-content: flex-start; gap: 4px; margin: 0; }
-  .app-shell.app-page-wardrobe .pet-selector button { min-height: 44px; padding: 4px 6px; font-size: 12px; }
-  .app-shell.app-page-wardrobe .pet-selector button > .pet-portrait { width: 30px; height: 30px; }
-  .app-shell.app-page-wardrobe .wardrobe-items { min-height: 0; overflow-y: auto; padding: 11px; }
-  .app-shell.app-page-wardrobe .wardrobe-title > span { font-size: 10px; }
-  .app-shell.app-page-wardrobe .wardrobe-title h2 { margin: 3px 0 6px; font-size: 17px; }
-  .app-shell.app-page-wardrobe .wardrobe-item { min-height: 58px; gap: 8px; margin-bottom: 6px; padding: 6px; }
-  .app-shell.app-page-wardrobe .wardrobe-item > img { width: 42px; height: 42px; }
-  .app-shell.app-page-wardrobe .wardrobe-item strong { font-size: 13px; }
-  .app-shell.app-page-wardrobe .wardrobe-item small, .app-shell.app-page-wardrobe .wardrobe-item > span { font-size: 11px; }
-  .app-shell.app-page-wardrobe .empty-wardrobe { padding: 8px 5px; }
-  .app-shell.app-page-wardrobe .empty-wardrobe > div { width: 42px; height: 42px; border-radius: 14px; font-size: 24px; }
-  .app-shell.app-page-wardrobe .empty-wardrobe h3 { margin: 6px 0 3px; font-size: 13px; }
-  .app-shell.app-page-wardrobe .empty-wardrobe p { font-size: 12px; line-height: 1.3; }
-  .app-shell.app-page-wardrobe .empty-wardrobe span { margin-top: 5px; font-size: 10px; }
 }
 
 /* Final wide-phone/tablet scene balance. This comes after the legacy
@@ -1157,6 +1090,7 @@ body {
   }
 }
 
+
 @media (max-width: 520px) {
   .welcome-screen:not(:has(.adopt-panel)) .welcome-parent { min-width: 110px; min-height: 46px; top: max(18px, env(safe-area-inset-top)); right: 14px; justify-content: center; gap: 7px; padding: 0 12px; font-size: 13px; }
   .welcome-screen:not(:has(.adopt-panel)) .welcome-parent .icon { width: 19px; height: 19px; }
@@ -1199,13 +1133,19 @@ body {
 }
 
 .pet-portrait { vertical-align: middle; }
+/* Move both layers together without overriding the scene positioning transform. */
+.pet-portrait .pet-portrait-image { animation: none; }
+.pet-portrait:has(.pet-state-happy, .pet-state-play) { animation: portraitBounce .8s ease-in-out infinite alternate; }
+@keyframes portraitBounce { to { translate: 0 -4px; } }
+.toast { pointer-events: none; font-size: 15px; width: max-content; }
+/* Keep the three-character navigation labels on one line at 320px. */
+@media (max-width: 380px) {
+  .mobile-nav button { min-width: 0; padding-inline: 0; white-space: nowrap; }
+}
+.pet-portrait[data-species="hamster"] .pet-state-happy { clip-path: inset(5% 0 0); }
 .home-world-pet { position: absolute; }
 .pet-portrait[data-species] .pet-portrait-accessory { position: absolute; inset: 0; z-index: 4; display: block; width: 100%; height: 100%; max-height: none; overflow: visible; transform: none; pointer-events: none; }
-.pet-portrait-accessory image { filter: drop-shadow(0 2px 2px rgba(31, 39, 50, .2)); }
 .pet-hat-contact-shadow { fill: rgba(37, 38, 48, .2); filter: blur(3px); }
-.wardrobe-mirror .wardrobe-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
-.pet-selector button { overflow: visible; }
-.pet-selector .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
 .dialogue-pet .pet-portrait { width: 84px; height: 88px; }
 .dialogue-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
 .home-world-pet .pet-portrait-image { width: 100%; height: 100%; object-fit: contain; }
@@ -1214,13 +1154,6 @@ body {
 .action-stage .action-pet-art { width: 82px; height: 86px; }
 
 @media (max-width: 620px) {
-  .app-page-wardrobe .wardrobe-preview { min-height: 395px; }
-  .app-page-wardrobe .wardrobe-mirror .wardrobe-pet { width: 200px; height: 210px; }
-  .app-page-wardrobe .wardrobe-items { padding: 15px; }
-  .app-page-wardrobe .wardrobe-item { min-height: 66px; }
-  .app-page-wardrobe .wardrobe-item > span { max-width: 108px; white-space: normal; text-align: right; line-height: 1.25; }
-  .app-page-wardrobe .empty-wardrobe { padding: 24px 12px; }
-  .app-page-wardrobe .empty-wardrobe > div { width: 58px; height: 58px; font-size: 31px; }
   .app-page-home .home-dashboard .care-tile strong { font-size: 13px; }
   .app-page-home .home-dashboard .extra-care-row button { min-height: 44px; font-size: 13px; }
 }
@@ -1282,8 +1215,6 @@ body {
   .app-page-collection .word-card small { font-size: 14px; }
   .app-page-collection .word-sound { font-size: 13px; }
 
-  .app-page-wardrobe .wardrobe-title h2 { font-size: 19px; }
-  .app-page-wardrobe .wardrobe-item strong { font-size: 15px; }
 
   .app-page-home .home-world-title small { font-size: 12px; }
   .app-page-home .home-world-bubble small { font-size: 13px; }

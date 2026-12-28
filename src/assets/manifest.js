@@ -92,11 +92,15 @@ const petSpriteStateAliases = {
   sleep: 'sleep',
 };
 
+export function petSpritePose(state) {
+  return petSpriteStateAliases[state] || 'idle';
+}
+
 /** Return one of the provided atlas poses with a safe idle fallback. */
 export function petSpriteAsset(species = 'puppy', state = 'idle') {
   const normalizedSpecies = speciesAliases[species] || species;
   const safeSpecies = petSpecies.includes(normalizedSpecies) ? normalizedSpecies : 'puppy';
-  const spriteState = petSpriteStateAliases[state] || 'idle';
+  const spriteState = petSpritePose(state);
   return publicAssetUrl('/assets/pets/sprites/' + safeSpecies + '-' + spriteState + '.png');
 }
 

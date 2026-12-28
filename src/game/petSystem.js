@@ -51,6 +51,17 @@ export const PET_SPECIES = Object.freeze({
   }),
 });
 
+// The shop, wardrobe, care activities and portrait use the same item IDs and art.
+export const PET_COSMETICS = [
+  { id: 'hat-blue', name: 'Blue hat', zh: '蓝色帽子', category: 'dress', price: 20, assetKey: 'blue-hat' },
+  { id: 'hat-red', name: 'Red hat', zh: '红色帽子', category: 'dress', price: 20, assetKey: 'red-hat' },
+];
+
+export function getEquippedCosmetic(pet) {
+  const id = pet?.equippedCosmetics?.at(-1);
+  return PET_COSMETICS.find((item) => item.id === id) || null;
+}
+
 const DEFAULT_NEEDS = Object.freeze({
   hunger: 80,
   cleanliness: 85,
@@ -229,12 +240,19 @@ export function triggerDressUpInterest(pet, now = Date.now()) {
 
 export function choosePetCosmetic(pet, cosmeticId, now = Date.now()) {
   if (!cosmeticId) throw new TypeError('cosmeticId is required');
-  const next = copyPet(pet);
-  // Cosmetics currently use one wearable slot. Replacing the array ensures
-  // equipping a previously worn item makes it the active one again.
-  next.equippedCosmetics = [cosmeticId];
-  next.dressUpInterest = { state: 'casual', lastPromptAt: now };
+  const next = changeOutfit(pet, [cosmeticId], now);
   next.affection = Math.min(100, (Number(next.affection) || 0) + 2);
+  return next;
+}
+
+export function removePetCosmetic(pet, now = Date.now()) {
+  return changeOutfit(pet, [], now);
+}
+
+function changeOutfit(pet, equippedCosmetics, now) {
+  const next = copyPet(pet);
+  next.equippedCosmetics = equippedCosmetics;
+  next.dressUpInterest = { state: 'casual', lastPromptAt: now };
   next.animationState = 'happy';
   next.lastInteractionAt = now;
   return next;

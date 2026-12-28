@@ -2,21 +2,21 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { assetUrl } from './assets/manifest.js';
 import { IslandSceneCanvas } from './game/IslandSceneCanvas.jsx';
 import { PetArtwork } from './game/PetArtwork.jsx';
-import { getEquippedCosmetic, PetPortrait } from './game/PetPortrait.jsx';
+import { WardrobePage } from './game/WardrobePage.jsx';
+import { PetPortrait } from './game/PetPortrait.jsx';
 import CareOverlay from './game/CareOverlay.jsx';
 import { ParentGate, ParentPage } from './game/Parents.jsx';
 import { LessonOverlay } from './game/LessonOverlay.jsx';
 import { AudioProvider } from './audio/audioProvider.js';
 import { careActivities, demoCurriculum, getLessonQuestions } from './content/demoCurriculum.js';
 import { PetDialogueDirector } from './game/dialogueSystem.js';
-import { createPet, getPetNeedSummary, getPetMood, satisfyPetNeed, tickPetNeeds, choosePetCosmetic, triggerDressUpInterest, PET_SPECIES } from './game/petSystem.js';
+import { createPet, getPetNeedSummary, getPetMood, satisfyPetNeed, tickPetNeeds, choosePetCosmetic, removePetCosmetic, triggerDressUpInterest, PET_COSMETICS, PET_SPECIES } from './game/petSystem.js';
 import { CARE_REWARD_COOLDOWN_MS, beginLearningSession, completeLesson, createInitialProgress, enqueueReviewVocabulary, findRelatedRetryQuestion, getDueReviewIds, getLearningSummary, grantCoins, markVocabularyIntroduced, recordAnswer } from './game/progressSystem.js';
 import { createLessonSession, resumeLessonSession } from './game/lessonSession.js';
 import { exportSave, getStorageHealth, loadGame, resetGameStorage, saveGame } from './persistence/storage.js';
 
 const SHOP_ITEMS = [
-  { id: 'hat-blue', name: 'Blue hat', zh: '蓝色帽子', category: 'dress', price: 20, assetKey: 'blue-hat', emoji: '🧢' },
-  { id: 'hat-red', name: 'Red hat', zh: '红色帽子', category: 'dress', price: 20, assetKey: 'red-hat', emoji: '🎩' },
+  ...PET_COSMETICS,
   { id: 'ball-rainbow', name: 'Rainbow ball', zh: '彩虹球', category: 'toy', price: 25, assetKey: 'ball', emoji: '🏀' },
   { id: 'bed-cloud', name: 'Cloud bed', zh: '云朵小床', category: 'room', price: 45, assetKey: 'bed', emoji: '🛏️' },
   { id: 'turtle', name: 'Turtle', zh: '乌龟伙伴', category: 'pet', price: 100, petSpecies: 'turtle', emoji: '🐢' },
@@ -53,6 +53,7 @@ function PetImage({ pet, state, className = '' }) {
 export default function App() {
   const [snapshot, setSnapshot] = useState(null);
   const [loaded, setLoaded] = useState(false);
+  const lastSnapshotRef = useRef(null);
   const [saveAllowed, setSaveAllowed] = useState(false);
   const [page, setPage] = useState('home');
   const [onboarding, setOnboarding] = useState('welcome');
@@ -86,6 +87,7 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
+    if (page === 'wardrobe') setToast('');
   }, [page, onboarding]);
 
   useEffect(() => {
@@ -143,12 +145,20 @@ export default function App() {
     return () => audioRef.current?.stop();
   }, [snapshot?.settings]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!loaded || !snapshot || !saveAllowed) return undefined;
-    const timer = window.setTimeout(() => {
+    const persist = () => {
       saveGame(snapshot).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
         .catch((error) => { setStorageHealth(getStorageHealth()); setSaveMessage(error.message); });
-    }, 300);
+    };
+    // Commit purchases and wardrobe changes before a timer tick can cancel them.
+    const previous = lastSnapshotRef.current;
+    lastSnapshotRef.current = snapshot;
+    if (previous && (previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.activePetId !== snapshot.activePetId)) {
+      persist();
+      return;
+    }
+    const timer = window.setTimeout(persist, 300);
     return () => window.clearTimeout(timer);
   }, [snapshot, loaded, saveAllowed]);
 
@@ -506,21 +516,9 @@ export default function App() {
     notify(item.zh + ' 已加入收藏！');
   };
   const equip = (item) => {
-    if (!activePet) return;
-    if (item.category !== 'dress' || !snapshot.inventory.items.includes(item.id)) {
-      notify('先在商店购买这件装扮。');
-      return;
-    }
-    updateSnapshot((current) => {
-      if (!current.inventory.items.includes(item.id)) return current;
-      return {
-        ...current,
-        pets: current.pets.map((pet) => pet.id === activePet.id
-          ? choosePetCosmetic(pet, item.id)
-          : pet),
-      };
-    });
-    notify(item.zh + ' 已穿戴。');
+    if (!activePet || (item && !snapshot.inventory.items.includes(item.id))) return;
+    updatePet(activePet.id, (pet) => item ? choosePetCosmetic(pet, item.id) : removePetCosmetic(pet));
+    if (item) play(item.name);
   };
   const toggleSetting = (key, value) => updateSnapshot((current) => {
     if (key === 'selectedTextbookCandidate') {
@@ -576,8 +574,10 @@ export default function App() {
     <main className="main-area">
       {page !== 'home' && !activity && !care && !dialogue && <div className={'page-world-scene scene-' + page} aria-hidden="true"><IslandSceneCanvas className="page-world-canvas" variant={page === 'learn' ? 'learn' : page === 'shop' ? 'shop' : page === 'wardrobe' ? 'wardrobe' : page === 'collection' ? 'plaza' : 'room'} /></div>}
       {!onboarding && <header className="topbar">
+        {page === 'wardrobe' ? <h1 className="wardrobe-heading">小伙伴衣柜</h1> : <>
         <div className="mobile-brand"><span>🐾</span><strong>萌宠乐园</strong></div>
         <div className="course-status"><span className="status-dot" />学前听说 <span className="demo-pill">演示课程</span></div>
+        </>}
         <div className="top-actions">
           <button className="coin-pill" aria-label={'商店，' + snapshot.wallet.coins + ' 金币'} onClick={() => setPage('shop')}><img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}</button>
           <button className={'sound-toggle ' + (snapshot.settings.muted ? 'muted' : '')} aria-label={snapshot.settings.muted ? '打开声音' : '静音'} onClick={() => toggleSetting('muted', !snapshot.settings.muted)}><Icon name={snapshot.settings.muted ? 'pause' : 'speaker'} /></button>
@@ -587,7 +587,9 @@ export default function App() {
       {page === 'home' && <HomePage pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onGo={setPage} onParent={openParent} onSpeak={play} />}
       {page === 'learn' && <LearnPage progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
       {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} />}
-      {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} onEquip={equip} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
+      {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} settings={snapshot.settings}
+        onChange={equip} onSpeak={play}
+        onShop={() => { setShopCategory('dress'); setPage('shop'); }} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
       {page === 'collection' && <CollectionPage progress={snapshot.progress} filter={collectionFilter} setFilter={setCollectionFilter} onSpeak={(word) => play(word)} />}
       {page === 'parentGate' && <ParentGate answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => parentAnswer === '7' && setParentUnlocked(true)} unlocked={parentUnlocked} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
       {page === 'parents' && parentUnlocked && <ParentPage snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
@@ -598,7 +600,7 @@ export default function App() {
       <button className={page === 'parents' || page === 'parentGate' ? 'active' : ''} onClick={openParent}><Icon name="parents" size={21} /><span>家长</span></button>
     </nav>}
       {activity && <LessonOverlay activity={activity} lesson={lesson} question={question} questionCount={questions.length} settings={snapshot.settings} pet={activePet} onPlay={play} onBeginQuestions={beginQuestions} onAnswer={answerQuestion} onNext={nextQuestion} onClose={endActivity} onPause={pauseActivity} onResume={resumeActivity} onTeachNext={teachNextWord} onHint={() => { setLessonActivity((current) => ({ ...current, hinted: true })); play(question?.prompt.en, { rate: snapshot.settings.difficulty === 'beginner' ? 0.68 : 0.84 }); }} onToggleMute={() => toggleSetting('muted', !snapshot.settings.muted)} speaking={isSpeaking} />}
-    {care && <CareOverlay care={care} pet={activePet} settings={snapshot.settings} onPlay={play} onClose={() => setCare(null)} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.line)} />}
+    {care && <CareOverlay care={care} pet={activePet} settings={snapshot.settings} onPlay={play} onClose={() => setCare(null)} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.prompt)} />}
     {dialogue && <DialogueOverlay node={dialogue} pet={activePet} muted={snapshot.settings.muted} onPlay={play} onChoose={handleDialogue} onClose={() => { setDialogue(null); audioRef.current?.stop(); }} />}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;
@@ -741,12 +743,6 @@ function LearnPage({ progress, onStartLesson, onResumeLesson, onReview }) {
 function ShopPage({ coins, inventory, pets, category, setCategory, onBuy }) {
   const tabs = [['all', '全部'], ['dress', '装扮'], ['toy', '玩具'], ['room', '房间'], ['pet', '新伙伴']];
   return <div className="page shop-page"><div className="page-heading"><div><div className="eyebrow">A LITTLE SOMETHING FOR YOUR FRIEND <span /></div><h1>小小商店</h1><p>用学习得到的金币，为宠物屋挑一件喜欢的东西。</p></div><div className="shop-balance"><img src={assetUrl('coin')} alt="" /><strong>{coins}</strong><span>金币</span></div></div><div className="shop-tabs">{tabs.map(([id, label]) => <button key={id} className={category === id ? 'active' : ''} onClick={() => setCategory(id)}>{label}</button>)}</div><div className="shop-grid">{SHOP_ITEMS.filter((item) => category === 'all' || item.category === category).map((item, index) => { const owned = inventory.includes(item.id) || item.category === 'pet' && pets.some((pet) => pet.species === item.petSpecies); return <article key={item.id} className={'shop-item shop-item-' + (index % 4)}><div className="shop-item-art">{item.category === 'pet' ? <PetImage pet={{ species: item.petSpecies }} state="happy" /> : <img src={assetUrl(item.assetKey)} alt="" />}<span className="item-shine">✦</span></div><div className="shop-item-copy"><span>{item.category === 'pet' ? 'NEW FRIEND' : item.category.toUpperCase()}</span><h3>{item.zh}</h3><p>{item.name}</p><button disabled={owned} onClick={() => onBuy(item)}>{owned ? '已经拥有' : <><img src={assetUrl('coin')} alt="" />{item.price} · 选一个</>}</button></div></article>; })}</div><div className="shop-note"><span>🌼</span><p>基础食物、清洁和玩具可以免费使用。金币来自学习与照护小任务。</p></div></div>;
-}
-
-function WardrobePage({ pet, pets, inventory, onEquip, onSwitchPet }) {
-  const owned = SHOP_ITEMS.filter((item) => item.category === 'dress' && inventory.includes(item.id));
-  const equipped = getEquippedCosmetic(pet)?.id;
-  return <div className="page wardrobe-page"><div className="page-heading"><div><div className="eyebrow">A SOFT LITTLE STYLE <span /></div><h1>小伙伴衣柜</h1><p>试试帽子和颜色，找到一起喜欢的搭配。</p></div></div><div className="wardrobe-layout"><section className="wardrobe-preview"><div className="wardrobe-mirror"><span className="mirror-spark">✦</span><PetPortrait pet={pet} state="happy" className="wardrobe-pet" /><span className="mirror-stand" /></div><div className="wardrobe-name"><strong>{pet?.name}</strong><span>正在照镜子</span></div><div className="pet-selector">{pets.map((item) => <button key={item.id} className={item.id === pet?.id ? 'selected' : ''} aria-pressed={item.id === pet?.id} onClick={() => onSwitchPet(item.id)}><PetPortrait pet={item} state="idle" />{item.name}</button>)}</div></section><section className="wardrobe-items"><div className="wardrobe-title"><span>OWNED ITEMS</span><h2>一起试一试</h2></div>{owned.length ? owned.map((item) => <button className={'wardrobe-item ' + (equipped === item.id ? 'equipped' : '')} key={item.id} aria-pressed={equipped === item.id} onClick={() => onEquip(item)}><img src={assetUrl(item.assetKey)} alt="" /><div><strong>{item.zh}</strong><small>{item.name}</small></div><span>{equipped === item.id ? '正在穿戴 ✓' : '穿上 →'}</span></button>) : <div className="empty-wardrobe"><div>🧢</div><h3>衣柜里还没有新衣服</h3><p>完成英语小课堂，来商店挑第一顶帽子吧。</p><span>基础搭配可以在宠物屋预览</span></div>}</section></div></div>;
 }
 
 function CollectionPage({ progress, filter, setFilter, onSpeak }) {

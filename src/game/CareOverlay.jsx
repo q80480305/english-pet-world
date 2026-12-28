@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
 import { IslandSceneCanvas } from './IslandSceneCanvas.jsx';
+import { PET_COSMETICS } from './petSystem.js';
 import { PetPortrait } from './PetPortrait.jsx';
 import './careScene.css';
 
@@ -15,7 +16,7 @@ const ACTION_COPY = {
 };
 
 function Pet({ pet, state, className = '' }) {
-  return <PetPortrait pet={pet} state={state || 'idle'} className={className} label={pet?.name || '宠物伙伴'} />;
+  return <PetPortrait alignBottom pet={pet} state={state || 'idle'} className={className} label={pet?.name || '宠物伙伴'} />;
 }
 
 function SceneBackdrop({ action }) {
@@ -71,7 +72,7 @@ function QuestionStage({ care, pet, item, onClose, onPlay, onRepeat, onAnswer, s
     <SceneBackdrop action={item.action} />
     <StageHeader title={copy.title} onClose={onClose} step="听一听，选一选" />
     <main className="care-scene-layout care-scene-question-layout">
-      <PetArea pet={pet} state={copy.petState} line={item.line} zh={settings.chineseHints ? item.zh : ''} onRepeat={onRepeat} muted={settings.muted} />
+      <PetArea pet={pet} state={copy.petState} line={item.line} zh={settings.chineseHints ? item.zh : ''} onRepeat={() => onPlay(item.line)} muted={settings.muted} />
       <section className="care-scene-choice-panel" aria-label={item.prompt}>
         <div className="care-scene-panel-heading"><span className="care-scene-mini-icon">{copy.emoji}</span><div><span className="care-scene-eyebrow">YOUR TURN</span><h1>{item.prompt}</h1><p>{settings.chineseHints ? '听听小伙伴的话，帮帮它吧。' : 'Listen and help your pet.'}</p></div></div>
         <button type="button" className="care-scene-play-prompt" onClick={onRepeat}><img src={assetUrl('icon.speaker')} alt="" />{settings.muted ? '看提示' : '再听一次'}</button>
@@ -93,6 +94,10 @@ function ActionStage({ care, pet, item, onClose, onPlay, onFinish, settings, onP
   const [selected, setSelected] = useState(false);
   const [placed, setPlaced] = useState(false);
   useEffect(() => { setSelected(false); setPlaced(false); }, [item.id, care.stage]);
+  const trial = placed && item.action === 'dress'
+    ? PET_COSMETICS.find((entry) => entry.assetKey === item.correctAssetKey)
+    : null;
+  const previewPet = trial ? { ...pet, equippedCosmetics: [trial.id] } : pet;
   const placeItem = () => {
     if (!selected || placed) return;
     setPlaced(true);
@@ -100,6 +105,7 @@ function ActionStage({ care, pet, item, onClose, onPlay, onFinish, settings, onP
   };
   const handleDrop = (event) => {
     event.preventDefault();
+    if (event.dataTransfer.getData('text/plain') !== item.correctAssetKey) return;
     setSelected(true);
     if (!placed) {
       setPlaced(true);
@@ -110,7 +116,7 @@ function ActionStage({ care, pet, item, onClose, onPlay, onFinish, settings, onP
     <SceneBackdrop action={item.action} />
     <StageHeader title={copy.title} onClose={onClose} step="一起完成照护" />
     <main className="care-scene-layout care-scene-action-layout">
-      <PetArea pet={pet} state={placed ? copy.petState : 'happy'} line={placed ? item.response : item.actionPrompt} zh={settings.chineseHints ? (placed ? '做得真棒！' : '把物品放到小伙伴身边。') : ''} onRepeat={() => onPlay(item.actionPrompt)} muted={settings.muted} />
+      <PetArea pet={previewPet} state={placed ? copy.petState : 'happy'} line={placed ? item.response : item.actionPrompt} zh={settings.chineseHints ? (placed ? (trial ? '试戴成功！' : '做得真棒！') : '把物品放到小伙伴身边。') : ''} onRepeat={() => onPlay(placed ? item.response : item.actionPrompt)} muted={settings.muted} />
       <section className="care-scene-action-panel" aria-label="完成照护互动">
         <div className="care-scene-panel-heading"><span className="care-scene-mini-icon">{copy.emoji}</span><div><span className="care-scene-eyebrow">LET’S DO IT</span><h1>{placed ? 'Great job!' : item.actionPrompt}</h1><p>{settings.chineseHints ? (placed ? '小伙伴很开心。' : '点一下物品，再点目标位置。') : (placed ? 'Your pet is happy!' : 'Tap an item, then tap the target.')}</p></div></div>
         <div className="care-scene-action-playfield">

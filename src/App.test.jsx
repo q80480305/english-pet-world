@@ -168,6 +168,16 @@ describe('game entry and lesson loop', () => {
     expect(blueItem.getAttribute('aria-pressed')).toBe('true');
     expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('data-asset-key')).toBe('blue-hat');
 
+    expect((await loadGame()).pets[0].equippedCosmetics).toEqual(['hat-blue']);
+    await click(blueItem);
+    expect(blueItem.getAttribute('aria-pressed')).toBe('false');
+    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')).toBeNull();
+    expect((await loadGame()).pets[0].equippedCosmetics).toEqual([]);
+
+    await click(blueItem);
+    expect(blueItem.getAttribute('aria-pressed')).toBe('true');
+    expect(container.querySelector('.wardrobe-pet .pet-portrait-accessory')?.getAttribute('data-asset-key')).toBe('blue-hat');
+
     await click(buttonWithText(container, '小商店'));
     const redCard = [...container.querySelectorAll('.shop-item')].find((card) => card.querySelector('h3')?.textContent.includes('红色帽子'));
     await click(buttonWithText(redCard, '选一个'));

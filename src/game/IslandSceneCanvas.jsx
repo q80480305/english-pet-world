@@ -13,7 +13,7 @@ const BACKDROP_BY_VARIANT = {
   room: 'room', 'care-play': 'room',
   'care-feed': 'kitchen', 'care-groom': 'bath',
   learn: 'classroom', reward: 'classroom',
-  shop: 'market', wardrobe: 'closet',
+  shop: 'market', wardrobe: 'closet', 'care-dress': 'closet',
 };
 const backdropName = (variant) => BACKDROP_BY_VARIANT[variant] || 'room';
 const backdropUrl = (name) => `${import.meta.env.BASE_URL}assets/world/${name}.webp`;
