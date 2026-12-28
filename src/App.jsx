@@ -611,6 +611,13 @@ export default function App() {
 }
 
 function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStart, onAdopt, onParent, onSpeak, sceneStyle }) {
+  if (onboarding === 'welcome') {
+    for (const pet of Object.values(PET_SPECIES)) {
+      const pose = selectedSpecies === pet.id ? 'happy' : 'idle';
+      preload(petSpriteAsset(pet.id, pose), { as: 'image', fetchPriority: 'low' });
+    }
+  }
+
   return (
     <div className="welcome-screen" style={sceneStyle}>
       <IslandSceneCanvas className="welcome-scene-layer" species={selectedSpecies} state="happy" label="海岛乐园和萌宠" />
@@ -650,6 +657,7 @@ function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStar
             {Object.values(PET_SPECIES).map((pet) => (
               <button
                 key={pet.id}
+                aria-pressed={selectedSpecies === pet.id}
                 className={'species-card ' + (selectedSpecies === pet.id ? 'selected' : '')}
                 onClick={() => {
                   setSelectedSpecies(pet.id);
