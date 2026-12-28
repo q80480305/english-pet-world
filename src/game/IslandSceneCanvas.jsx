@@ -664,6 +664,10 @@ export function IslandSceneCanvas({ species = 'puppy', state = 'idle', className
   }, [variant]);
   const accessibleLabel = label || (speciesNames[species] || '宠物伙伴') + '在海岛乐园里';
   const backdrop = backdropName(variant);
-  const style = { backgroundImage: 'url("' + backdropUrl(backdrop) + '")', backgroundSize: 'cover', backgroundPosition: 'center' };
+  const style = {
+    backgroundImage: backdrop === 'cove' ? 'url("' + backdropUrl(backdrop) + '")' : 'none',
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+  };
   return <div ref={hostRef} className={'island-scene-canvas ' + className} style={style} role="img" aria-label={accessibleLabel} />;
 }
