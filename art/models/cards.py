@@ -19,10 +19,16 @@ def bed():
     block("Pillow", (0.553, 0, 0.963), (0.468, 0.911, 0.216), milk, 0.102)
     block("Eiderdown", (-0.337, 0, 0.811), (1.282, 1.244, 0.356), blue, 0.154)
     block("Turnover", (0.164, 0, 0.925), (0.248, 1.261, 0.201), mint, 0.088)
-    # Fold lines and piping keep the bedding readable at 48px.
-    for x in (-0.62, -0.19, 0.24):
-        line("Quilt fold", [(x, -0.59, 0.84), (x + 0.05, -0.61, 0.89)], 0.012, lake)
-    line("Pillow piping", [(-0.66, -0.47, 1.04), (-0.45, -0.51, 1.06), (-0.25, -0.48, 1.04)], 0.012, wood)
+    for x in (-.74, -.46, -.18):
+        line("Quilted channel", [(x, -.62, .78), (x, -.61, .89), (x, -.54, .965), (x, -.44, .99),
+                                  (x, .44, .99), (x, .54, .965), (x, .61, .89), (x, .62, .78)], .009, mint)
+    for side in (-1, 1):
+        line("Pillow welt", [(.32, side*.34, .963), (.36, side*.44, .963), (.72, side*.44, .963),
+                             (.78, side*.34, .963)], .012, mint)
+        line("Mattress cord", [(.29, side*.566, .754), (.81, side*.566, .754)], .011, lake)
+        block("Headboard stile", (.881, side*.547, .94), (.192, .142, 1.24), bark, .041)
+        oval("Rail dowel", (.828, side*.578, .54), (.043, .012, .043), bark)
+    block("Headboard cap", (.888, 0, 1.526), (.226, 1.29, .091), wood, .04)
     for x in (-0.828, 0.828):
         for y in (-0.476, 0.476):
             block("Foot", (x, y, 0.309), (0.146, 0.146, 0.426), bark, 0.049)
@@ -31,8 +37,11 @@ def bed():
 def furniture(chair):
     w = 0.546 if chair else 0.921
     for s in [-1, 1]:
+        block("Apron", (0, .417*s, .793), (w*1.9, .084, .186), wood, .02)
+        block("Side rail", (w*.83*s, 0, .793), (.084, .84, .16), wood, .02)
+        block("Foot stretcher", (w*.83*s, 0, .34), (.073, .82, .072), wood, .023)
         for t in [-1, 1]:
-            block("Apron", (0, 0.417 * t, 0.793), (w * 1.9, 0.084, 0.186), wood, 0.02)
+            oval("Apron peg", (w*.83*s, .496*t, .79), (.031, .012, .031), wood)
             block(
                 "Leg",
                 (w * 0.83 * s, 0.427 * t, 0.475),
@@ -137,9 +146,17 @@ def wardrobe():
 def person(girl, x=0, z=1.296, r=0.618):
     scale = r / 0.618
     skin = material("Peach", "f5bb85", 0.684)
+    warm_skin = material("Warm skin", "eaa676", 0.73)
+    skin_shadow = material("Skin shadow", "d98b6c", 0.77)
     hair = bark if girl else material("Chestnut", "5d3130", 0.68)
+    # A separate neck, jaw plane and chin stop the person from reading as a
+    # single head sphere.  These forms sit behind the face and sweater collar,
+    # so the silhouette stays compact at the 48px card size.
+    oval("Neck", (x, -0.03 * r, z - 0.56 * r), (0.215 * r, 0.23 * r, 0.31 * r), skin)
     oval("Hair", (x, 0, z + 0.109 * r), (r * 1.025, 0.79 * r, 1.057 * r), hair)
     oval("Cheeks", (x, -0.289 * r, z), (r * 0.934, 0.771 * r, r * 0.95), skin)
+    oval("Jaw plane", (x, -0.42 * r, z - 0.25 * r), (0.68 * r, 0.33 * r, 0.31 * r), skin_shadow)
+    oval("Chin", (x, -0.74 * r, z - 0.344 * r), (0.235 * r, 0.072 * r, 0.115 * r), warm_skin)
     for s in [-1, 1]:
         oval("Ear", (x + s * r * 0.923, -0.373 * r, z - 0.059 * r), (0.172 * r, 0.164 * r, 0.209 * r), skin)
         oval("Inner ear", (x + s * r * 0.923, -0.464 * r, z - 0.054 * r), (0.082 * r, 0.028 * r, 0.111 * r), pink)
@@ -150,9 +167,11 @@ def person(girl, x=0, z=1.296, r=0.618):
         oval("Reflection", (x + s * r * 0.336 - 0.023 * r, -1.081 * r, z + 0.048 * r), (0.032 * r,) * 3, milk)
         oval("Blush", (x + s * r * 0.563, -0.919 * r, z - 0.209 * r), (0.116 * r, 0.04 * r, 0.059 * r), pink)
         line("Upper eyelid", [(x + s * r * 0.25, -1.005 * r, z + 0.126 * r), (x + s * r * 0.336, -1.047 * r, z + 0.151 * r), (x + s * r * 0.422, -1.005 * r, z + 0.126 * r)], 0.017 * r, hair)
+        line("Lower eyelid", [(x + s * r * 0.255, -1.066 * r, z - 0.087 * r), (x + s * r * 0.336, -1.089 * r, z - 0.111 * r), (x + s * r * 0.417, -1.066 * r, z - 0.087 * r)], 0.010 * r, warm_skin)
         line("Brow", [(x + s * r * 0.22, -0.921 * r, z + 0.206 * r), (x + s * r * 0.43, -0.904 * r, z + 0.225 * r)], 0.021 * r, hair)
-    oval("Nose bridge", (x, -0.999 * r, z - 0.123 * r), (0.077 * r, 0.044 * r, 0.095 * r), material("Warm skin", "eaa676", 0.73))
+    oval("Nose bridge", (x, -0.999 * r, z - 0.123 * r), (0.077 * r, 0.044 * r, 0.095 * r), warm_skin)
     oval("Nose tip", (x, -1.027 * r, z - 0.162 * r), (0.069 * r, 0.033 * r, 0.047 * r), material("Nose rose", "c98267", 0.59))
+    line("Nostril shadow", [(x - 0.036 * r, -1.061 * r, z - 0.178 * r), (x, -1.073 * r, z - 0.191 * r), (x + 0.036 * r, -1.061 * r, z - 0.178 * r)], 0.009 * r, skin_shadow)
     for j in range(4):
         oval(
             "Forelock",
@@ -190,6 +209,9 @@ def person(girl, x=0, z=1.296, r=0.618):
     ring(x, -0.11, z - 0.43 * r, 0.19 * r, 0.018, milk, 0.72)
     line("Sweater shoulder seam", [(x - 0.63 * r, -0.36, z - 0.44 * r), (x, -0.43, z - 0.57 * r), (x + 0.63 * r, -0.36, z - 0.44 * r)], 0.014, material("Thread", "f6cf72", 0.76))
     line("Sweater hem", [(x - 0.52 * r, -0.43, z - 0.83 * r), (x + 0.52 * r, -0.43, z - 0.83 * r)], 0.018, top)
+    line("Sweater center seam", [(x, -0.47, z - 0.59 * r), (x, -0.48, z - 0.82 * r)], 0.010, material("Knit shadow", "b83b56" if girl else "1b6ea7", 0.78))
+    for seam_z in (0.66, 0.73, 0.80):
+        line("Sweater rib", [(x - 0.39 * r, -0.46, z - seam_z * r), (x + 0.39 * r, -0.46, z - seam_z * r)], 0.006, milk)
     for s in (-1, 1):
         leg_x = x + s * 0.25 * r
         trousers = material("Rose trousers", "bd5465", 0.68) if girl else navy
@@ -207,8 +229,12 @@ def person(girl, x=0, z=1.296, r=0.618):
             sweep(
                 "Sleeve", [(x + s * 0.327 * scale, 0, base_z + 0.633 * scale), (x + s * 0.774 * scale, -0.211 * scale, base_z + 0.486 * scale), end], [0.141 * scale, 0.134 * scale, 0.107 * scale], top
             )
+            # A turned cuff and a wrist transition make the sleeve attach to the
+            # palm instead of ending as a rounded tube.
+            line("Sleeve cuff", [(end[0] - s * 0.065 * scale, -0.33 * scale, end[2] - 0.04 * scale), (end[0] + s * 0.055 * scale, -0.33 * scale, end[2] - 0.075 * scale)], 0.017 * scale, material("Cuff stitch", "f6cf72", 0.76))
             oval("Palm", end, (0.125 * scale, 0.104 * scale, 0.156 * scale), skin, (0, -0.25 if key == "wave" else 0, s * 0.12 if key == "goodbye" else 0))
             if raised:
+                oval("Palm pad", (end[0] - s * 0.013 * scale, -0.355 * scale, end[2] - 0.033 * scale), (0.075 * scale, 0.026 * scale, 0.066 * scale), warm_skin)
                 for j in range(4):
                     oval(
                         "Finger",
@@ -216,6 +242,8 @@ def person(girl, x=0, z=1.296, r=0.618):
                         (0.031 * scale, 0.049 * scale, (0.096 if key != "goodbye" else 0.068) * scale),
                         skin,
                     )
+                    oval("Finger joint", (end[0] + (j - 1.5) * 0.051 * scale, -0.349 * scale, hand_z + 0.093 * scale), (0.017 * scale, 0.012 * scale, 0.014 * scale), skin_shadow)
+                oval("Thumb", (end[0] - s * 0.089 * scale, -0.336 * scale, hand_z + 0.008 * scale), (0.042 * scale, 0.035 * scale, 0.064 * scale), skin)
                 line("Palm crease", [(end[0] - 0.05 * scale, -0.35 * scale, end[2] - 0.025 * scale), (end[0] + 0.05 * scale, -0.35 * scale, end[2] - 0.025 * scale)], 0.009 * scale, material("Skin crease", "cc7c5f", 0.8))
         badge(x, -0.322 * scale, 0.439 * scale, 0.144 * scale, sun)
     if key == "teacher":
@@ -261,7 +289,18 @@ def person(girl, x=0, z=1.296, r=0.618):
 def hands():
     for s in [-1, 1]:
         x = s * 0.363
+        # Forearms, cuffs and palms are separate volumes.  The cuff seam and
+        # knuckle landmarks keep the hand study readable instead of a pair of
+        # floating orange mitts.
+        sweep(
+            "Forearm",
+            [(s * 0.62, 0, 0.39), (s * 0.54, -0.01, 0.55), (x, 0, 0.72)],
+            [0.18, 0.17, 0.16],
+            blue,
+            flatten=0.86,
+        )
         oval("Palm", (x, 0, 0.793), (0.343, 0.157, 0.458), wood, (0, s * 0.35, 0))
+        oval("Palm pad", (x - s * 0.01, -0.172, 0.79), (0.19, 0.035, 0.20), material("Palm warm", "d98b6c", 0.77))
         for j in range(4):
             oval(
                 "Finger",
@@ -270,9 +309,11 @@ def hands():
                 wood,
                 (0, -s * 0.19, 0),
             )
+            oval("Finger joint", (s * (0.125 + j * 0.136), -0.155, 1.12), (0.038, 0.022, 0.034), material("Knuckle warm", "c98361", 0.8))
         oval("Thumb", (s * 0.15, -0.115, 0.802), (0.131, 0.129, 0.269), wood, (0, s * 0.673, 0))
         block("Cuff", (s * 0.551, 0, 0.436), (0.51, 0.342, 0.222), blue, 0.075, (0, s * 0.383, 0))
         line("Cuff seam", [(s * 0.40, -0.19, 0.38), (s * 0.70, -0.19, 0.38)], 0.012, milk)
+        line("Wrist seam", [(s * 0.40, -0.17, 0.59), (s * 0.44, -0.18, 0.69)], 0.010, milk)
         for j in range(3):
             oval("Knuckle", (s * (0.06 + j * 0.20), -0.15, 1.13), (0.045, 0.03, 0.045), material("Palm warm", "c98361", 0.8))
     if key == "clap":

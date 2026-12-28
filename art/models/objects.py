@@ -33,6 +33,7 @@ wood = material("Ash", "dc9354", 0.69)
 bark = material("Walnut", "874424", 0.73)
 leaf = material("Fresh leaf", "73bb40", 0.62)
 cream = material("Vanilla", "ffe497", 0.58)
+terry = material("Terry loop", "b8ebe4", 0.93, velvet=0.08)
 
 
 def ring(x, y, z, r, thickness, mat, depth=1):
@@ -272,6 +273,16 @@ def towel():
                     0.007,
                     milk,
                 )
+        # A few grouped loops at the fold face make the towel read as terry cloth
+        # without filling the surface with noisy texture.
+        for j in range(4):
+            x = -0.58 + j * 0.38
+            line(
+                "Terry fold loop",
+                [(x, -0.628, z + 0.113), (x + 0.065, -0.63, z + 0.137), (x + 0.13, -0.628, z + 0.113)],
+                0.006,
+                terry,
+            )
     shade("Linen contact", (0, 0, 0.16), (1.18, 0.795), 0.34)
 
 
@@ -367,6 +378,15 @@ def charm(key):
             0.019,
             milk,
         )
+        for i in range(8):
+            a = i * pi / 4 + pi / 8
+            line(
+                "Sun radial relief",
+                [(0.105 * sin(a), -0.271, 1 + 0.105 * cos(a)),
+                 (0.398 * sin(a), -0.255, 1 + 0.398 * cos(a))],
+                0.006,
+                cream,
+            )
         face_disc("Halo", (0, 0, 1), 0.586, 0.133, red)
         oval("Sunlight", (0, -0.09, 1), (0.56, 0.244, 0.56), sun)
     else:
@@ -399,6 +419,7 @@ def charm(key):
 
 
 def bow():
+    satin = material("Ribbon satin highlight", "ffb1bd", 0.32, velvet=0.12)
     for side in [-1, 1]:
         sweep(
             "Ribbon end",
@@ -426,6 +447,12 @@ def bow():
             [(0.16 * side, -0.157, 0.95), (0.442 * side, -0.263, 1.032), (0.669 * side, -0.225, 1.114)],
             0.013,
             red,
+        )
+        line(
+            "Satin fold highlight",
+            [(0.23 * side, -0.42, 1.01), (0.49 * side, -0.39, 1.08), (0.72 * side, -0.25, 1.12)],
+            0.009,
+            satin,
         )
     block("Knotted band", (0, -0.076, 0.939), (0.418, 0.581, 0.515), red, 0.16)
 
@@ -498,6 +525,13 @@ def fish():
                 0.009,
                 sun,
             )
+        line(
+            "Fin membrane fold",
+            [(0.12, 0.34 * side, 0.83), (0.23, 0.35 * side, 0.84 + 0.07 * side),
+             (0.33, 0.35 * side, 0.83 + 0.11 * side)],
+            0.007,
+            milk,
+        )
     line(
         "Gill cover",
         [(-0.349, -0.279, 1.147), (-0.299, -0.302, 0.982), (-0.389, -0.273, 0.793)],
