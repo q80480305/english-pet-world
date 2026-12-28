@@ -174,13 +174,6 @@ function drawDock(graphics, Phaser) {
   }
 }
 
-function addChildCompanion(scene) {
-  if (!scene.textures.exists('companion')) return;
-  const shadow = scene.add.ellipse(-10, 1, 141, 20, 0x75421f, .18);
-  const portrait = scene.add.image(0, 0, 'companion').setOrigin(.5, 341 / 360).setDisplaySize(234, 324);
-  scene.companion = scene.add.container(655, 710, [shadow, portrait]).setDepth(-2);
-}
-
 function addGarden(scene, Phaser) {
   const garden = scene.add.graphics().setDepth(-10);
   drawTree(garden, 369, 485, 1.08);
@@ -200,7 +193,6 @@ function addGarden(scene, Phaser) {
   drawLighthouse(garden, Phaser, 1210, 430);
   drawFountain(garden, 829, 499);
   drawDock(garden, Phaser);
-  addChildCompanion(scene);
 
   const grasses = scene.add.graphics().setDepth(-6);
   for (let i = 0; i < 200; i += 1) {
@@ -515,7 +507,6 @@ function createIslandScene(Phaser, variant) {
       // generated locally, so a missing optional webp never blocks startup.
       if (name === 'cove') {
         this.load.image('world-cove', backdropUrl(name));
-        if (variant === 'home' || variant === 'plaza') this.load.image('companion', backdropUrl('companion'));
       }
     }
     create() {
@@ -523,10 +514,6 @@ function createIslandScene(Phaser, variant) {
       const externalKey = 'world-' + name;
       if (this.textures.exists(externalKey)) {
         paintBackdrop(this, externalKey, variant);
-        // Keep a foreground companion over the supplied cove illustration.
-        // The reference scene pairs the child with the pet, so the island
-        // should still feel inhabited when the optional background is used.
-        if (variant === 'home' || variant === 'plaza') addChildCompanion(this);
       }
       else if (name !== 'cove') {
         const generatedKey = drawRoomBackdropCanvas(this, variant);
@@ -612,14 +599,6 @@ function createIslandScene(Phaser, variant) {
       const width = size?.width || this.scale.width;
       const height = size?.height || this.scale.height;
       const zoom = Math.max(width / WORLD_WIDTH, height / WORLD_HEIGHT);
-      if (this.companion) {
-        // Keep the raised hand inside the left quarter of the cropped mobile scene.
-        const visibleWidth = width / zoom;
-        const compact = width <= 760 || visibleWidth < 1280;
-        const x = compact ? WORLD_WIDTH / 2 - visibleWidth * .385 : 626;
-        const scale = compact ? Math.min(.78, visibleWidth * .19 / 234) : 1;
-        this.companion.setPosition(x, 710).setScale(scale);
-      }
       this.cameras.main.setZoom(zoom).centerOn(WORLD_WIDTH / 2, variant === 'learn' || variant === 'care' || variant.startsWith('care-') || variant === 'wardrobe' || variant === 'room' ? 490 : 540);
     }
   };
