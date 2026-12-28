@@ -8,8 +8,8 @@ const HAT_FIT = {
   cat: [132, 55, 105],
   rabbit: [132, 94, 94],
   hamster: [132, 55, 112],
-  turtle: [132, 62, 128],
-  bird: [132, 59, 114],
+  turtle: [134, 71, 134],
+  bird: [134, 68, 125],
 };
 
 export function PetPortrait({ pet, state, className = '', label, alignBottom = false }) {
@@ -35,7 +35,7 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
         >
           {/* Keep the brim's underside tangent to the forehead and preserve the rendered cap proportions. */}
           <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${size / 352}) translate(-186 -276)`}>
-            <path className="pet-hat-contact-shadow" d="M63 257 Q179 265 307 269 Q245 311 63 257Z" />
+            <path className="pet-hat-contact-shadow" d="M75 251 Q179 270 298 259 Q204 327 75 251Z" />
             <image href={assetUrl(cosmetic.assetKey)} width="352" height="352" />
           </g>
         </svg>
