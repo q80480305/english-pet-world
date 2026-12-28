@@ -243,7 +243,33 @@ def soap():
 
 
 def towel():
-    for i, color in enumerate([blue, milk, mint]):
+    towel_colors = [
+        material("Terry blue", "288ada", 0.96, velvet=0.12),
+        material("Terry cream", "fff3d9", 0.96, velvet=0.1),
+        material("Terry mint", "65e3ca", 0.96, velvet=0.12),
+    ]
+    for i, color in enumerate(towel_colors):
+        nodes, links = color.node_tree.nodes, color.node_tree.links
+        coords = nodes.new("ShaderNodeTexCoord")
+        warp = nodes.new("ShaderNodeTexWave")
+        weft = nodes.new("ShaderNodeTexWave")
+        warp.wave_type = weft.wave_type = "BANDS"
+        warp.bands_direction = "X"
+        weft.bands_direction = "Y"
+        warp.inputs["Scale"].default_value = 120
+        weft.inputs["Scale"].default_value = 148
+        weave = nodes.new("ShaderNodeMath")
+        weave.operation = "MULTIPLY"
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.055
+        bump.inputs["Distance"].default_value = 0.012
+        shader = nodes.get("Principled BSDF")
+        links.new(coords.outputs["Generated"], warp.inputs["Vector"])
+        links.new(coords.outputs["Generated"], weft.inputs["Vector"])
+        links.new(warp.outputs["Color"], weave.inputs[0])
+        links.new(weft.outputs["Color"], weave.inputs[1])
+        links.new(weave.outputs["Value"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], shader.inputs["Normal"])
         z = 0.356 + i * 0.342
         block("Folded terry", (0, 0, z), (1.91, 1.237, 0.368), color, 0.166)
         for j in range(16):
