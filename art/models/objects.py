@@ -270,46 +270,35 @@ def towel():
         links.new(weft.outputs["Color"], weave.inputs[1])
         links.new(weave.outputs["Value"], bump.inputs["Height"])
         links.new(bump.outputs["Normal"], shader.inputs["Normal"])
-        z = 0.356 + i * 0.342
-        block("Folded terry", (0, 0, z), (1.91, 1.237, 0.368), color, 0.166)
-        for j in range(16):
-            x = -0.42 + 0.056 * j
-            line(
-                "Edge loop",
-                [(x, -0.603, z - 0.072), (x - 0.011, -0.621, z - 0.053), (x, -0.617, z - 0.031)],
-                0.007,
-                color,
-            )
-        line("Hem", [(-0.74, -0.626, z), (0.736, -0.626, z)], 0.014, lake)
-        for side in [-1, 1]:
-            x = side * 0.566
-            line(
-                "Woven stripe",
-                [(x, -0.628, z - 0.046), (x, -0.59, z + 0.128), (x, -0.48, z + 0.183), (x, 0.48, z + 0.183)],
-                0.025,
-                sun,
-            )
+        z = .308 + i * .342
+        # Cross-section follows the lower layer into the front fold and back over the top.
+        def fold(u, v):
+            x = (v - .5) * 1.79
+            if u < .4:
+                y, height = .54 - 2.52 * u, -.086
+            elif u <= .6:
+                angle = (u - .4) * 5 * pi
+                y, height = -.468 - .119 * sin(angle), -.086 * cos(angle)
+            else:
+                y, height = -.468 + 2.46 * (u - .6), .086
+            relief = .024 * sin(6 * x + i) * cos(y * 3) - .035 * (2 * v - 1) ** 6
+            return x + .037 * (i - 1), y + .037 * sin(4 * x + i), z + height + relief
 
-        for side in (-1, 1):
-            for j in range(10):
-                x = side * (0.136 + j * 0.068)
-                line(
-                    "Fold stitching",
-                    [(x, -0.61, z + 0.073), (x + side * 0.043, -0.61, z + 0.073)],
-                    0.007,
-                    milk,
-                )
-        # A few grouped loops at the fold face make the towel read as terry cloth
-        # without filling the surface with noisy texture.
-        for j in range(4):
-            x = -0.58 + j * 0.38
-            line(
-                "Terry fold loop",
-                [(x, -0.628, z + 0.113), (x + 0.065, -0.63, z + 0.137), (x + 0.13, -0.628, z + 0.113)],
-                0.006,
-                terry,
-            )
-    shade("Linen contact", (0, 0, 0.16), (1.18, 0.795), 0.34)
+        cloth = grid("Doubled terry", 100, 48, fold, color)
+        shell = cloth.modifiers.new("Terry pile", "SOLIDIFY")
+        shell.thickness = .154
+        shell.offset = 0
+        bevel = cloth.modifiers.new("Soft selvedge", "BEVEL")
+        bevel.width = .055
+        bevel.segments = 5
+        for v in (.105, .143, .857, .895):
+            stripe = []
+            for j in range(81):
+                u = j / 80
+                x, y, h = fold(u, v)
+                angle = min(pi, max(0, (u - .4) * 5 * pi))
+                stripe.append((x, y - .076 * sin(angle), h - .076 * cos(angle)))
+            line("Woven border", stripe, .015 if v in (.105, .895) else .009, lake if i == 1 else milk)
 
 
 def pencil():
@@ -381,40 +370,28 @@ def charm(key):
             oval("Rim bead", (0.743 * sin(a), -0.177, 0.95 + 0.743 * cos(a)), (0.021,) * 3, milk)
         badge(0, -0.23, 0.95, 0.568, cream)
     elif key == "sun":
+        amber = material("Amber enamel", "ff8a16", .26)
+        honey = material("Honey glaze", "ffca26", .22)
         for i in range(12):
-            a = i * pi / 6
-            oval("Ray", (0.798 * sin(a), 0, 1 + 0.798 * cos(a)), (0.073, 0.081, 0.18), sun, (0, a, 0))
-            oval(
-                "Ray tip",
-                (0.868 * sin(a), -0.066, 1 + 0.868 * cos(a)),
-                (0.023, 0.019, 0.06),
-                cream,
-                (0, a, 0),
-            )
-        line(
-            "Inner corona",
-            [(0.59 * sin(a * pi / 32), -0.059, 1 + 0.59 * cos(a * pi / 32)) for a in range(64)],
-            0.021,
-            gold,
-            True,
-        )
-        line(
-            "Glaze reflection",
-            [(0.4 * sin(a * 0.052), -0.267, 1 + 0.4 * cos(a * 0.052)) for a in range(-19, -6)],
-            0.019,
-            milk,
-        )
-        for i in range(8):
-            a = i * pi / 4 + pi / 8
-            line(
-                "Sun radial relief",
-                [(0.105 * sin(a), -0.271, 1 + 0.105 * cos(a)),
-                 (0.398 * sin(a), -0.255, 1 + 0.398 * cos(a))],
-                0.006,
-                cream,
-            )
-        face_disc("Halo", (0, 0, 1), 0.586, 0.133, red)
-        oval("Sunlight", (0, -0.09, 1), (0.56, 0.244, 0.56), sun)
+            angle = i * pi / 6
+            def ray(u, v):
+                length = .42 if i % 2 else .568
+                radius = .51 + u * length
+                width = .119 * (1 - u ** 1.4) ** .68
+                offset = width * cos(2 * pi * v)
+                depth = width * .74 * sin(2 * pi * v)
+                return (radius * sin(angle) + offset * cos(angle), depth,
+                        1 + radius * cos(angle) - offset * sin(angle))
+
+            grid("Tapered sunbeam", 24, 32, ray, amber if i % 2 else sun, True)
+            line("Inlaid ray", [ray(.12 + j * .031, .75) for j in range(22)], .012, gold)
+        face_disc("Brass bezel", (0, 0, 1), .612, .17, gold)
+        oval("Amber lip", (0, -.075, 1), (.577, .196, .577), amber)
+        oval("Glazed centre", (0, -.125, 1), (.53, .22, .53), honey)
+        for radius, start, stop in [(.412, -.99, -.31), (.422, -.18, -.1)]:
+            depth = -.125 - .22 * (1 - (radius / .53) ** 2) ** .5
+            line("Glaze reflection", [(radius * sin(a), depth, 1 + radius * cos(a))
+                  for a in [start + (stop - start) * j / 16 for j in range(17)]], .016, cream)
     else:
         heart = key == "heart"
         for r, y, c in [(0.927, 0, gold), (0.822, -0.049, milk), (0.736, -0.101, red if heart else sun)]:
@@ -487,7 +464,21 @@ def bow():
 
 
 def fish():
-    oval("Flank", (0, 0, 0.95), (0.769, 0.32, 0.542), sun)
+    scales = material("Tangerine scales", "ff8827", .26)
+    membrane = material("Coral membrane", "f44935", .48, velvet=.18)
+    belly = material("Pearl belly", "ffe6a1", .34)
+
+    def flank(u, v):
+        longitude = pi * (u - .5)
+        angle = 2 * pi * v
+        radius = cos(longitude) * (1 - .12 * sin(longitude))
+        return .769 * sin(longitude), .32 * radius * cos(angle), .95 + .542 * radius * sin(angle)
+
+    grid("Streamlined flank", 80, 72, flank, scales, True)
+    def underside(u, v):
+        x, y, z = flank(u, .615 + .27 * v)
+        return x, y * 1.009, z - .004
+    grid("Pearl belly", 72, 32, underside, belly)
     for side in (-1, 1):
         sweep(
             "Forked tail",
@@ -498,30 +489,36 @@ def fish():
                 (1.069, 0, 0.933 + side * 0.451),
             ],
             [0.09, 0.125, 0.226, 0.021],
-            red,
+            membrane,
             0.34,
         )
     sweep(
         "Dorsal fin",
         [(-0.38, 0, 1.27), (-0.151, 0, 1.61), (0.139, 0, 1.556), (0.41, 0, 1.34)],
         [0.017, 0.169, 0.119, 0.021],
-        red,
+        membrane,
         0.35,
     )
     for x in [-0.182, 0.353]:
-        r = (1 - (x / 0.769) ** 2) ** 0.5
+        r = (1 - (x / 0.769) ** 2) ** 0.5 * (1 - .12 * x / .769)
         line(
             "Ivory band",
             [(x, 0.321 * r * cos(a * pi / 20), 0.95 + 0.542 * r * sin(a * pi / 20)) for a in range(40)],
-            0.048,
+            0.036,
             milk,
             True,
         )
     for side in [-1, 1]:
-        oval("Fin", (0.149, 0.318 * side, 0.827), (0.226, 0.079, 0.116), red, (0, 0.38, 0))
+        oval("Fin", (0.149, 0.318 * side, 0.827), (0.226, 0.079, 0.116), membrane, (0, 0.38, 0))
         oval("Iris", (-0.483, side * 0.246, 1.042), (0.104, 0.047, 0.119), navy)
         oval("Glint", (-0.51, side * 0.283, 1.081), (0.033,) * 3, milk)
-    line("Smile", [(-0.724, -0.111, 0.89), (-0.671, -0.144, 0.837), (-0.58, -0.19, 0.86)], 0.014, bark)
+    def cheek(x, z):
+        radius = (1 - (x / .769) ** 2) ** .5 * (1 - .12 * x / .769)
+        depth = .32 * (radius ** 2 - ((z - .95) / .542) ** 2) ** .5
+        return x, -depth - .006, z
+
+    line("Smile", [cheek(-.73 + .174 * j / 16, .901 - .062 * sin(pi * j / 16))
+                   for j in range(17)], .016, bark)
 
     for side in (-1, 1):
         for i in range(3):
@@ -530,7 +527,7 @@ def fish():
                 [
                     (0.648, -0.052, 0.96),
                     (0.81, -0.063, 0.96 + side * (0.08 + i * 0.06)),
-                    (0.96, -0.048, 0.96 + side * (0.207 + i * 0.07)),
+                    (0.96, -0.036, 0.96 + side * (0.207 + i * 0.07)),
                 ],
                 0.009,
                 sun,
@@ -544,7 +541,7 @@ def fish():
         )
     line(
         "Gill cover",
-        [(-0.349, -0.279, 1.147), (-0.299, -0.302, 0.982), (-0.389, -0.273, 0.793)],
+        [cheek(-.371 + .061 * sin(pi * j / 16), 1.147 - .354 * j / 16) for j in range(17)],
         0.014,
         cream,
     )
@@ -656,43 +653,34 @@ def tree():
             [0.118, 0.089, 0.045],
             wood,
         )
-    cluster_colors = [lake, leaf, leaf, lake, leaf]
-    canopy_data = [(-0.50, 1.30, 0.385), (0.49, 1.31, 0.375), (0.0, 1.67, 0.426),
-                   (-0.30, 1.73, 0.34), (0.31, 1.73, 0.35)]
-    for i, (x, z, r) in enumerate(canopy_data):
-
-        def canopy(u, v):
-            a = 2 * pi * v
-            b = pi * (u - 0.5)
-            w = r * cos(b) * (1 + 0.12 * cos(5 * a + 2 * b) + 0.055 * cos(8 * a - b))
-            return x + w * cos(a), w * sin(a), z + r * sin(b) + 0.044 * cos(4 * a) * cos(b)
-
-        grid("Foliage underleaf mass", 40, 64, canopy, cluster_colors[i], True, subdiv=1)
-        # Broad individually modelled leaves create a grouped silhouette over the darker foliage masses.
-        for k in range(8):
-            a = k * 2.4 + i * 0.71
-            h = 0.22 + 0.051 * k
-            cx, cy, cz = canopy(h, a / (2 * pi))
-            angle = a + (0.36 if k % 2 else -0.26)
-            length = 0.27 + 0.022 * (k % 3)
-            width = 0.12 + 0.014 * (k % 2)
-            front = -0.045 if sin(a) < 0 else 0.012
-            loc = (cx + 0.075 * cos(a), cy + 0.075 * sin(a) + front, cz + 0.042)
-            oval("Layered waxy leaf", loc, (length * 0.5, width * 0.63, 0.033),
-                 leaf if k % 3 else lake, (0, 0, angle))
-            endpoints = [(loc[0] + t * length * cos(angle), loc[1] + t * length * sin(angle), loc[2] + 0.027)
-                         for t in (-0.39, 0.39)]
-            line("Leaf midrib", endpoints, 0.006, mint)
-        for j in (-1, 1):
-            px = x + j * 0.214
-            oval("Apple", (px, -r * 0.918, z + 0.086 * j), (0.11, 0.109, 0.113), red)
-            oval(
-                "Leaf",
-                (px + 0.055, -r * 0.922, z + 0.086 * j + 0.107),
-                (0.089, 0.035, 0.04),
-                mint,
-                (0, -0.54, 0),
-            )
+    foliage = [material("Shade leaves", "237956", .61), material("Spring foliage", "74bd42", .55),
+               material("Sunlit tips", "b2d74c", .52), material("Orchard green", "419946", .59)]
+    for side in (-1, 1):
+        sweep("Root flare", [(0, 0, .34), (.115 * side, -.05, .112), (.372 * side, -.11, .035)],
+              [.102, .096, .015], bark)
+    sprays = [(-.51, 1.19, .39), (.47, 1.26, .44), (-.21, 1.58, .47),
+              (.18, 1.76, .41), (-.02, 1.29, .39)]
+    for i, (x, z, length) in enumerate(sprays):
+        sweep("Fruit spur", [(0, 0, .84), (x * .68, 0, z - .2), (x, 0, z)], [.065, .05, .021], bark)
+        for layer in range(3):
+            for j in range(9):
+                angle = (j + .39 * layer) * 2 * pi / 9 + .25 * i
+                reach = length * (1.14 - .21 * layer) * (1 + .11 * cos(3 * angle))
+                def blade(u, v):
+                    width = .157 * sin(pi * u) ** .71 * (2 * v - 1)
+                    arch = .113 * sin(pi * u) + .045 * u - .25 * abs(width)
+                    return (x + reach * u * sin(angle) + width * cos(angle),
+                            -.115 * layer - arch - .042 * i,
+                            z + reach * u * cos(angle) - width * sin(angle) - .055 * u ** 3)
+                color = foliage[0 if layer == 0 else (2 if cos(angle) > .58 and layer == 2 else 1 + 2 * (j % 2))]
+                grid("Curved blade", 18, 10, blade, color)
+                if layer == 2:
+                    line("Leaf rib", [blade(j / 16, .5) for j in range(2, 14)], .005, foliage[2])
+        px, pz = x + .064 * (-1) ** i, z - .04
+        py = -.35 - .042 * i
+        oval("Apple", (px, py, pz), (.113, .104, .107), red)
+        line("Stem", [(px, py, pz + .087), (px + .024, py, pz + .148)], .012, bark)
+        oval("Fruit leaf", (px + .075, py, pz + .126), (.073, .024, .033), foliage[2], (0, -.36, 0))
 
 
 def shop():
