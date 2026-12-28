@@ -365,7 +365,7 @@ def person(girl, x=0, z=1.296, r=0.618):
         palm_z = z + lift.get(key, .14) * scale if raised else waist + .015 * scale
         carrying = side == -1 and key in ("teacher", "goodbye")
         if carrying:
-            reach = .57 / scale
+            reach = (.777 if key == "teacher" else .57) / scale
             palm_z = .68
         if adult and side*x < 0:
             reach = .446 / scale
@@ -375,15 +375,44 @@ def person(girl, x=0, z=1.296, r=0.618):
         start = (x+side*.25*scale,0,shoulder-.04*scale)
         sweep("Shaped sleeve", [start,elbow,wrist], [.158*scale,.135*scale,.099*scale], top)
         oval("Ribbed cuff", wrist, (.108*scale,.109*scale,.052*scale), trim)
-        oval("Palm", (wrist[0],wrist[1],palm_z), (.106*scale,.075*scale,.124*scale), skin)
-        oval("Thumb", (wrist[0]-side*.092*scale,-.185*scale,palm_z), (.042*scale,.045*scale,.075*scale), skin, (0,-side*.45,0))
+        joined = adult and side * x < 0
+        hand_x = -.766 if key == "teacher" and carrying else wrist[0]
+        hand_y = -.217 if carrying else wrist[1]
+        if joined:
+            hand_x = -.023 * side
+            hand_y -= side * .047
+        palm = (hand_x, hand_y, palm_z)
+        if carrying or joined:
+            sweep("Wrist", [wrist, palm], [.069 * scale, .083 * scale], skin)
+        oval("Palm", palm, (.106 * scale, .075 * scale, .107 * scale), skin)
         if carrying:
             for finger in range(4):
-                oval("Gripping fingers", (-.625+.037*finger,-.217,.66), (.022,.03,.046), skin)
-        if raised:
-            for finger, height in enumerate((.095,.121,.109,.081)):
-                offset = (finger-1.5)*.055
-                oval("Waving finger", (wrist[0]+offset*scale,wrist[1],palm_z+.125*scale), (.03*scale,.042*scale,height*scale), skin, (0,offset*2,0))
+                if key == "teacher":
+                    h = .604 + .039 * finger
+                    grip = [(-.808, -.17, h), (-.777, -.249, h), (-.691, -.239, h + .009)]
+                else:
+                    fx = -.628 + .039 * finger
+                    grip = [(fx, -.147, .702), (fx, -.236, .714), (fx, -.246, .661), (fx, -.21, .641)]
+                sweep("Curled finger", grip, [.022] * len(grip), skin)
+                oval("Finger pad", grip[-1], (.021,) * 3, skin)
+            oval("Opposing thumb", (hand_x + .066, -.257, .714), (.055, .036, .027), skin)
+        elif joined:
+            for finger in range(3):
+                oval("Clasped fingers", (hand_x + side * .062, hand_y - .059, palm_z - .046 + .032 * finger),
+                     (.057, .025, .019), skin)
+        else:
+            direction = 1 if raised else -1
+            oval("Thumb", (hand_x - side * .093 * scale, hand_y - .038 * scale, palm_z),
+                 (.041 * scale, .047 * scale, .073 * scale), skin, (0, -side * .45, 0))
+            for finger, length in enumerate((.138, .161, .146, .105)):
+                offset = (finger - 1.5) * .051 * scale
+                spread = 1.69 if raised else 1.04
+                reach = length * scale * (1 if raised else .51)
+                root = (hand_x + offset, hand_y, palm_z + direction * .063 * scale)
+                joint = (hand_x + offset * (1 + spread) / 2, hand_y - .015 * scale, root[2] + direction * reach * .58)
+                tip = (hand_x + offset * spread, hand_y - .031 * scale, root[2] + direction * reach)
+                sweep("Finger", [root, joint, tip], [.03 * scale, .026 * scale, .022 * scale], skin)
+                oval("Fingertip", tip, (.022 * scale,) * 3, skin)
     if adult:
         if girl:
             oval("Chignon", (x-.21,.05,z+.41), (.187,.15,.162), hair)
@@ -463,7 +492,9 @@ def hands():
             start = hand_point(.404, lateral)
             joint = hand_point(.404 + .53 * length, lateral * 1.16, -.027)
             tip = hand_point(.404 + length, lateral * 1.23 + (.082 if not clapping else 0), -.043 + side * .055)
-            sweep("Finger", [start, joint, tip], [.072, .06, .049], skin)
+            distal = tuple(.45 * a + .55 * b for a, b in zip(joint, tip))
+            sweep("Finger", [start, joint, distal, tip], [.07, .062, .054, .049], skin)
+            oval("Middle knuckle", joint, (.065, .063, .064), skin)
             oval("Fingertip", tip, (.05, .05, .054), skin)
             oval("Nail", (tip[0], tip[1] - .046, tip[2]), (.029, .009, .039), nail, (0, -side * tilt, 0))
         thumb = [hand_point(.175, .09, -.054), hand_point(.313, .204, -.127),
