@@ -15,9 +15,9 @@
   <g class="pet">
     <circle cx="66" cy="58" r="14" fill="url(#furDeep)"/><circle cx="134" cy="58" r="14" fill="url(#furDeep)"/><circle cx="66" cy="58" r="7" fill="#E99183"/><circle cx="134" cy="58" r="7" fill="#E99183"/>
     <ellipse cx="100" cy="137" rx="40" ry="34" fill="url(#fur)"/><ellipse cx="78" cy="159" rx="15" ry="8" fill="url(#furLight)"/><ellipse cx="122" cy="159" rx="15" ry="8" fill="url(#furLight)"/>
-    <circle cx="100" cy="84" r="46" fill="url(#fur)" stroke="#965F3F" stroke-width="3"/>
+    <circle cx="100" cy="84" r="46" fill="url(#fur)" stroke="#9B4E29" stroke-width="3"/>
     <path d="M76 66 Q100 76 124 66" fill="none" stroke="#FFF0D9" stroke-width="8" stroke-linecap="round"/>
-    <path d="M77 92 Q85 100 93 92 M107 92 Q115 100 123 92" fill="none" stroke="#965F3F" stroke-width="4" stroke-linecap="round"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="url(#furLight)"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="url(#furLight)"/><circle cx="100" cy="99" r="5" fill="url(#furDeep)"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#965F3F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M77 92 Q85 100 93 92 M107 92 Q115 100 123 92" fill="none" stroke="#9B4E29" stroke-width="4" stroke-linecap="round"/><ellipse cx="83" cy="106" rx="15" ry="11" fill="url(#furLight)"/><ellipse cx="117" cy="106" rx="15" ry="11" fill="url(#furLight)"/><circle cx="100" cy="99" r="5" fill="url(#furDeep)"/><path d="M100 104 Q94 113 88 108 M100 104 Q106 113 112 108" fill="none" stroke="#9B4E29" stroke-width="3" stroke-linecap="round"/>
     <path d="M143 57 h13 l-13 14 h13" fill="none" stroke="#7788A8" stroke-width="3" stroke-linejoin="round"/><text x="151" y="45" font-size="14" font-family="sans-serif" font-weight="700" fill="#7788A8">Z</text><path d="M63 156 Q100 142 137 156 L143 177 Q100 185 57 177 Z" fill="#A8C8E8" stroke="#7298C4" stroke-width="3"/>
   </g>
 </svg>

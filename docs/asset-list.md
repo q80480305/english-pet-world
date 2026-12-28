@@ -2,11 +2,15 @@
 
 ## 宠物
 
-public/assets/pets/ 含 Puppy、Cat、Rabbit、Hamster、Turtle、Bird 六种原创 SVG。每只宠物有 idle、happy、comfort、eat、sleep、play、wash、celebrate 八种状态，另提供简写待机图。应用通过 src/assets/manifest.js 的 petAsset(species, state) 解析路径。
+public/assets/pets/ 含 Puppy、Cat、Rabbit、Hamster、Turtle、Bird 六种原创 SVG。每只宠物有 idle、happy、comfort、eat、sleep、play、wash、celebrate 八种状态，另提供简写待机图。主显示立绘在 public/assets/pets/sprites/，每种宠物有 idle、happy、sleep、surprised 四个透明 PNG 姿态。
 
 ## 词汇卡片
 
 public/assets/vocabulary/ 含 47 张原创、单主体矢量卡片，覆盖 32 道样题和照护词汇，例如 book、teacher、tree、ball、pet-food、brush、towel、bed、hat 与动作/问候词。由 assetUrl(key) 按资源键查找。
+
+## 游戏物品
+
+public/assets/toys/ 包含球、书本、帽子、香蕉、鞋、食物、清洁用品、家具、宠物和奖励物品。共有 21 件，香蕉和鞋分别使用新绘制的矢量图片，其他物品优先使用 WebP 图片。
 
 ## 界面图标
 

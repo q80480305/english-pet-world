@@ -605,7 +605,68 @@ export default function App() {
 }
 
 function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStart, onAdopt, onParent, onSpeak, sceneStyle }) {
-  return <div className="welcome-screen" style={sceneStyle}><IslandSceneCanvas className="welcome-scene-layer" species={selectedSpecies} state="happy" label="海岛乐园和萌宠" /><PetImage pet={{ species: selectedSpecies }} state="happy" className="welcome-pet-sprite" /><button className="welcome-parent" onClick={onParent}><Icon name="parents" />家长入口</button><div className="welcome-content"><div className="welcome-copy"><div className="eyebrow"><span />PLAY · LISTEN · GROW</div><h1>英语萌宠<br /><em>乐园</em></h1><p>和小伙伴一起，听见第一个英语词。</p><div className="welcome-badges"><span>🎧 先听一听</span><span>🧸 再玩一玩</span><span>🌱 慢慢长大</span></div></div><div className="welcome-art"><div className="speech-pop">Hello! <span>👋</span></div></div></div>{onboarding === 'welcome' ? <button className="primary-button welcome-start" onClick={onStart}>开始玩 <span>→</span></button> : <section className="adopt-panel"><div className="adopt-heading"><span>01</span><div><h2>选一位小伙伴</h2><p>轻轻点一下，听听它的名字</p></div></div><div className="species-grid">{Object.values(PET_SPECIES).map((pet) => <button key={pet.id} className={'species-card ' + (selectedSpecies === pet.id ? 'selected' : '')} onClick={() => { setSelectedSpecies(pet.id); onSpeak(pet.name); }}><PetImage pet={pet} state={selectedSpecies === pet.id ? 'happy' : 'idle'} /><strong>{pet.name}</strong><small>{pet.zhName}</small></button>)}</div><button className="primary-button adopt-button" onClick={() => onAdopt(selectedSpecies)}>和它一起开始 <span>→</span></button></section>}<div className="welcome-footer"><span>学前听说预备 · 原创演示内容</span><span>教材课程等待家长核验</span></div></div>;
+  return (
+    <div className="welcome-screen" style={sceneStyle}>
+      <IslandSceneCanvas className="welcome-scene-layer" species={selectedSpecies} state="happy" label="海岛乐园和萌宠" />
+      <button className="welcome-parent" onClick={onParent}>
+        <Icon name="parents" />家长入口
+      </button>
+      <div className="welcome-content">
+        <div className="welcome-copy">
+          <div className="eyebrow"><span />PLAY · LISTEN · GROW</div>
+          <h1>英语萌宠<br /><em>乐园</em></h1>
+          <p>和小伙伴一起，听见第一个英语词。</p>
+          <div className="welcome-badges">
+            <span>🎧 先听一听</span>
+            <span>🧸 再玩一玩</span>
+            <span>🌱 慢慢长大</span>
+          </div>
+        </div>
+        <div className="welcome-art">
+          <PetImage pet={{ species: selectedSpecies }} state="happy" className="welcome-art-pet" />
+          <div className="speech-pop">Hello! <span>👋</span></div>
+        </div>
+      </div>
+      {onboarding === 'welcome' ? (
+        <button className="primary-button welcome-start" onClick={onStart}>
+          开始玩 <span>→</span>
+        </button>
+      ) : (
+        <section className="adopt-panel">
+          <div className="adopt-heading">
+            <span>01</span>
+            <div>
+              <h2>选一位小伙伴</h2>
+              <p>轻轻点一下，听听它的名字</p>
+            </div>
+          </div>
+          <div className="species-grid">
+            {Object.values(PET_SPECIES).map((pet) => (
+              <button
+                key={pet.id}
+                className={'species-card ' + (selectedSpecies === pet.id ? 'selected' : '')}
+                onClick={() => {
+                  setSelectedSpecies(pet.id);
+                  onSpeak(pet.name);
+                }}
+              >
+                <PetImage pet={pet} state={selectedSpecies === pet.id ? 'happy' : 'idle'} />
+                <strong>{pet.name}</strong>
+                <small>{pet.zhName}</small>
+              </button>
+            ))}
+          </div>
+          <button className="primary-button adopt-button" onClick={() => onAdopt(selectedSpecies)}>
+            和它一起开始 <span>→</span>
+          </button>
+        </section>
+      )}
+      <div className="welcome-footer">
+        <span>学前听说预备 · 原创演示内容</span>
+        <span>教材课程等待家长核验</span>
+      </div>
+    </div>
+  );
 }
 
 function HomePage({ pet, pets, wallet, progress, summary, showScene = true, onSwitchPet, onCare, onLearn, onGo, onParent, onSpeak }) {

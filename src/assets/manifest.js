@@ -12,7 +12,8 @@ const vocabularyKeys = [
 
 // Illustrated play objects are kept in the same local manifest as the
 // vocabulary cards so screens can swap artwork without changing game logic.
-const toyKeys = ['ball', 'book', 'blue-hat', 'crayon', 'fish', 'hat', 'heart', 'pet-food', 'red-hat', 'ribbon', 'shop', 'soap', 'star', 'sun', 'towel', 'tree', 'water', 'brush', 'coin'];
+const toyKeys = ['ball', 'book', 'blue-hat', 'crayon', 'fish', 'hat', 'heart', 'pet-food', 'red-hat', 'ribbon', 'shop', 'soap', 'star', 'sun', 'towel', 'tree', 'water', 'brush', 'coin', 'banana', 'shoe'];
+const vectorToyKeys = new Set(['banana', 'shoe']);
 
 const iconKeys = [
   'paw', 'feed', 'clean', 'play', 'dress', 'learn', 'home', 'wardrobe', 'shop', 'collection',
@@ -28,7 +29,7 @@ export const vocabularyAssets = Object.fromEntries(
 );
 
 export const toyAssets = Object.fromEntries(
-  toyKeys.map((key) => [key, publicAssetUrl('/assets/toys/' + key + '.webp')]),
+  toyKeys.map((key) => [key, publicAssetUrl('/assets/toys/' + key + (vectorToyKeys.has(key) ? '.svg' : '.webp'))]),
 );
 
 export const iconAssets = Object.fromEntries(
@@ -89,6 +90,8 @@ export function petSpriteAsset(species = 'puppy', state = 'idle') {
 export function assetUrl(key) {
   if (!key) return vocabularyAssets.star;
   if (key.startsWith('/assets/')) return key;
+  if (key.startsWith('toy.')) return toyAssets[key.slice(4)] || toyAssets.star;
+  if (key.startsWith('vocabulary.')) return vocabularyAssets[key.slice(11)] || vocabularyAssets.star;
   if (key.startsWith('pet.')) {
     const [, species, state] = key.split('.');
     return petAsset(species, state);
