@@ -247,6 +247,20 @@ def wardrobe():
     block("Base moulding", (0, -.029, .152), (1.705, .89, .112), bark, .034)
 
 
+def knit(name, color):
+    fabric = material(name, color, .89, velvet=.32)
+    nodes, links = fabric.node_tree.nodes, fabric.node_tree.links
+    rib = nodes.new("ShaderNodeTexWave")
+    rib.bands_direction = "X"
+    rib.inputs["Scale"].default_value = 13
+    bump = nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = .17
+    bump.inputs["Distance"].default_value = .012
+    links.new(rib.outputs["Fac"], bump.inputs["Height"])
+    links.new(bump.outputs["Normal"], nodes["Principled BSDF"].inputs["Normal"])
+    return fabric
+
+
 def person(girl, x=0, z=1.296, r=0.618):
     adult = key == "parents"
     scale = .91 if adult else r / .618
@@ -307,9 +321,8 @@ def person(girl, x=0, z=1.296, r=0.618):
         0.028 * r,
         navy,
     )
-    top = material("Knitted cotton", "da5960" if girl else "317bb3", .81, velvet=.18)
-    if key == "teacher":
-        top = lake
+    yarn = "da5960" if girl else "317bb3"
+    top = knit("Knitted cotton", "168f85" if key == "teacher" else yarn)
     trousers = material("Denim", "334769", .85)
     trim = cream if girl else milk
     jumping = key == "jump"
@@ -323,7 +336,13 @@ def person(girl, x=0, z=1.296, r=0.618):
         (shoulder, x, 0, .40*scale, .25*scale),
         (shoulder+.09*scale, x, 0, .23*scale, .19*scale),
     ], top)
-    ring(x, 0, waist+.01*scale, .37*scale, .022*scale, trim, .61)
+    for height, radius, thread in [(.012, .022, trim), (.062, .011, trim)]:
+        ring(x, 0, waist + height * scale, .383 * scale, radius * scale, thread, .616)
+    for side in (-1, 1):
+        line("Raglan seam", [(x + side * .156 * scale, -.184 * scale, shoulder + .018 * scale),
+                              (x + side * .31 * scale, -.163 * scale, shoulder - .109 * scale),
+                              (x + side * .375 * scale, -.112 * scale, shoulder - .201 * scale)],
+             .009 * scale, trim)
     for side in (-1, 1):
         oval("Peter Pan collar", (x+side*.13*scale,-.241*scale,z-.89*r), (.143*scale,.05*scale,.083*scale), trim, (0,-side*.36,0))
         knee = x + side*.17*scale
@@ -423,6 +442,7 @@ def person(girl, x=0, z=1.296, r=0.618):
 def hands():
     skin = material("Peach", "f3ad76", .61)
     nail = material("Nail", "ffcfab", .43)
+    sleeve = knit("Blue fleece", "2874bc")
     clapping = key == "clap"
     for side in (-1, 1):
         # Local coordinates point from each wrist to the fingertips.
@@ -434,7 +454,7 @@ def hands():
                     depth, wrist_z + along * cos(tilt) + across * sin(tilt))
 
         sweep("Cotton sleeve", [hand_point(-.34), hand_point(-.19), hand_point(.01)],
-              [.228, .213, .175], blue, flatten=.79)
+              [.228, .213, .175], sleeve, flatten=.79)
         for offset, radius, fabric in [(-.096, .227, lake), (-.061, .224, mint), (-.026, .215, lake)]:
             oval("Ribbed cuff", hand_point(offset), (radius, .17, .045), fabric, (0, -side * tilt, 0))
         oval("Palm", hand_point(.247), (.231, .137, .319), skin, (0, -side * tilt, 0))
@@ -450,6 +470,11 @@ def hands():
                  hand_point(.459, .298, -.121)]
         sweep("Thumb", thumb, [.118, .091, .067], skin)
         oval("Thumb tip", thumb[-1], (.066,) * 3, skin)
+        tx, ty, tz = thumb[-1]
+        oval("Thumbnail", (tx, ty - .059, tz), (.035, .012, .041), nail)
+        for offset in (-.26, -.207):
+            oval("Sleeve stripe", hand_point(offset), (.225, .187, .012), cream,
+                 (0, -side * tilt, 0))
     if clapping:
         for side in (-1, 0, 1):
             stroke([(side * .218, 1.658), (side * .354, 1.885)], sun, .048)
