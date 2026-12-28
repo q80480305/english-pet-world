@@ -12,6 +12,15 @@ const HAT_FIT = {
   bird: [134, 68, 125],
 };
 
+const SLEEP_FIT = {
+  puppy: [39, 60, 13],
+  cat: [16, 37, 8],
+  rabbit: [15, 32, 8],
+  hamster: [16, 37, 8],
+  turtle: [18, 23, 8],
+  bird: [16, 37, 8],
+};
+
 export function PetPortrait({ pet, state, className = '', label, alignBottom = false }) {
   const cosmetic = getEquippedCosmetic(pet);
   const species = pet?.species || pet?.id || 'puppy';
@@ -27,9 +36,10 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
     brimY += species === 'puppy' ? 16 : 11;
     angle = -2;
   } else if (sleeping) {
-    x += species === 'puppy' ? 39 : 12;
-    brimY += species === 'puppy' ? 60 : 0;
-    angle = species === 'puppy' ? 13 : 8;
+    const [shift, drop, rotation] = SLEEP_FIT[species] || SLEEP_FIT.puppy;
+    x += shift;
+    brimY += drop;
+    angle = rotation;
   }
 
   return (

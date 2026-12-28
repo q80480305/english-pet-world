@@ -248,26 +248,26 @@ if turtle:
     for j in range(3):
         ring(0.07, -0.571, 1.139 + 0.071 * j, 0.371, 0.024, accent, 0.78)
 if sleep:
-    # Sleep is a lateral repose with closed lids, tucked paws and a settled tail.
-    for obj in list(scene.objects):
-        if obj.name.startswith(("Tail", "Forearm")):
-            obj.hide_render = True
-    if turtle:
-        loft(
-            "Folded neck",
-            [
-                (0.8, 0, -0.35, 0, 0),
-                (0.88, 0, -0.44, 0.31, 0.29),
-                (1.02, 0, -0.51, 0.36, 0.29),
-                (1.12, 0, -0.49, 0.31, 0.28),
-                (1.2, 0, -0.39, 0.27, 0.24),
-            ],
-            white,
-        )
-    else:
-        for side in [-1, 1]:
-            oval("Tucked shoulder", (side * 0.681, 0.096, 0.57), (0.31, 0.36, 0.36), white)
-            oval("Tucked paw", (side * 0.371, -0.364, 0.2), (0.23, 0.26, 0.16), white)
+    scene.view_layers[0].update()
+    for part in list(scene.objects):
+        if part.name.startswith(('Tail', 'Forearm', 'Mitten', 'Digit')):
+            part.hide_render = True
+        elif not turtle and not part.name.startswith('Paw shadow'):
+            part.matrix_world = Matrix.Diagonal((1.06, 1.18, .57, 1)) @ part.matrix_world
+    if cat:
+        sweep('Curled tail', [(-.38,.51,.26),(-.96,.41,.22),(-1.22,-.21,.18),
+                              (-1.04,-.75,.16),(-.64,-.94,.14)], [.15,.17,.17,.15,.07],fur)
+        for x,y in [(-1.15,-.55),(-1.04,-.75),(-.85,-.86)]:
+            oval('Resting tail ring',(x,y,.16),(.066,.151,.147),accent,(0,0,-.55))
+    if not bird and not turtle:
+        for side in (-1,1):
+            paw_color = pink if hamster else white
+            sweep('Folded foreleg',[(side*.45,-.1,.49),(side*.58,-.57,.25),
+                                   (side*.42,-.96,.17)],[.21,.19,.135],fur)
+            oval('Resting paw',(side*.42,-1.04,.164),(.244,.27,.161),paw_color)
+            for toe in (-1,0,1):
+                oval('Resting toe',(side*.42+toe*.117,-1.24,.122),(.086,.11,.094),paw_color)
+            shade('Resting contact',(side*.42,-1.04,.01),(.32,.38),.41)
 
 body = set(scene.objects)
 z = 2.13
@@ -426,6 +426,9 @@ else:
 scene.view_layers[0].update()
 pivot = Vector((0, 0, z))
 head_motion = Matrix.Rotation(0.177 if sleep else -0.066, 4, "Y")
+if sleep:
+    drop = .32 if turtle else .57
+    head_motion = Matrix.Translation((0,-.35 if turtle else -.22,-drop)) @ head_motion
 if pose == "eat":
     # Lower the muzzle toward the near rim, leaving the neck seated in the chest.
     head_motion = (

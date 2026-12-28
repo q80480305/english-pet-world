@@ -5,7 +5,7 @@ art/candidates/pet-bird-eat-r4.png,9,8,8,9,8,9,8,10,86.0,翼尖、腹部和脚�
 art/candidates/pet-bird-happy-r4.png,9,8,8,9,8,9,8,10,86.0,翼尖、腹部和脚趾分开，喙的上下片偏平。弯眼上扬。
 art/candidates/pet-bird-idle-r4.png,9,8,8,9,8,9,8,10,86.0,翼尖、腹部和脚趾分开，喙的上下片偏平。正面睁眼，轮廓完整。
 art/candidates/pet-bird-play-r4.png,9,7,8,9,8,9,8,10,84.5,翼尖、腹部和脚趾分开，喙的上下片偏平。蓝球落地，宠物仍朝前看。
-art/candidates/pet-bird-sleep-r4.png,9,7,8,9,8,9,8,10,84.5,翼尖、腹部和脚趾分开，喙的上下片偏平。闭眼但身体仍直立。
+art/candidates/pet-bird-sleep-r4.png,9,8,8,9,8,9,8,10,86.0,双翼压低，腹部靠近足背。翼尖仍向外伸。
 art/candidates/pet-bird-surprised-r4.png,9,8,8,9,8,8,8,10,85.0,翼尖、腹部和脚趾分开，喙的上下片偏平。张口在缩图中不够明显。
 art/candidates/pet-bird-wash-r4.png,9,8,7,9,8,9,8,10,84.5,翼尖、腹部和脚趾分开，喙的上下片偏平。泡沫偏实，需透光边缘。
 art/candidates/pet-cat-celebrate-r4.png,10,9,9,9,9,9,8,10,91.5,额纹、耳窝、环尾和金色铃铛清楚。红黄星分列两侧。
@@ -14,7 +14,7 @@ art/candidates/pet-cat-eat-r4.png,10,9,9,9,9,9,8,10,91.5,额纹、耳窝、环�
 art/candidates/pet-cat-happy-r4.png,10,9,9,9,9,9,8,10,91.5,额纹、耳窝、环尾和金色铃铛清楚。弯眼上扬。
 art/candidates/pet-cat-idle-r4.png,10,9,9,9,9,9,8,10,91.5,额纹、耳窝、环尾和金色铃铛清楚。正面睁眼，轮廓完整。
 art/candidates/pet-cat-play-r4.png,10,8,9,9,9,9,8,10,90.0,额纹、耳窝、环尾和金色铃铛清楚。蓝球落地，宠物仍朝前看。
-art/candidates/pet-cat-sleep-r4.png,10,8,9,9,9,9,8,10,90.0,额纹、耳窝、环尾和金色铃铛清楚。闭眼但身体仍直立。
+art/candidates/pet-cat-sleep-r4.png,10,9,9,9,9,9,8,10,91.5,环尾落地，前爪贴地。尾环边缘偏厚。
 art/candidates/pet-cat-surprised-r4.png,10,9,9,9,9,8,8,10,90.5,额纹、耳窝、环尾和金色铃铛清楚。张口在缩图中不够明显。
 art/candidates/pet-cat-wash-r4.png,10,9,8,9,9,9,8,10,90.0,额纹、耳窝、环尾和金色铃铛清楚。泡沫偏实，需透光边缘。
 art/candidates/pet-hamster-celebrate-r4.png,9,9,8,9,8,9,8,10,87.5,面颊和肚皮分区清楚，前爪贴近领结。红黄星分列两侧。
@@ -23,7 +23,7 @@ art/candidates/pet-hamster-eat-r4.png,9,9,8,9,8,9,8,10,87.5,面颊和肚皮分�
 art/candidates/pet-hamster-happy-r4.png,9,9,8,9,8,9,8,10,87.5,面颊和肚皮分区清楚，前爪贴近领结。弯眼上扬。
 art/candidates/pet-hamster-idle-r4.png,9,9,8,9,8,9,8,10,87.5,面颊和肚皮分区清楚，前爪贴近领结。正面睁眼，轮廓完整。
 art/candidates/pet-hamster-play-r4.png,9,8,8,9,8,9,8,10,86.0,面颊和肚皮分区清楚，前爪贴近领结。蓝球落地，宠物仍朝前看。
-art/candidates/pet-hamster-sleep-r4.png,9,8,8,9,8,9,8,10,86.0,面颊和肚皮分区清楚，前爪贴近领结。闭眼但身体仍直立。
+art/candidates/pet-hamster-sleep-r4.png,9,9,8,9,8,9,8,10,87.5,前爪和肩膀放低，后掌与前爪靠近。
 art/candidates/pet-hamster-surprised-r4.png,9,9,8,9,8,8,8,10,86.5,面颊和肚皮分区清楚，前爪贴近领结。张口在缩图中不够明显。
 art/candidates/pet-hamster-wash-r4.png,9,9,7,9,8,9,8,10,86.0,面颊和肚皮分区清楚，前爪贴近领结。泡沫偏实，需透光边缘。
 art/candidates/pet-puppy-celebrate-r4.png,10,9,8,9,9,9,8,10,90.0,额纹、耳毛和爪牌清楚。红黄星分列两侧。
@@ -40,7 +40,7 @@ art/candidates/pet-rabbit-eat-r4.png,9,9,8,9,8,8,8,10,86.5,耳轮和围巾清楚
 art/candidates/pet-rabbit-happy-r4.png,9,9,8,9,8,8,8,10,86.5,耳轮和围巾清楚，浅色毛与背景分离不足。弯眼上扬。
 art/candidates/pet-rabbit-idle-r4.png,9,9,8,9,8,8,8,10,86.5,耳轮和围巾清楚，浅色毛与背景分离不足。正面睁眼，轮廓完整。
 art/candidates/pet-rabbit-play-r4.png,9,8,8,9,8,8,8,10,85.0,耳轮和围巾清楚，浅色毛与背景分离不足。蓝球落地，宠物仍朝前看。
-art/candidates/pet-rabbit-sleep-r4.png,9,8,8,9,8,8,8,10,85.0,耳轮和围巾清楚，浅色毛与背景分离不足。闭眼但身体仍直立。
+art/candidates/pet-rabbit-sleep-r4.png,9,9,8,9,8,8,8,10,86.5,前爪前伸，耳朵随头倾斜，浅色足尖仍偏淡。
 art/candidates/pet-rabbit-surprised-r4.png,9,9,8,9,8,7,8,10,85.5,耳轮和围巾清楚，浅色毛与背景分离不足。张口在缩图中不够明显。
 art/candidates/pet-rabbit-wash-r4.png,9,9,7,9,8,8,8,10,85.0,耳轮和围巾清楚，浅色毛与背景分离不足。泡沫偏实，需透光边缘。
 art/candidates/pet-turtle-celebrate-r4.png,9,8,8,9,8,8,8,10,85.0,背甲和腹缘可辨，头颈过渡及足趾偏简。红黄星分列两侧。
@@ -49,7 +49,7 @@ art/candidates/pet-turtle-eat-r4.png,9,8,8,9,8,8,8,10,85.0,背甲和腹缘可辨
 art/candidates/pet-turtle-happy-r4.png,9,8,8,9,8,8,8,10,85.0,背甲和腹缘可辨，头颈过渡及足趾偏简。弯眼上扬。
 art/candidates/pet-turtle-idle-r4.png,9,8,8,9,8,8,8,10,85.0,背甲和腹缘可辨，头颈过渡及足趾偏简。正面睁眼，轮廓完整。
 art/candidates/pet-turtle-play-r4.png,9,7,8,9,8,8,8,10,83.5,背甲和腹缘可辨，头颈过渡及足趾偏简。蓝球落地，宠物仍朝前看。
-art/candidates/pet-turtle-sleep-r4.png,9,7,8,9,8,8,8,10,83.5,背甲和腹缘可辨，头颈过渡及足趾偏简。闭眼但身体仍直立。
+art/candidates/pet-turtle-sleep-r4.png,9,8,8,9,8,8,8,10,85.0,下颌靠近甲缘，颈部缩回。背甲高光偏弱。
 art/candidates/pet-turtle-surprised-r4.png,9,8,8,9,8,7,8,10,84.0,背甲和腹缘可辨，头颈过渡及足趾偏简。张口在缩图中不够明显。
 art/candidates/pet-turtle-wash-r4.png,9,8,7,9,8,8,8,10,83.5,背甲和腹缘可辨，头颈过渡及足趾偏简。泡沫偏实，需透光边缘。
 art/candidates/room-bath-r4.png,9,9,9,9,8,9,8,10,89.0,水波贴合水面，缸沿有深度。淋浴管与砖缝亮度接近。
