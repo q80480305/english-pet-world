@@ -144,7 +144,8 @@ def wardrobe():
 
 
 def person(girl, x=0, z=1.296, r=0.618):
-    scale = r / 0.618
+    adult = key == "parents"
+    scale = .91 if adult else r / .618
     skin = material("Peach", "f5bb85", 0.684)
     warm_skin = material("Warm skin", "eaa676", 0.73)
     skin_shadow = material("Skin shadow", "d98b6c", 0.77)
@@ -160,7 +161,7 @@ def person(girl, x=0, z=1.296, r=0.618):
     for s in [-1, 1]:
         oval("Ear", (x + s * r * 0.923, -0.373 * r, z - 0.059 * r), (0.172 * r, 0.164 * r, 0.209 * r), skin)
         oval("Inner ear", (x + s * r * 0.923, -0.464 * r, z - 0.054 * r), (0.082 * r, 0.028 * r, 0.111 * r), pink)
-        if girl:
+        if girl and not adult:
             oval("Ponytail", (x + s * r * 0.923, 0, z + 0.394 * r), (0.317 * r, 0.331 * r, 0.437 * r), hair)
             oval("Hair tie", (x + s * r * 0.817, -0.319 * r, z + 0.57 * r), (0.132 * r,) * 3, red)
         oval("Eye", (x + s * r * 0.336, -1.017 * r, z), (0.093 * r, 0.066 * r, 0.131 * r), navy)
@@ -201,7 +202,7 @@ def person(girl, x=0, z=1.296, r=0.618):
     trim = cream if girl else milk
     jumping = key == "jump"
     base = .19 if jumping else 0
-    waist = base + .49 * scale
+    waist = .64 if adult else base + .49 * scale
     shoulder = z - .66 * r
     loft("Sweater", [
         (waist-.06*scale, x, 0, .31*scale, .19*scale),
@@ -235,7 +236,18 @@ def person(girl, x=0, z=1.296, r=0.618):
             for finger, height in enumerate((.095,.121,.109,.081)):
                 offset = (finger-1.5)*.055
                 oval("Waving finger", (wrist[0]+offset*scale,wrist[1],palm_z+.125*scale), (.03*scale,.042*scale,height*scale), skin, (0,offset*2,0))
-    badge(x,-.245*scale,waist+.185*scale,.094*scale,sun)
+    if adult:
+        if girl:
+            oval("Chignon", (x-.21,.05,z+.41), (.187,.15,.162), hair)
+            ring(x-.21,.05,z+.37,.168,.021,gold)
+        else:
+            for side in (-1,1):
+                sweep("Moustache", [(x,-.454,z-.098),(x+.065*side,-.443,z-.107),(x+.127*side,-.416,z-.135)], [.02,.041,.003], hair)
+        line("Shirt placket", [(x,-.225,waist+.035),(x,-.235,z-.43)],.014,trim)
+        for n in range(3):
+            oval("Button", (x,-.241,waist+.11+n*.12), (.026,.014,.026), gold)
+    else:
+        badge(x,-.245*scale,waist+.185*scale,.094*scale,sun)
     if key == "teacher":
         for s in [-1, 1]:
             line(
@@ -254,26 +266,22 @@ def person(girl, x=0, z=1.296, r=0.618):
 
             stroke([(x + s * 0.683 * scale, 0.118), (x + s * 0.731 * scale, 0.281 * scale)], sun, 0.037 * scale)
     if key == "wave":
-        for j in range(2):
-            line(
-                "Wave arc",
-                [
-                    (
-                        x + (0.84 + (0.311 + j * 0.118) * cos(t * 0.23)) * scale,
-                        -0.293 * scale,
-                        (1.379 + (0.311 + j * 0.118) * sin(t * 0.23)) * scale,
-                    )
-                    for t in range(6, 10)
-                ],
-                0.03,
-                sun,
-            )
+        for radius in (.36, .50):
+            arc = [(.78 + radius*cos(i*.15), -.26, 1.55 + radius*sin(i*.15)) for i in range(-3,7)]
+            line("Hand motion", arc, .039, sun)
     if key == "hello":
-        for z_mark in (1.72, 1.86):
-            line("Hello sparkle", [(1.03, -0.30, z_mark), (1.10, -0.30, z_mark + 0.04)], 0.018, sun)
+        block("Greeting bubble", (-.951,-.13,1.94), (.68,.2,.49), lake,.097)
+        sweep("Speech tail", [(-.78,-.13,1.79),(-.74,-.13,1.65),(-.68,-.13,1.58)], [.11,.074,.005], lake)
+        for i in (-1,0,1):
+            oval("Speech dot", (-.95+i*.17,-.236,1.94), (.058,.034,.058), milk)
     if key == "goodbye":
-        for j in range(3):
-            oval("Farewell glint", (x + (1.12 + j * 0.12) * scale, -0.20, (1.30 - j * 0.055) * scale), (0.035 * scale, 0.025, 0.035 * scale), pink)
+        block("Travel bag", (-.57,-.185,.319), (.62,.35,.51), wood,.075)
+        line("Handle", [(-.68,-.19,.55),(-.65,-.19,.68),(-.49,-.19,.68),(-.46,-.19,.55)],.035,bark)
+        for offset in (-.18,.18):
+            block("Leather strap", (-.57+offset,-.19,.319), (.064,.38,.528), bark,.028)
+            block("Clasp", (-.57+offset,-.39,.37), (.089,.031,.093), gold,.012)
+        stroke([(.6,.61),(1.22,.61)],lake,.058)
+        stroke([(.99,.82),(1.22,.61),(.99,.40)],lake,.058)
 
 
 def hands():
@@ -316,6 +324,10 @@ def hands():
 def symbol():
     face_disc("Cast rim", (0, 0, 1), 0.964, 0.203, gold)
     face_disc("Inset", (0, -0.123, 1), 0.881, 0.117, red if key in ("close", "no") else lake)
+    # A second shallow rim gives the icon face a manufactured inset instead of
+    # a flat colored disc.  It remains thick enough to survive 48px display.
+    rim = [(.834*cos(i*pi/32), -.19, 1+.834*sin(i*pi/32)) for i in range(64)]
+    line("Inset piping", rim, .015, cream if key in ("close", "no") else mint, True)
     paths = {
         "yes": [[(-0.54, 1), (-0.166, 0.621), (0.546, 1.424)]],
         "no": [[(-0.384, 0.61), (0.384, 1.39)], [(-0.384, 1.39), (0.384, 0.61)]],
@@ -346,6 +358,7 @@ def symbol():
                 0.056,
                 milk,
             )
+        line("Speaker lip", [(-0.54, -0.36, 0.80), (-0.54, -0.36, 1.20)], 0.020, sun)
     if key == "play":
         solid(
             "Triangle",
@@ -353,6 +366,7 @@ def symbol():
             milk,
             0.059,
         )
+        stroke([(-0.22, 0.60), (0.46, 1), (-0.22, 1.40), (-0.22, 0.60)], milk, 0.018, -0.37)
     if key == "paw":
         for j in range(4):
             oval(
@@ -371,8 +385,8 @@ elif key in ("home", "school"):
 elif key in ("hello", "goodbye", "boy", "girl", "teacher", "jump", "wave", "sad"):
     person(key in ("girl", "goodbye", "jump", "teacher"), z=1.67 if key == "jump" else 1.49, r=.55)
 elif key == "parents":
-    person(True, -.625, 1.30, .50)
-    person(False, .605, 1.36, .52)
+    person(True, -.53, 1.54, .417)
+    person(False, .53, 1.68, .43)
 elif key in ("clap", "connection"):
     hands()
 elif key in ("toy", "collection"):
@@ -393,11 +407,18 @@ elif key == "dress":
     for s in [-1, 1]:
         block("Sleeve", (0.687 * s, 0, 1.281), (0.544, 0.461, 0.548), red, 0.092, (0, s * 0.37, 0))
     ring(0, 0, 1.596, 0.323, 0.063, milk, 0.69)
+    line("Dress center seam", [(0, -0.27, 0.46), (0, -0.27, 1.18)], 0.012, material("Dress seam", "b72e3b", 0.72))
+    line("Dress hem", [(-0.42, -0.27, 0.34), (0.42, -0.27, 0.34)], 0.018, milk)
+    for s in [-1, 1]:
+        line("Sleeve cuff", [(s * 0.48, -0.24, 1.29), (s * 0.77, -0.24, 1.29)], 0.016, milk)
     badge(0, -0.272, 0.994, 0.301, sun)
 elif key == "name":
     block("Badge", (0, 0, 0.918), (1.87, 0.192, 1.141), blue, 0.089)
     block("Insert", (0, -0.104, 0.873), (1.643, 0.089, 0.864), milk, 0.043)
+    line("Name card top edge", [(-0.68, -0.158, 1.18), (0.68, -0.158, 1.18)], 0.012, material("Card edge", "d5b878", 0.74))
+    line("Name card bottom edge", [(-0.68, -0.158, 0.57), (0.68, -0.158, 0.57)], 0.012, material("Card edge", "d5b878", 0.74))
     block("Clip", (0, -0.076, 1.547), (0.39, 0.134, 0.352), gold, 0.053)
+    oval("Clip hinge", (0, -0.161, 1.43), (0.10, 0.025, 0.06), bark)
     badge(-0.432, -0.175, 0.877, 0.294, sun)
     for z in (0.796, 1.006):
         stroke([(0.024, z), (0.604, z)], blue, 0.035, -0.174)
@@ -414,7 +435,7 @@ else:
 furniture_view = key in ("chair", "table", "bed", "food", "blanket")
 studio(
     (0, 0, 0.809 if furniture_view else 1.014),
-    3.05 if key in ('goodbye', 'parents') else 2.91 if furniture_view else 2.697,
+    2.87 if key in ("wave", "hello") else 3.05 if key in ('goodbye', 'parents') else 2.91 if furniture_view else 2.697,
     32 if furniture_view else 8,
     -26 if furniture_view else -5,
 )
