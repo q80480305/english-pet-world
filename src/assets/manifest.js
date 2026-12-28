@@ -16,27 +16,6 @@ const toyKeys = ['ball', 'book', 'blue-hat', 'crayon', 'fish', 'hat', 'heart', '
 const vectorToyKeys = new Set(['banana', 'shoe']);
 
 const vocabularyIllustrations = {
-  ball: '/assets/toys/ball.webp',
-  book: '/assets/toys/book.webp',
-  'blue-hat': '/assets/toys/blue-hat.webp',
-  brush: '/assets/toys/brush.webp',
-  coin: '/assets/toys/coin.webp',
-  crayon: '/assets/toys/crayon.webp',
-  fish: '/assets/toys/fish.webp',
-  food: '/assets/vocabulary/food.svg',
-  hat: '/assets/toys/hat.webp',
-  heart: '/assets/toys/heart.webp',
-  'pet-food': '/assets/toys/pet-food.webp',
-  'red-hat': '/assets/toys/red-hat.webp',
-  soap: '/assets/toys/soap.webp',
-  star: '/assets/toys/star.webp',
-  sun: '/assets/toys/sun.webp',
-  towel: '/assets/toys/towel.webp',
-  tree: '/assets/toys/tree.webp',
-  toy: '/assets/vocabulary/toy.svg',
-  water: '/assets/vocabulary/water.svg',
-  banana: '/assets/toys/banana.svg',
-  shoe: '/assets/toys/shoe.svg',
   cat: '/assets/pets/sprites/cat-idle.png',
   dog: '/assets/pets/sprites/puppy-idle.png',
   rabbit: '/assets/pets/sprites/rabbit-idle.png',
@@ -53,19 +32,25 @@ const iconKeys = [
   'sleep', 'coin', 'star',
 ];
 
-const assetBaseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const assetBaseUrl = import.meta.env?.BASE_URL ?? '/';
 const publicAssetUrl = (path) => assetBaseUrl + path.replace(/^\//, '');
-
-export const vocabularyAssets = Object.fromEntries(
-  vocabularyKeys.map((key) => [key, publicAssetUrl(vocabularyIllustrations[key] || '/assets/vocabulary/' + key + '.svg')]),
-);
+const raster = (group, key) => publicAssetUrl('/assets/raster/' + group + '/' + key + '.webp');
 
 export const toyAssets = Object.fromEntries(
-  toyKeys.map((key) => [key, publicAssetUrl('/assets/toys/' + key + (vectorToyKeys.has(key) ? '.svg' : '.webp'))]),
+  toyKeys.map((key) => [key, vectorToyKeys.has(key) ? raster('toys', key) : publicAssetUrl('/assets/toys/' + key + '.webp')]),
+);
+
+export const vocabularyAssets = Object.fromEntries(
+  vocabularyKeys.map((key) => {
+    if (vocabularyIllustrations[key]) return [key, publicAssetUrl(vocabularyIllustrations[key])];
+    // The care item is a cup. The word card shows a drop of water.
+    if (key !== 'water' && toyAssets[key]) return [key, toyAssets[key]];
+    return [key, raster('vocabulary', key)];
+  }),
 );
 
 export const iconAssets = Object.fromEntries(
-  iconKeys.map((key) => [key, `/assets/icons/${key}.svg`]),
+  iconKeys.map((key) => [key, raster('icons', key)]),
 );
 
 export const petAssets = Object.fromEntries(
@@ -74,9 +59,6 @@ export const petAssets = Object.fromEntries(
   )]),
 );
 
-for (const assets of [vocabularyAssets, iconAssets]) {
-  for (const key of Object.keys(assets)) assets[key] = publicAssetUrl(assets[key]);
-}
 for (const species of petSpecies) {
   for (const state of petAnimationStates) petAssets[species][state] = publicAssetUrl(petAssets[species][state]);
 }
@@ -121,7 +103,7 @@ export function petSpriteAsset(species = 'puppy', state = 'idle') {
 /** Resolve vocabulary, icon, or dot-separated pet asset keys. */
 export function assetUrl(key) {
   if (!key) return vocabularyAssets.star;
-  if (key.startsWith('/assets/')) return key;
+  if (key.startsWith('/assets/')) return publicAssetUrl(key);
   if (key.startsWith('toy.')) return toyAssets[key.slice(4)] || toyAssets.star;
   if (key.startsWith('vocabulary.')) return vocabularyAssets[key.slice(11)] || vocabularyAssets.star;
   if (key.startsWith('pet.')) {
@@ -129,9 +111,8 @@ export function assetUrl(key) {
     return petAsset(species, state);
   }
   if (key.startsWith('icon.')) return iconAssets[key.slice(5)] || iconAssets.paw;
-  if (toyAssets[key]) return toyAssets[key];
   const normalizedKey = key.replace(/^vocabulary\./, '').replaceAll('_', '-');
-  return vocabularyAssets[normalizedKey] || vocabularyAssets.star;
+  return vocabularyAssets[normalizedKey] || toyAssets[normalizedKey] || vocabularyAssets.star;
 }
 
 export const assetManifest = {

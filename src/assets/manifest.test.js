@@ -69,14 +69,16 @@ describe('local game art manifest', () => {
     }
     expect(vocabularyAssets.happy).toContain('/assets/pets/sprites/puppy-happy.png');
     expect(vocabularyAssets.sleep).toContain('/assets/pets/sprites/puppy-sleep.png');
-    expect(vocabularyAssets.apple).toContain('/assets/vocabulary/apple.svg');
-    expect(vocabularyAssets.food).toContain('/assets/vocabulary/food.svg');
-    expect(vocabularyAssets.water).toContain('/assets/vocabulary/water.svg');
-    expect(vocabularyAssets.toy).toContain('/assets/vocabulary/toy.svg');
+    expect(vocabularyAssets.apple).toContain('/assets/raster/vocabulary/apple.webp');
+    expect(vocabularyAssets.food).toContain('/assets/raster/vocabulary/food.webp');
+    expect(vocabularyAssets.water).toContain('/assets/raster/vocabulary/water.webp');
+    expect(assetUrl('water')).toBe(vocabularyAssets.water);
+    expect(assetUrl('toy.water')).toBe(toyAssets.water);
+    expect(vocabularyAssets.toy).toContain('/assets/raster/vocabulary/toy.webp');
     expect(vocabularyAssets.food).not.toBe(vocabularyAssets['pet-food']);
     expect(vocabularyAssets.toy).not.toBe(vocabularyAssets.ball);
-    expect(toyAssets.banana).toMatch(/\/assets\/toys\/banana\.svg$/);
-    expect(toyAssets.shoe).toMatch(/\/assets\/toys\/shoe\.svg$/);
+    expect(toyAssets.banana).toMatch(/\/assets\/raster\/toys\/banana\.webp$/);
+    expect(toyAssets.shoe).toMatch(/\/assets\/raster\/toys\/shoe\.webp$/);
     expect(assetUrl('toy.banana')).toBe(toyAssets.banana);
   });
 
