@@ -6,8 +6,8 @@ const repositoryName = process.env.GITHUB_REPOSITORY?.split('/')[1] || 'english-
 const isUserOrOrganizationSite = repositoryName.endsWith('.github.io');
 const base = isUserOrOrganizationSite ? '/' : `/${repositoryName}/`;
 
-export default defineConfig(({ command }) => ({
-  base: command === 'serve' ? '/' : base,
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'serve' && !isPreview ? '/' : base,
   plugins: [react()],
   test: {
     environment: 'jsdom',
