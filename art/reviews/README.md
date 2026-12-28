@@ -1,3 +1,9 @@
+## 进食动作复评
+
+[上排原图，下排低头动作](eating-motion.webp) · [同一动作无帽、红帽、蓝帽的组件截图](feeding-hats.webp)
+
+猫、兔子、小鸟、仓鼠和乌龟调整了头部朝向。每个头像宽 192 像素。嘴部仍与碗沿有距离。下方图集为修改前记录。
+
 ## c05fc3a 宠物和室内场景缩图初评
 
 [宠物动作](pose-audit.webp) · [六个房间](room-audit.webp) · [八项预评及返工原因](poses-rooms.csv) · [全部路径](v3-paths.csv)

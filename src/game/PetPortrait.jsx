@@ -18,8 +18,10 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
   const animation = state || pet?.animationState || 'idle';
   const [center, y, size] = HAT_FIT[species] || HAT_FIT.puppy;
   const tilted = petSpritePose(animation) === 'sleep' && species !== 'puppy';
-  const x = tilted ? center + 12 : center;
-  const angle = tilted ? 8 : -6;
+  const feeding = (animation === 'eat' || animation === 'eating') && species !== 'puppy';
+  const x = center + (tilted ? 12 : feeding ? 5 : 0);
+  const brimY = y + (feeding ? 11 : 0);
+  const angle = tilted ? 8 : feeding ? -2 : -6;
 
   return (
     <span className={'pet-portrait ' + className} data-species={species}>
@@ -34,7 +36,7 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
           data-asset-key={cosmetic.assetKey}
         >
           {/* Keep the brim's underside tangent to the forehead and preserve the rendered cap proportions. */}
-          <g transform={`translate(${x} ${y}) rotate(${angle}) scale(${size / 352}) translate(-186 -276)`}>
+          <g transform={`translate(${x} ${brimY}) rotate(${angle}) scale(${size / 352}) translate(-186 -276)`}>
             <path className="pet-hat-contact-shadow" d="M75 251 Q179 270 298 259 Q204 327 75 251Z" />
             <image href={assetUrl(cosmetic.assetKey)} width="352" height="352" />
           </g>

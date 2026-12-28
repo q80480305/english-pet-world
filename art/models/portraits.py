@@ -425,10 +425,19 @@ else:
             oval("Tongue", (0, y, z - 0.431), (0.086, 0.041, 0.084), pink)
 scene.view_layers[0].update()
 pivot = Vector((0, 0, z))
+head_motion = Matrix.Rotation(0.177 if sleep else -0.066, 4, "Y")
+if pose == "eat":
+    # Lower the muzzle toward the near rim, leaving the neck seated in the chest.
+    head_motion = (
+        Matrix.Translation((.075, -.105, -.105))
+        @ Matrix.Rotation(.14, 4, "Z")
+        @ Matrix.Rotation(.245, 4, "X")
+        @ head_motion
+    )
 for obj in set(scene.objects) - body:
     obj.matrix_world = (
         Matrix.Translation(pivot)
-        @ Matrix.Rotation(0.177 if sleep else -0.066, 4, "Y")
+        @ head_motion
         @ Matrix.Translation(-pivot)
         @ obj.matrix_world
     )
