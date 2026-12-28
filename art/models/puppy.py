@@ -23,11 +23,12 @@ from studio import (
 )
 from mathutils import Matrix, Vector
 from math import exp
+from coat import fabric, mix, accent_roll
 
 honey = material("Warm undercoat", "ea8f26", 0.78, velvet=0.13)
 caramel = material("Caramel ear", "b45018", 0.74, velvet=0.13)
 tip = material("Sunlit guard clumps", "ffb653", 0.73, velvet=0.14)
-ear_ridge = material("Ginger highlights", "bf5e21", 0.75, velvet=0.12)
+ear_coat = painted(material("Honey and chestnut lobes", "bf5e21", 0.79, velvet=0.14))
 cream = material("Cream bib", "fff1cc", 0.76, velvet=0.16)
 cream_tip = material("Ivory tuft", "fff6e4", 0.8, velvet=0.15)
 shadow_fur = material("Honey in folds", "ae5424", 0.79)
@@ -43,6 +44,7 @@ glint_shader = glint.node_tree.nodes["Principled BSDF"]
 glint_shader.inputs["Emission Color"].default_value = (1, 0.945, 0.89, 1)
 glint_shader.inputs["Emission Strength"].default_value = 1.4
 webbing = material("Lagoon cotton", "038e90", 0.84, velvet=0.06)
+fabric(webbing, 80)
 binding = material("Bound rolled edge", "006c71", 0.64)
 thread = material("Turquoise thread", "88e3ce", 0.73)
 gold = material("Brushed brass", "ffbe39", 0.29, 0.62)
@@ -52,7 +54,7 @@ bright = material("Polished bevels", "ffe197", 0.25, 0.66)
 
 def tuft(points, width, mat, normal=(0, -1, 0)):
     # Each lock tapers to a single point, its broad section follows the skin.
-    sweep("Groomed lock", points, [width * 0.12, width, width * 0.72, 0.001], mat, 0.48, normal)
+    sweep("Groomed lock", points, [width * 0.12, width, width * 0.70, 0.003], mat, 0.36, normal)
 
 
 def paw(x, y):
@@ -71,6 +73,36 @@ def paw(x, y):
 
     grid("Arched paw and toes", 42, 144, arch, cream_tip, True)
     shade("Toe contact", (x, y - 0.114, -0.001), (0.42, 0.53), 0.55)
+
+
+def ear(side):
+    # The curl rolls backwards towards the ear tip. Paint along the length
+    # of each sculpted fold so there are no isolated slabs of contrasting fur.
+    def skin(u, v):
+        a = 2 * pi * v
+        arc = sin(u * pi) ** 0.52
+        phase = 7 * a - 1.85 * u + 0.39 * sin(pi * u)
+        folds = 0.052 * sin(phase) + 0.019 * sin(2 * phase - 0.7)
+        r = arc * (1 + folds * (1 - u) ** 0.47 + 0.1 * sin(u * pi * 1.2))
+        inside = 1.18 - 0.61 * u**2.42
+        x = side * inside + (0.34 - 0.042 * u) * r * cos(a)
+        y = -0.425 + 0.103 * u + (0.235 + 0.206 * u * u) * r * sin(a)
+        z = 1.87 + 1.11 * u + 0.055 * cos(a) * arc * side
+        return x, y, z
+
+    def colour(u, v):
+        a = 2 * pi * v
+        phase = 7 * a - 1.85 * u + 0.39 * sin(pi * u)
+        progress = 0.22 + u * 0.71 + 0.065 * sin(phase) + 0.052 * cos(2 * phase - 0.7)
+        return mix(linear("9d4116"), linear("db7128"), progress)
+
+    grid("Ear root, rolled lobe and underfold", 72, 128, skin, ear_coat, True, colour)
+    for i in range(10):
+        v = 0.556 + 0.045 * i
+        u = 0.46 + 0.19 * cos(i * 1.75)
+        axis = (cos(2 * pi * v), sin(2 * pi * v), -0.37)
+        points = [skin(u * (1 - t) + 0.07 * t, v + 0.039 * t) for t in (0, 0.42, 0.78, 1)]
+        accent_roll(points, 0.078 + 0.013 * sin(2 * i), axis, caramel, 0.012 + 0.011 * cos(i))
 
 
 # Tail arcs out from the left hip. The tip turns slightly toward the camera.
@@ -100,6 +132,11 @@ for i in range(3):
         0.11,
         honey if i < 2 else cream,
     )
+
+# Preserve a sliver of air between the waving tip and the drooping ear.
+for plume in scene.objects:
+    plume.location.z -= 0.222
+    plume.location.x -= 0.081
 
 loft(
     "Rib cage to rump",
@@ -132,9 +169,9 @@ for sign in (-1, 1):
         [
             (0.11, x, 0.86, 0, 0),
             (0.22, x, 0.89, 0.17, 0.19),
-            (0.44, x*1.07, 1.08, 0.149, 0.163),
-            (0.63, x*1.13, 1.06, 0.199, 0.228),
-            (0.9, x*1.09, 0.81, 0.309, 0.40),
+            (0.44, x * 1.07, 1.08, 0.149, 0.163),
+            (0.63, x * 1.13, 1.06, 0.199, 0.228),
+            (0.9, x * 1.09, 0.81, 0.309, 0.40),
             (1.21, x, 0.85, 0.27, 0.38),
             (1.43, x, 0.88, 0, 0),
         ],
@@ -142,33 +179,49 @@ for sign in (-1, 1):
     )
     # Thigh feathers follow the bend of the hock.
     for i in range(4):
-        y = 0.72 + i*0.114
-        tuft([(sign*0.54,y-0.16,1.25),(sign*0.742,y-0.074,1.058),
-              (sign*0.78,y,0.896),(sign*(0.745-0.015*i),y+0.121,0.738+0.044*sin(i*2))],
-             0.096,honey,(sign,0,0))
+        y = 0.72 + i * 0.114
+        tuft(
+            [
+                (sign * 0.54, y - 0.16, 1.25),
+                (sign * 0.721, y - 0.074, 1.058),
+                (sign * 0.748, y, 0.896),
+                (sign * (0.705 - 0.009 * i), y + 0.121, 0.738 + 0.044 * sin(i * 2)),
+            ],
+            0.096,
+            honey,
+            (sign, 0, 0),
+        )
+
     # Blend the cream sock into a tapered wrist above the toes.
     def foreleg(u, v):
         a = v * 2 * pi
         z = 0.155 + 1.26 * u
-        shoulder = exp(-((u - 0.717) / 0.228)**2)
-        r = 0.167 + 0.122 * shoulder + 0.043 * exp(-((u-0.08)/0.094)**2)
-        r *= min(1, (1-u)*8, u*17)**0.5
-        return x + r*cos(a), -0.493 + 0.19*sin(u*pi/2) + r*sin(a), z
+        shoulder = exp(-(((u - 0.717) / 0.228) ** 2))
+        r = 0.167 + 0.122 * shoulder + 0.043 * exp(-(((u - 0.08) / 0.094) ** 2))
+        r *= min(1, (1 - u) * 8, u * 17) ** 0.5
+        return x + r * cos(a), -0.493 + 0.19 * sin(u * pi / 2) + r * sin(a), z
 
     def sock(u, v):
-        a = 2*pi*v
-        edge = 0.163 + 0.017*cos(5*a) + 0.009*sin(9*a) - 0.024*sin(a)
-        weight = min(1, max(0, (u-edge)*38+0.5))
-        return tuple(lo+(hi-lo)*weight for lo,hi in zip(linear('fff6e4'),linear('e99137')))
+        a = 2 * pi * v
+        edge = 0.163 + 0.017 * cos(5 * a) + 0.009 * sin(9 * a) - 0.024 * sin(a)
+        weight = min(1, max(0, (u - edge) * 38 + 0.5))
+        return tuple(lo + (hi - lo) * weight for lo, hi in zip(linear("fff6e4"), linear("e99137")))
 
-    grid('Foreleg and scalloped sock', 104, 80, foreleg,
-         painted(material('Fawn to ivory', 'ffe0ba', 0.79, velvet=0.15)), True, sock)
+    grid(
+        "Foreleg and scalloped sock",
+        104,
+        80,
+        foreleg,
+        painted(material("Fawn to ivory", "ffe0ba", 0.79, velvet=0.15)),
+        True,
+        sock,
+    )
     for z, y in [(1.21, -0.32), (1.01, -0.31), (1.04, 0.87), (0.87, 0.93)]:
         tuft(
             [
                 (sign * 0.596, y, z + 0.14),
                 (sign * 0.70, y, z),
-                (sign * 0.736, y + 0.025, z - 0.109),
+                (sign * 0.719, y + 0.025, z - 0.109),
                 (sign * 0.715, y + 0.095, z - 0.19),
             ],
             0.116,
@@ -206,12 +259,19 @@ loft(
     cream,
 )
 for i in range(-4, 5):
-    x = i*0.079
-    z = 0.497 + 0.017*i*i
-    depth = -0.84 + 0.006*i*i
-    tuft([(x*0.63,depth+0.19,z+0.36), (x*0.81,depth-0.012,z+0.24),
-          (x,depth-0.019,z+0.117), (x*1.12+0.019,depth+0.07,z+0.032*sin(i*2))],
-         0.087,cream)
+    x = i * 0.079
+    z = 0.497 + 0.017 * i * i
+    depth = -0.84 + 0.006 * i * i
+    tuft(
+        [
+            (x * 0.63, depth + 0.19, z + 0.36),
+            (x * 0.81, depth - 0.012, z + 0.24),
+            (x, depth - 0.019, z + 0.117),
+            (x * 1.12 + 0.019, depth + 0.07, z + 0.032 * sin(i * 2)),
+        ],
+        0.087,
+        cream,
+    )
 
 
 # Woven collar with rolled rims, contrasted stitches, slide buckle and pendant.
@@ -291,7 +351,7 @@ def skull(u, v):
     ridge = 0.047 * max(0, 1 - abs(distance - 1.04) / 1.04) ** 2
     # Swept cheek ridges grow from the actual surface and taper below the eyes.
     flow = exp(-(((abs(x) - 0.772) / 0.206) ** 2) - ((z - 2.06) / 0.235) ** 2)
-    lock = flow * (0.027 + 0.007 * cos(32 * (abs(x) + 0.73*z) + 0.9*sin(11*z)))
+    lock = flow * (0.027 + 0.007 * cos(32 * (abs(x) + 0.73 * z) + 0.9 * sin(11 * z)))
     return (
         x * (1 + lock),
         -0.448 - 0.82 * cos(lat) * cos(turn) + (socket - ridge - lock) * max(0, cos(turn)),
@@ -306,28 +366,34 @@ def pattern(u, v):
         + 0.096 * max(0, z - 2.5)
         + max(0, 2.31 - z) * 1.35
         + 0.013 * sin(25 * z)
-        + 0.009 * sin(63*z+x*17) + 0.006*cos(101*z-x*21)
+        + 0.009 * sin(63 * z + x * 17)
+        + 0.006 * cos(101 * z - x * 21)
     )
-    mask = min(1, max(0, (border - abs(x + 0.023 * sin(z * 9))) * 26 + 0.5))
+    mask = min(1, max(0, (border - abs(x + 0.023 * sin(z * 9))) * 18 + 0.5))
     mask *= min(1, max(0, (-0.29 - y) * 8, (1.94 - z) * 6))
     warm = max(0, 1 - ((abs(x) - 0.6) / 0.35) ** 2 - ((z - 2.12) / 0.25) ** 2) * max(0, -y)
     base = tuple(a * mask + b * (1 - mask) for a, b in zip(linear("fff2d6"), linear("e78c2b")))
-    return tuple(a + 0.23 * warm * (b - a) for a, b in zip(base, linear("ef7340")))
+    side = abs(x) + 0.34 * (z - 2.5) ** 2
+    # Tapered tufts from the central blaze fan towards the temples.
+    locks = (0.044 * cos(55 * side) + 0.019 * sin(104 * side)) * min(1, max(0, (z - 2.49) * 1.7))
+    return tuple(a * (1 + locks) + 0.28 * warm * (b - a) for a, b in zip(base, linear("ef7340")))
 
 
 def eye(sign):
     # One continuous corneal dome. Paint the rim, iris and pupil under the same highlight.
+    factor = 1.1 if "--surprised" in sys.argv else 1.0
+
     def surface(u, v):
         angle = 2 * pi * v
         radius = sin(u * pi * 0.5)
-        x = 0.206 * radius * cos(angle)
-        z = 0.235 * radius * sin(angle)
+        x = 0.206 * radius * cos(angle) * factor
+        z = 0.235 * radius * sin(angle) * factor
         return (sign * 0.424 + x, -1.186 + sign * 0.305 * x - 0.163 * cos(u * pi * 0.5), 2.351 + z)
 
     def colour(u, v):
         x, _, z = surface(u, v)
-        x = (x - sign * 0.424 + 0.008) / 0.206
-        z = (z - 2.351) / 0.235
+        x = (x - sign * 0.424 + 0.008) / (0.206 * factor)
+        z = (z - 2.351) / (0.235 * factor)
         radius = sqrt(x * x + (z - 0.071) ** 2)
         if radius < 0.60:
             return linear("1a0f19")
@@ -350,12 +416,12 @@ def eye(sign):
     for direction in [-1, 1]:
         path = []
         for t in [-1.66, -1.29, -0.8, -0.38, 0, 0.38, 0.8, 1.29, 1.66]:
-            dx = 0.205 * sin(t)
+            dx = 0.205 * sin(t) * factor
             path.append(
                 (
                     sign * 0.424 + dx,
                     -1.212 + sign * 0.305 * dx - 0.035 * cos(t),
-                    2.35 + direction * 0.228 * cos(t),
+                    2.35 + direction * 0.228 * cos(t) * factor,
                 )
             )
         widths = [0.003, 0.022, 0.029, 0.034, 0.036, 0.034, 0.029, 0.022, 0.003]
@@ -374,74 +440,28 @@ def eye(sign):
 
 grid("Skull cheek and blaze", 148, 224, skull, head, True, pattern)
 for s in [-1, 1]:
-    loft(
-        "Ear root, fold and broad lobe",
-        [
-            (1.835, s * 1.155, -0.409, 0, 0),
-            (1.89, s * 1.18, -0.414, 0.223, 0.134),
-            (2.112, s * 1.178, -0.446, 0.314, 0.218),
-            (2.415, s * 1.115, -0.42, 0.292, 0.247),
-            (2.728, s * 0.99, -0.352, 0.29, 0.303),
-            (2.944, s * 0.775, -0.321, 0.277, 0.257),
-            (3.041, s * 0.667, -0.307, 0, 0),
-        ],
-        caramel,
-    )
-    sweep(
-        "Ear fold",
-        [
-            (s * 0.811, -0.511, 2.93),
-            (s * 0.967, -0.65, 2.755),
-            (s * 1.05, -0.697, 2.467),
-            (s * 1.09, -0.627, 2.195),
-        ],
-        [0.018, 0.079, 0.053, 0],
-        shadow_fur,
-        0.5,
-    )
-    for i in range(4):
-        x = 0.921 + 0.09 * i
-        z = 2.681 - 0.089 * i
-        tuft(
-            [
-                (s * x, -0.46, z + 0.15),
-                (s * (x + 0.111), -0.636, z),
-                (s * (x + 0.17), -0.617, z - 0.191),
-                (s * (x + 0.147), -0.511, z - 0.34),
-            ],
-            0.106,
-            ear_ridge,
-        )
-    for i in range(4):
-        z = 2.474 - 0.102 * i
-        x = 1.33 - 0.017 * i
-        tuft(
-            [
-                (s * (x - 0.128), -0.39, z + 0.217),
-                (s * (x + 0.095), -0.434, z),
-                (s * (x + 0.138), -0.46, z - 0.137),
-                (s * (x + 0.108), -0.454, z - 0.21 - 0.04 * sin(i * 4)),
-            ],
-            0.105,
-            caramel,
-            (s, 0, 0),
-        )
+    ear(s)
     # Short swept locks emerge from the silhouette, leaving the muzzle clear.
-    for i, (phase, length) in enumerate([(0.14,0.072),(0.16,0.095),(0.19,0.081),(0.22,0.062)]):
+    for phase, length in [(0.121, 0.099), (0.146, 0.113), (0.176, 0.109), (0.202, 0.09)]:
         points = []
         for j in range(4):
-            t = j/3
-            x, y, z = skull(0.446 - t*length, phase+0.039*t)
-            points.append((s*(x-0.052+0.097*t),y+0.041-0.055*t,z))
-        tuft(points,0.064,honey,(s,0,0))
-    # Ear feathering runs along the fold, narrowing to the lower edge.
-    for j in range(6):
-        x = 0.904 + j * 0.078
-        arc = (j - 2.6)**2
-        tuft([(s*(x-0.118),-0.49,2.755), (s*x,-0.625+0.016*arc,2.46),
-              (s*(x+0.067),-0.649+0.015*arc,2.21), (s*(x+0.046),-0.57,1.856+arc*0.031)],
-             0.073, caramel)
-    eye(s)
+            t = j / 3
+            x, y, z = skull(0.466 - t * length, phase + 0.072 * t)
+            points.append((s * x, y, z))
+        accent_roll(points, 0.083, (s, -0.32, -0.2), honey, 0.016)
+    if "--closed" not in sys.argv:
+        eye(s)
+    else:
+        direction = -1 if "--sleep" in sys.argv else 1
+        line(
+            "Eyelid",
+            [
+                (s * (0.42 + 0.19 * t), -1.262 + 0.065 * t, 2.34 + direction * 0.095 * (1 - t * t))
+                for t in [-1, -0.5, 0, 0.5, 1]
+            ],
+            0.028,
+            lid,
+        )
     tuft(
         [
             (s * 0.248, -1.101, 2.708),
@@ -478,8 +498,17 @@ loft(
     cream,
 )
 oval("Smile", (0, -1.268, 1.913), (0.349, 0.158, 0.202), dark)
-oval("Tongue", (0, -1.398, 1.783), (0.147, 0.078, 0.136), tongue, (0.39, 0, 0))
-line("Tongue groove", [(0, -1.481, 1.797), (0, -1.47, 1.847)], 0.006, lip)
+
+
+def tongue_surface(u, v):
+    t, a = (u - 0.5) * pi, v * 2 * pi
+    x = 0.153 * cos(t) ** 0.8 * cos(a)
+    # A shallow, continuous groove softens at the rolled tongue tip.
+    crease = 0.013 * exp(-((x / 0.014) ** 2)) * u * cos(t) ** 0.5
+    return (x, -1.405 + 0.063 * sin(t) + 0.081 * cos(t) * sin(a) + crease, 1.784 + 0.128 * sin(t))
+
+
+grid("Tongue", 44, 96, tongue_surface, tongue, True)
 for s in [-1, 1]:
     oval("Muzzle pad", (s * 0.188, -1.253, 2.077), (0.309, 0.257, 0.21), cream_tip, (0, -s * 0.095, 0), 48)
     line(
@@ -513,14 +542,25 @@ for s in [-1, 1]:
         nose,
     )
 line("Philtrum", [(0, -1.484, 2.078), (0, -1.473, 2.002), (0, -1.425, 1.938)], 0.012, lip)
+if "--sleep" in sys.argv or "--surprised" in sys.argv:
+    for part in set(scene.objects) - body_parts:
+        if part.name.startswith(("Tongue", "Smile")):
+            part.hide_render = True
+    if "--sleep" in sys.argv:
+        line("Relaxed mouth", [(-0.18, -1.419, 1.915), (0, -1.427, 1.889), (0.18, -1.419, 1.915)], 0.016, lip)
+    else:
+        oval("Gasp", (0, -1.365, 1.851), (0.099, 0.051, 0.105), dark)
 scene.view_layers[0].update()
 neck = Vector((0, -0.4, 1.46))
 tilt = Matrix.Translation(neck) @ Matrix.Rotation(radians(-6), 4, "Y") @ Matrix.Translation(-neck)
-for part in set(scene.objects) - body_parts:
+head_parts = set(scene.objects) - body_parts
+for part in head_parts:
     part.matrix_world = tilt @ part.matrix_world
 
 studio((-0.105, 0, 1.56), 4.08, 6, -19)
-if "--turnaround" in sys.argv:
+if "--portrait" in sys.argv:
+    pass
+elif "--turnaround" in sys.argv:
     for name, angle in [("front", 0), ("side", -90), ("back", 180)]:
         scene.camera.rotation_euler = (radians(83), 0, radians(angle))
         scene.camera.location = Vector((0, 0, 1.56)) + scene.camera.rotation_euler.to_matrix() @ Vector(

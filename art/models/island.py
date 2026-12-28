@@ -42,10 +42,10 @@ teal = material("Deep green", "225654", 0.76)
 brass = material("Brass", "ffba34", 0.31, 0.73)
 slate = material("Slate", "495877", 0.67)
 tiles = [material("Fired clay", color, 0.76) for color in ("cc4127", "df5234", "ed6741", "e04d29")]
-lawn = material("Meadow", "81b942", 0.87)
-under = material("Undergrowth", "388642")
+meadow = painted(material("Meadow", "72aa53", 0.91))
+under = material("Undergrowth", "337647", 0.84)
 leaves = [
-    material("Sunlit leaf", color, 0.63) for color in ("166637", "24893b", "58ae32", "8dc637", "bde856")
+    material("Sunlit leaf", color, 0.72) for color in ("1b593d", "2e7445", "4b8e43", "75a74a", "a5c15c")
 ]
 stones = [
     material("Limestone", color, 0.86) for color in ("edbf87", "f7d3a1", "e6b786", "eed0a2", "edc38d")
@@ -55,7 +55,7 @@ cliff = [material("Coast granite", color, 0.86) for color in ("91877b", "b49981"
 sand = material("Sand", "f7cf8a", 0.88)
 foam = material("Soft foam", "c3f5ec", 0.46)
 petals = [material("Petal", code, 0.68) for code in ("fff9de", "ff7878", "ffb837", "ffbcd2")]
-water = painted(material("Clear blue shelf", "3fc6ce", 0.34))
+water = painted(material("Clear blue shelf", "34b8c8", 0.42))
 
 
 def seabed(u, v):
@@ -64,7 +64,7 @@ def seabed(u, v):
     radius = hypot((x + 0.37) / 9.95, (y + 1.43) / 7.44)
     shore = 1.09 * (1 + 0.054 * sin(3 * angle) + 0.044 * cos(5 * angle - 0.41) + 0.026 * sin(8 * angle))
     grade = min(1, max(0, (radius - shore) * 1.64))
-    return tuple(a + (b - a) * grade for a, b in zip(linear("33eaca"), linear("2497cf")))
+    return tuple(a + (b - a) * grade for a, b in zip(linear("5bd2c1"), linear("2e92bd")))
 
 
 def ocean(u, v):
@@ -80,10 +80,18 @@ def coast(a, scale, z):
     return (-0.37 + 9.95 * r * cos(a), -1.43 + 7.44 * r * sin(a), z)
 
 
+def meadow_paint(u, v):
+    profile = [(0.951, 0.06), (0.947, 0.19), (0.935, 0.246), (0.87, 0.245), (0, 0.245)]
+    x, y, _ = coast(v * 2 * pi, *profile[min(round(u * (len(profile) - 1)), len(profile) - 1)])
+    amount = 0.46 + 0.11 * sin(x * 0.31 + y * 0.28) + 0.075 * cos(x * 0.51 - y * 0.22)
+    low, high = linear("65984f"), linear("8cbb62")
+    return tuple(a + (b - a) * amount for a, b in zip(low, high))
+
+
 for label, mat, profile in [
     ("Sand bar", sand, [(1.1, -0.54), (1.06, -0.33), (0.988, -0.12), (0.92, -0.06), (0, -0.05)]),
     ("Root shelf", under, [(0.963, -0.14), (0.957, 0.065), (0.94, 0.186), (0, 0.18)]),
-    ("Sod", lawn, [(0.951, 0.06), (0.947, 0.19), (0.935, 0.246), (0.87, 0.245), (0, 0.245)]),
+    ("Sod", meadow, [(0.951, 0.06), (0.947, 0.19), (0.935, 0.246), (0.87, 0.245), (0, 0.245)]),
 ]:
     grid(
         label,
@@ -92,6 +100,7 @@ for label, mat, profile in [
         lambda u, v: coast(v * 2 * pi, *profile[round(u * (len(profile) - 1))]),
         mat,
         True,
+        paint=meadow_paint if label == "Sod" else None,
         subdiv=1,
     )
 for start, length in [

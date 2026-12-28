@@ -503,11 +503,7 @@ function createIslandScene(Phaser, variant) {
     constructor() { super('IslandScene'); }
     preload() {
       const name = backdropName(variant);
-      // Cove is supplied as an illustrated 1920x1080 image. Rooms are
-      // generated locally, so a missing optional webp never blocks startup.
-      if (name === 'cove') {
-        this.load.image('world-cove', backdropUrl(name));
-      }
+      this.load.image('world-' + name, backdropUrl(name));
     }
     create() {
       const name = backdropName(variant);
@@ -633,7 +629,7 @@ export function IslandSceneCanvas({ species = 'puppy', state = 'idle', className
   const accessibleLabel = label || (speciesNames[species] || '宠物伙伴') + '在海岛乐园里';
   const backdrop = backdropName(variant);
   const style = {
-    backgroundImage: backdrop === 'cove' ? 'url("' + backdropUrl(backdrop) + '")' : 'none',
+    backgroundImage: 'url("' + backdropUrl(backdrop) + '")',
     backgroundSize: 'cover',
     backgroundPosition: 'center',
   };

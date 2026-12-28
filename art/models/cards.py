@@ -1,0 +1,391 @@
+"""Small-format cards and tactile navigation symbols, sharing the R4 product studio."""
+
+from objects import *
+
+key = sys.argv[1]
+
+
+def stroke(points, color=lake, width=0.071, y=-0.16):
+    path = [(x, y, z) for x, z in points]
+    line("Round inlay", path, width, color, curved=False)
+    for p in path:
+        oval("Round joint", p, (width,) * 3, color)
+
+
+def bed():
+    block("Frame", (0, 0, 0.544), (1.936, 1.154, 0.238), wood, 0.063)
+    block("Quilt", (0, 0, 0.756), (1.875, 1.131, 0.282), milk, 0.125)
+    block("Headboard", (0.894, 0, 0.929), (0.171, 1.213, 1.181), wood, 0.076)
+    block("Pillow", (0.553, 0, 0.963), (0.468, 0.911, 0.216), milk, 0.102)
+    block("Eiderdown", (-0.337, 0, 0.811), (1.282, 1.244, 0.356), blue, 0.154)
+    block("Turnover", (0.164, 0, 0.925), (0.248, 1.261, 0.201), mint, 0.088)
+    # Fold lines and piping keep the bedding readable at 48px.
+    for x in (-0.62, -0.19, 0.24):
+        line("Quilt fold", [(x, -0.59, 0.84), (x + 0.05, -0.61, 0.89)], 0.012, lake)
+    line("Pillow piping", [(-0.66, -0.47, 1.04), (-0.45, -0.51, 1.06), (-0.25, -0.48, 1.04)], 0.012, wood)
+    for x in (-0.828, 0.828):
+        for y in (-0.476, 0.476):
+            block("Foot", (x, y, 0.309), (0.146, 0.146, 0.426), bark, 0.049)
+
+
+def furniture(chair):
+    w = 0.546 if chair else 0.921
+    for s in [-1, 1]:
+        for t in [-1, 1]:
+            block("Apron", (0, 0.417 * t, 0.793), (w * 1.9, 0.084, 0.186), wood, 0.02)
+            block(
+                "Leg",
+                (w * 0.83 * s, 0.427 * t, 0.475),
+                (0.129, 0.131, 0.867),
+                bark,
+                0.041,
+                (0, -s * 0.071, 0),
+            )
+            if chair:
+                block("Back post", (w * 0.844 * s, 0.426, 1.198), (0.126, 0.131, 1.383), wood, 0.044)
+    block("Seat" if chair else "Top", (0, 0, 0.973), (2 * w, 1.133, 0.203), lake if chair else wood, 0.075)
+    if chair:
+        for h in [1.473, 1.769]:
+            block("Back slat", (0, 0.413, h), (1.108, 0.149, 0.246), mint, 0.062)
+    else:
+        for y in [-0.192, 0.192]:
+            line("Board join", [(-0.867, y, 1.076), (0.867, y, 1.076)], 0.009, bark)
+        line("Table edge", [(-0.78, -0.55, 1.09), (0.78, -0.55, 1.09)], 0.018, milk)
+
+
+def house():
+    block("House", (0, 0, 0.721), (1.619, 0.896, 1.211), cream, 0.056)
+    for s in (-1, 1):
+        block("Roof", (0.464 * s, 0, 1.54), (1.154, 1.122, 0.195), red, 0.053, (0, s * 0.543, 0))
+        for z in (1.49, 1.60):
+            line("Roof tile seam", [(-0.04, -0.55, z), (0.97 * s, -0.55, z + 0.03 * s)], 0.012, wood)
+        block("Window", (0.526 * s, -0.468, 0.844), (0.346, 0.113, 0.409), blue, 0.043)
+        block("Sill", (0.526 * s, -0.541, 0.616), (0.411, 0.154, 0.072), wood, 0.02)
+        block("Sash", (0.526 * s, -0.538, 0.841), (0.031, 0.056, 0.399), milk, 0.012)
+    solid(
+        "Gable",
+        [(x, y, z) for y in [0.441, -0.441] for x, z in [(-0.803, 1.29), (0.803, 1.29), (0, 1.839)]],
+        cream,
+        0.018,
+    )
+    block("Door", (0, -0.472, 0.57), (0.49, 0.146, 0.918), lake, 0.057)
+    block("Step", (0, -0.586, 0.129), (0.674, 0.331, 0.123), wood, 0.047)
+    face_disc("Handle", (0.142, -0.56, 0.549), 0.045, 0.043, gold)
+    if key == "school":
+        face_disc("Clock", (0, -0.462, 1.39), 0.217, 0.071, navy)
+        face_disc("Dial", (0, -0.509, 1.39), 0.176, 0.044, milk)
+        stroke([(0, 1.512), (0, 1.39), (0.101, 1.39)], navy, 0.017, -0.548)
+        stroke([(0, 1.819), (0, 2.157)], wood, 0.026, 0)
+        block("Flag", (0.172, 0, 2.091), (0.344, 0.058, 0.169), blue, 0.024)
+    else:
+        badge(0, -0.481, 1.375, 0.214, red, True)
+
+
+def blocks():
+    for i, (x, z, color) in enumerate([(-0.436, 0.548, blue), (0.436, 0.548, red), (0, 1.395, sun)]):
+        block("Wooden toy", (x, 0, z), (0.861, 0.831, 0.832), color, 0.106)
+        block("Recessed panel", (x, -0.421, z), (0.667, 0.05, 0.664), milk, 0.025)
+        badge(x, -0.482, z, 0.244, color, i == 0)
+
+
+def drop():
+    loft(
+        "Teardrop",
+        [
+            (0.098, 0, 0, 0, 0),
+            (0.144, 0, 0, 0.415, 0.388),
+            (0.474, 0, 0, 0.714, 0.519),
+            (1, 0, 0, 0.675, 0.49),
+            (1.482, 0, 0, 0.247, 0.247),
+            (1.975, 0.036, 0, 0, 0),
+        ],
+        blue,
+    )
+    line("Caustic", [(-0.49, -0.321, 0.579), (-0.385, -0.401, 0.436), (-0.201, -0.444, 0.389)], 0.041, mint)
+    oval("Glint", (-0.31, -0.446, 1), (0.072, 0.038, 0.156), milk, (0, 0.41, 0))
+
+
+def food():
+    oval("Dish", (0, 0, 0.382), (1.06, 0.884, 0.222), lake)
+    ring(0, 0, 0.477, 0.949, 0.071, milk, 0.827)
+    oval("Rice", (-0.311, 0.061, 0.588), (0.552, 0.519, 0.471), milk)
+    for j in range(4):
+        oval(
+            "Broccoli",
+            (0.46 + 0.137 * cos(j * pi / 2), 0.28 + 0.141 * sin(j * pi / 2), 0.761),
+            (0.191, 0.193, 0.212),
+            leaf,
+        )
+    oval("Egg", (0.349, -0.269, 0.652), (0.518, 0.369, 0.099), milk)
+    oval("Yolk", (0.341, -0.253, 0.745), (0.214, 0.209, 0.119), sun)
+    for j in range(3):
+        oval("Tomato", (-0.648 + j * 0.213, -0.487, 0.701), (0.126,) * 3, red)
+
+
+def wardrobe():
+    block("Case", (0, 0, 1), (1.627, 0.785, 1.844), wood, 0.105)
+    for side in [-1, 1]:
+        block("Door", (side * 0.378, -0.414, 1), (0.723, 0.111, 1.614), lake, 0.05)
+        block("Panel", (side * 0.378, -0.473, 1.107), (0.547, 0.043, 1.132), mint, 0.021)
+        face_disc("Knob", (side * 0.131, -0.528, 0.973), 0.061, 0.07, gold)
+        block("Foot", (side * 0.643, -0.173, 0.081), (0.152, 0.261, 0.161), bark, 0.03)
+    block("Cornice", (0, 0, 1.94), (1.767, 0.886, 0.168), cream, 0.064)
+    for side in [-1, 1]:
+        line("Door inset", [(side * 0.61, -0.49, 0.44), (side * 0.61, -0.49, 1.55)], 0.012, lake)
+
+
+def person(girl, x=0, z=1.296, r=0.618):
+    scale = r / 0.618
+    skin = material("Peach", "f5bb85", 0.684)
+    hair = bark if girl else material("Chestnut", "5d3130", 0.68)
+    oval("Hair", (x, 0, z + 0.109 * r), (r * 1.025, 0.79 * r, 1.057 * r), hair)
+    oval("Cheeks", (x, -0.289 * r, z), (r * 0.934, 0.771 * r, r * 0.95), skin)
+    for s in [-1, 1]:
+        oval("Ear", (x + s * r * 0.923, -0.373 * r, z - 0.059 * r), (0.172 * r, 0.164 * r, 0.209 * r), skin)
+        oval("Inner ear", (x + s * r * 0.923, -0.464 * r, z - 0.054 * r), (0.082 * r, 0.028 * r, 0.111 * r), pink)
+        if girl:
+            oval("Ponytail", (x + s * r * 0.923, 0, z + 0.394 * r), (0.317 * r, 0.331 * r, 0.437 * r), hair)
+            oval("Hair tie", (x + s * r * 0.817, -0.319 * r, z + 0.57 * r), (0.132 * r,) * 3, red)
+        oval("Eye", (x + s * r * 0.336, -1.017 * r, z), (0.093 * r, 0.066 * r, 0.131 * r), navy)
+        oval("Reflection", (x + s * r * 0.336 - 0.023 * r, -1.081 * r, z + 0.048 * r), (0.032 * r,) * 3, milk)
+        oval("Blush", (x + s * r * 0.563, -0.919 * r, z - 0.209 * r), (0.116 * r, 0.04 * r, 0.059 * r), pink)
+        line("Upper eyelid", [(x + s * r * 0.25, -1.005 * r, z + 0.126 * r), (x + s * r * 0.336, -1.047 * r, z + 0.151 * r), (x + s * r * 0.422, -1.005 * r, z + 0.126 * r)], 0.017 * r, hair)
+        line("Brow", [(x + s * r * 0.22, -0.921 * r, z + 0.206 * r), (x + s * r * 0.43, -0.904 * r, z + 0.225 * r)], 0.021 * r, hair)
+    oval("Nose bridge", (x, -0.999 * r, z - 0.123 * r), (0.077 * r, 0.044 * r, 0.095 * r), material("Warm skin", "eaa676", 0.73))
+    oval("Nose tip", (x, -1.027 * r, z - 0.162 * r), (0.069 * r, 0.033 * r, 0.047 * r), material("Nose rose", "c98267", 0.59))
+    for j in range(4):
+        oval(
+            "Forelock",
+            (x + (j - 1.5) * 0.357 * r, -0.709 * r, z + (0.696 - 0.101 * abs(j - 1.5)) * r),
+            (0.303 * r, 0.23 * r, 0.369 * r),
+            hair,
+            (0, -0.444, 0),
+        )
+    # Side locks and a small crown highlight give the hair a designed silhouette.
+    for s in (-1, 1):
+        sweep("Side lock", [(x + s * 0.43 * r, -0.63 * r, z + 0.54 * r), (x + s * 0.53 * r, -0.66 * r, z + 0.30 * r)], [0.055, 0.035], hair, flatten=0.72)
+    line("Hair part", [(x - 0.14 * r, -0.76 * r, z + 0.76 * r), (x + 0.14 * r, -0.76 * r, z + 0.76 * r)], 0.013, material("Hair sheen", "8c5147", 0.72))
+    smile = -1 if key == "sad" else 1
+    line(
+        "Mouth",
+        [
+            (x + t * 0.186 * r, -0.999 * r, z + (-0.402 + smile * (t * t - 0.5) * 0.107) * r)
+            for t in (-1, 0, 1)
+        ],
+        0.028 * r,
+        navy,
+    )
+    top = red if girl else blue
+    loft(
+        "Sweater",
+        [
+            (0.156, x, 0, 0, 0),
+            (0.188, x, 0, 0.883 * r, 0.454 * r),
+            (z - 0.804 * r, x, 0, 0.812 * r, 0.544 * r),
+            (z - 0.469 * r, x, 0, 0.343 * r, 0.261 * r),
+        ],
+        top,
+    )
+    # Neck opening, shoulder seam and hem make the sweater read as cloth rather than a single blob.
+    ring(x, -0.11, z - 0.43 * r, 0.19 * r, 0.018, milk, 0.72)
+    line("Sweater shoulder seam", [(x - 0.63 * r, -0.36, z - 0.44 * r), (x, -0.43, z - 0.57 * r), (x + 0.63 * r, -0.36, z - 0.44 * r)], 0.014, material("Thread", "f6cf72", 0.76))
+    line("Sweater hem", [(x - 0.52 * r, -0.43, z - 0.83 * r), (x + 0.52 * r, -0.43, z - 0.83 * r)], 0.018, top)
+    for s in (-1, 1):
+        leg_x = x + s * 0.25 * r
+        trousers = material("Rose trousers", "bd5465", 0.68) if girl else navy
+        sweep("Trouser leg", [(leg_x, 0.01, 0.46 * scale), (leg_x + s * 0.025 * scale, -0.035, 0.19 * scale)], [0.155 * scale, 0.126 * scale], trousers, flatten=0.86)
+        oval("Shoe sole", (leg_x + s * 0.025 * scale, -0.19, 0.105 * scale), (0.23 * scale, 0.31 * scale, 0.07 * scale), bark)
+        oval("Shoe upper", (leg_x + s * 0.025 * scale, -0.205, 0.171 * scale), (0.20 * scale, 0.26 * scale, 0.105 * scale), material("Shoe leather", "d98b50", 0.55))
+        line("Shoe seam", [(leg_x - 0.07 * scale, -0.43, 0.18 * scale), (leg_x + 0.07 * scale, -0.43, 0.18 * scale)], 0.009 * scale, milk)
+    if r > 0.34:
+        base_z = z - 1.296 * scale
+        for s in (-1, 1):
+            raised = (key in ["hello", "goodbye", "wave", "teacher"] and s == 1) or key == "jump"
+            hand_z = base_z + {"hello": 1.48, "wave": 1.31, "goodbye": 1.18, "teacher": 1.52}.get(key, 1.301) * scale
+            wrist_x = {"wave": 0.82, "goodbye": 0.92}.get(key, 0.966) * scale
+            end = (x + s * (wrist_x if raised else 0.966 * scale), -0.293 * scale, hand_z if raised else 0.312 * scale)
+            sweep(
+                "Sleeve", [(x + s * 0.327 * scale, 0, base_z + 0.633 * scale), (x + s * 0.774 * scale, -0.211 * scale, base_z + 0.486 * scale), end], [0.141 * scale, 0.134 * scale, 0.107 * scale], top
+            )
+            oval("Palm", end, (0.125 * scale, 0.104 * scale, 0.156 * scale), skin, (0, -0.25 if key == "wave" else 0, s * 0.12 if key == "goodbye" else 0))
+            if raised:
+                for j in range(4):
+                    oval(
+                        "Finger",
+                        (end[0] + (j - 1.5) * 0.051 * scale, -0.294 * scale, hand_z + (0.132 if key != "goodbye" else 0.082) * scale - 0.021 * scale * abs(j - 1)),
+                        (0.031 * scale, 0.049 * scale, (0.096 if key != "goodbye" else 0.068) * scale),
+                        skin,
+                    )
+                line("Palm crease", [(end[0] - 0.05 * scale, -0.35 * scale, end[2] - 0.025 * scale), (end[0] + 0.05 * scale, -0.35 * scale, end[2] - 0.025 * scale)], 0.009 * scale, material("Skin crease", "cc7c5f", 0.8))
+        badge(x, -0.322 * scale, 0.439 * scale, 0.144 * scale, sun)
+    if key == "teacher":
+        for s in [-1, 1]:
+            line(
+                "Glasses",
+                [
+                    (x + s * 0.212 * scale + 0.16 * scale * cos(a * pi / 12), -0.683 * scale, z + 0.141 * scale * sin(a * pi / 12))
+                    for a in range(24)
+                ],
+                0.021,
+                navy,
+                True,
+            )
+        stroke([(x - 0.052 * scale, z), (x + 0.052 * scale, z)], navy, 0.02 * scale, -0.682 * scale)
+    if key == "jump":
+        for s in (-1, 1):
+            oval("Trainer", (x + s * 0.314 * scale, -0.151, 0.109 * scale), (0.221 * scale, 0.23 * scale, 0.134 * scale), red)
+            stroke([(x + s * 0.683 * scale, 0.118), (x + s * 0.731 * scale, 0.281 * scale)], sun, 0.037 * scale)
+    if key == "wave":
+        for j in range(2):
+            line(
+                "Wave arc",
+                [
+                    (
+                        x + (0.84 + (0.311 + j * 0.118) * cos(t * 0.23)) * scale,
+                        -0.293 * scale,
+                        (1.379 + (0.311 + j * 0.118) * sin(t * 0.23)) * scale,
+                    )
+                    for t in range(6, 10)
+                ],
+                0.03,
+                sun,
+            )
+    if key == "hello":
+        for z_mark in (1.72, 1.86):
+            line("Hello sparkle", [(1.03, -0.30, z_mark), (1.10, -0.30, z_mark + 0.04)], 0.018, sun)
+    if key == "goodbye":
+        for j in range(3):
+            oval("Farewell glint", (x + (1.12 + j * 0.12) * scale, -0.20, (1.30 - j * 0.055) * scale), (0.035 * scale, 0.025, 0.035 * scale), pink)
+
+
+def hands():
+    for s in [-1, 1]:
+        x = s * 0.363
+        oval("Palm", (x, 0, 0.793), (0.343, 0.157, 0.458), wood, (0, s * 0.35, 0))
+        for j in range(4):
+            oval(
+                "Finger",
+                (s * (0.125 + j * 0.136), -0.033, 1.281 - abs(j - 1) * 0.064),
+                (0.087, 0.118, 0.328),
+                wood,
+                (0, -s * 0.19, 0),
+            )
+        oval("Thumb", (s * 0.15, -0.115, 0.802), (0.131, 0.129, 0.269), wood, (0, s * 0.673, 0))
+        block("Cuff", (s * 0.551, 0, 0.436), (0.51, 0.342, 0.222), blue, 0.075, (0, s * 0.383, 0))
+        line("Cuff seam", [(s * 0.40, -0.19, 0.38), (s * 0.70, -0.19, 0.38)], 0.012, milk)
+        for j in range(3):
+            oval("Knuckle", (s * (0.06 + j * 0.20), -0.15, 1.13), (0.045, 0.03, 0.045), material("Palm warm", "c98361", 0.8))
+    if key == "clap":
+        for s in [-1, 0, 1]:
+            stroke([(s * 0.211, 1.703), (s * 0.307, 1.932)], sun, 0.048)
+    else:
+        badge(0, -0.284, 1.419, 0.461, red, True)
+
+
+def symbol():
+    face_disc("Cast rim", (0, 0, 1), 0.964, 0.203, gold)
+    face_disc("Inset", (0, -0.123, 1), 0.881, 0.117, red if key in ("close", "no") else lake)
+    paths = {
+        "yes": [[(-0.54, 1), (-0.166, 0.621), (0.546, 1.424)]],
+        "no": [[(-0.384, 0.61), (0.384, 1.39)], [(-0.384, 1.39), (0.384, 0.61)]],
+        "back": [[(-0.512, 1), (0.51, 1)], [(0, 1.49), (-0.512, 1), (0, 0.51)]],
+        "pause": [[(-0.235, 0.553), (-0.235, 1.447)], [(0.235, 0.553), (0.235, 1.447)]],
+        "energy": [[(-0.068, 0.415), (0.356, 1.115), (-0.303, 0.999), (0.083, 1.618)]],
+    }
+    paths["check"] = paths["yes"]
+    paths["close"] = paths["no"]
+    for path in paths.get(key, []):
+        stroke(path, milk, 0.104, -0.234)
+    if key == "speaker":
+        block("Driver", (-0.479, -0.262, 1), (0.281, 0.136, 0.422), milk, 0.058)
+        solid(
+            "Cone",
+            [
+                (x, y, z)
+                for y in [-0.19, -0.32]
+                for x, z in [(-0.439, 0.84), (-0.042, 0.491), (-0.042, 1.509), (-0.439, 1.16)]
+            ],
+            milk,
+            0.042,
+        )
+        for r in [0.341, 0.569]:
+            line(
+                "Sound wave",
+                [(r * cos(t * 0.171), -0.249, 1 + r * sin(t * 0.171)) for t in range(-5, 6)],
+                0.056,
+                milk,
+            )
+    if key == "play":
+        solid(
+            "Triangle",
+            [(x, y, z) for y in [-0.166, -0.329] for x, z in [(-0.307, 0.461), (0.575, 1), (-0.307, 1.539)]],
+            milk,
+            0.059,
+        )
+    if key == "paw":
+        for j in range(4):
+            oval(
+                "Toe",
+                (0.512 * sin(j - 1.5), -0.222, 1.161 + 0.349 * cos(j - 1.5)),
+                (0.136, 0.079, 0.164),
+                cream,
+            )
+        oval("Pad", (0, -0.222, 0.811), (0.416, 0.099, 0.31), cream)
+
+
+if key in ("chair", "table"):
+    furniture(key == "chair")
+elif key in ("home", "school"):
+    house()
+elif key in ("hello", "goodbye", "boy", "girl", "teacher", "jump", "wave", "sad"):
+    person(key in ("girl", "goodbye", "jump", "teacher"))
+elif key == "parents":
+    person(True, -0.49, 1.272, 0.51)
+    person(False, 0.48, 1.182, 0.365)
+elif key in ("clap", "connection"):
+    hands()
+elif key in ("toy", "collection"):
+    blocks()
+elif key == "wardrobe":
+    wardrobe()
+elif key == "food":
+    food()
+elif key == "water":
+    drop()
+elif key == "bed":
+    bed()
+elif key == "blanket":
+    towel()
+    badge(0, -0.644, 0.671, 0.227, red, True)
+elif key == "dress":
+    block("Shirt", (0, 0, 0.912), (1.09, 0.488, 1.41), red, 0.112)
+    for s in [-1, 1]:
+        block("Sleeve", (0.687 * s, 0, 1.281), (0.544, 0.461, 0.548), red, 0.092, (0, s * 0.37, 0))
+    ring(0, 0, 1.596, 0.323, 0.063, milk, 0.69)
+    badge(0, -0.272, 0.994, 0.301, sun)
+elif key == "name":
+    block("Badge", (0, 0, 0.918), (1.87, 0.192, 1.141), blue, 0.089)
+    block("Insert", (0, -0.104, 0.873), (1.643, 0.089, 0.864), milk, 0.043)
+    block("Clip", (0, -0.076, 1.547), (0.39, 0.134, 0.352), gold, 0.053)
+    badge(-0.432, -0.175, 0.877, 0.294, sun)
+    for z in (0.796, 1.006):
+        stroke([(0.024, z), (0.604, z)], blue, 0.035, -0.174)
+elif key == "sleep":
+    oval("Moon", (0, 0, 1), (0.879, 0.219, 0.88), sun)
+    for s in [-1, 1]:
+        line(
+            "Lash", [(s * 0.311 + t * 0.144, -0.234, 1.066 + 0.086 * t * t) for t in (-1, 0, 1)], 0.032, navy
+        )
+    badge(0.547, -0.198, 1.589, 0.273, cream)
+else:
+    assert key in ("paw", "energy", "check", "close", "speaker", "pause", "back", "play", "yes", "no")
+    symbol()
+furniture_view = key in ("chair", "table", "bed", "food", "blanket")
+studio(
+    (0, 0, 0.809 if furniture_view else 1.014),
+    3.3 if key in ('goodbye', 'parents') else 2.91 if furniture_view else 2.697,
+    32 if furniture_view else 8,
+    -26 if furniture_view else -5,
+)
+scene.cycles.samples = 16
+render("card-" + key, 1024, 1024)

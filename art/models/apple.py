@@ -1,6 +1,6 @@
 """Apple study. Stem pit, calyx and skin share one continuous five-lobed surface."""
 
-from studio import cos, sin, pi, grid, material, painted, linear, line, sweep, shade, studio, render
+from studio import cos, sin, pi, grid, oval, material, painted, linear, line, sweep, shade, studio, render
 
 skin = painted(material("Satin peel", "e22e27", 0.392))
 shader = skin.node_tree.nodes["Principled BSDF"]
@@ -18,10 +18,10 @@ def shape(u, v):
     t, a = pi * u, 2 * pi * v
     lobes = cos(5 * a + 0.42)
     crown = sin(t) ** 0.84
-    radius = crown * (1.01 - 0.136 * cos(t) + 0.053 * lobes * (0.52 + cos(t) ** 2))
+    radius = crown * (1.01 - 0.136 * cos(t) + 0.026 * lobes * (0.52 + cos(t) ** 2))
     # Depress the poles without pinching the shoulders.
     z = 0.876 - 0.88 * cos(t) + 0.141 * (1 - u) ** 23 - 0.523 * u**12
-    z += 0.046 * lobes * cos(t) ** 3 * crown * 2.1 + 0.042 * radius * cos(a + 0.3)
+    z += 0.023 * lobes * cos(t) ** 3 * crown * 1.45 + 0.042 * radius * cos(a + 0.3)
     return (radius * cos(a) + 0.043 * cos(t), radius * sin(a), z)
 
 
@@ -50,6 +50,12 @@ def flush(u, v):
 
 
 grid("Shoulders and blossom lobes", 166, 512, shape, skin, True, flush)
+# A restrained set of natural lenticels adds fruit-skin scale detail without stippling the whole surface.
+spots = material("Warm lenticels", "ad3827", 0.78)
+for row, u in enumerate((0.31, 0.43, 0.56)):
+    for v in (0.66, 0.72, 0.78, 0.84):
+        x, y, z = shape(u, v)
+        oval("Lenticel", (x, y - 0.008, z), (0.009, 0.006, 0.012), spots)
 # Stem follows a bent axis, cut top is visible from the product camera.
 stem = [
     (-0.035, 0, 1.156),
@@ -71,8 +77,8 @@ for i in range(5):
     a = i * 2 * pi / 5
     sweep(
         "Sepal",
-        [(0, 0, 0.166), (0.09 * cos(a), 0.09 * sin(a), 0.091), (0.162 * cos(a), 0.162 * sin(a), 0.053)],
-        [0.011, 0.046, 0],
+        [(0, 0, 0.166), (0.071 * cos(a), 0.071 * sin(a), 0.102), (0.126 * cos(a), 0.126 * sin(a), 0.077)],
+        [0.009, 0.034, 0],
         sepal,
         0.28,
         (0, 0, 1),
@@ -81,7 +87,7 @@ for i in range(5):
 
 def blade(u, v):
     lateral = 2 * v - 1
-    half = 0.255 * sin(u * pi) ** 0.78 * (1.21 - 0.38 * u) * (1 + 0.014*sin(36*pi*u))
+    half = 0.255 * sin(u * pi) ** 0.78 * (1.21 - 0.38 * u) * (1 + 0.004*sin(36*pi*u))
     width = half * lateral
     curl = 0.054 * sin(u * pi) * abs(lateral) ** 1.45 + 0.028 * sin(2 * pi * u) * lateral
     return (
@@ -98,7 +104,7 @@ def tint(u, v):
 
 blade_mesh = grid("Folded leaf", 216, 44, lambda u, v: blade(u, 1 - v), leaf, paint=tint)
 blade_mesh.modifiers.new("Leaf edge", "SOLIDIFY").thickness = 0.011
-line("Petiole", [(-0.077, 0.012, 1.813), blade(0, 0.5), blade(0.14, 0.5)], 0.014, branch)
+sweep("Curved petiole", [stem[-1], (-0.132, 0.024, 1.99), (-0.084, 0.016, 1.922), blade(0, 0.5)], [0.038, 0.034, 0.023, 0.012], branch, 0.72)
 line("Main vein", [blade(i / 28, 0.5) for i in range(27)], 0.012, vein)
 for i in range(1, 6):
     for s in [-1, 1]:

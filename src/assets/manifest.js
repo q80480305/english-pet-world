@@ -100,7 +100,9 @@ export function petSpritePose(state) {
 export function petSpriteAsset(species = 'puppy', state = 'idle') {
   const normalizedSpecies = speciesAliases[species] || species;
   const safeSpecies = petSpecies.includes(normalizedSpecies) ? normalizedSpecies : 'puppy';
-  const spriteState = petSpritePose(state);
+  const pose = stateAliases[state] || state;
+  if (['eat', 'wash', 'comfort', 'play', 'celebrate'].includes(pose)) return petAsset(safeSpecies, pose);
+  const spriteState = petSpritePose(pose);
   return publicAssetUrl('/assets/pets/sprites/' + safeSpecies + '-' + spriteState + '.png');
 }
 

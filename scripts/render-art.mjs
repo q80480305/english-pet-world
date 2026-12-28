@@ -1,54 +1,86 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, writeFile, rename } from 'node:fs/promises';
+import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { iconAssets, toyAssets, vocabularyAssets } from '../src/assets/manifest.js';
+import { iconAssets, petSpecies, toyAssets, vocabularyAssets } from '../src/assets/manifest.js';
 
-const root = fileURLToPath(new URL('../public/assets/', import.meta.url));
+const project = fileURLToPath(new URL('../', import.meta.url));
 const check = process.argv.includes('--check');
-const paths = new Set([iconAssets, toyAssets, vocabularyAssets].flatMap(Object.values));
+const iconSources = { clean: 'soap', feed: 'pet-food', learn: 'book' };
+const petWords = { dog: 'puppy-idle', happy: 'puppy-happy', sleep: 'puppy-sleep' };
+const petMaster = pose => pose === 'puppy-idle' ? 'puppy-master' : 'pet-' + pose;
+
+function sourceFor(path) {
+  const key = basename(path, extname(path));
+  if (path.startsWith('world/') && key !== 'cove') return 'room-' + key;
+  if (/^(world|scenes)\//.test(path)) return 'island';
+  if (path.startsWith('pets/')) return petMaster(petSpecies.includes(key) ? key + '-idle' : key);
+  if (path.includes('icons/')) {
+    if (!iconAssets[key]) throw Error(path);
+    if (iconSources[key]) return 'object-' + iconSources[key];
+    return (toyAssets[key] ? 'object-' : 'card-') + key;
+  }
+  if (path.includes('toys/')) return 'object-' + key;
+  if (!vocabularyAssets[key]) throw Error(path);
+  if (key === 'apple') return 'apple';
+  if (petWords[key]) return petMaster(petWords[key]);
+  if (petSpecies.includes(key)) return petMaster(key + '-idle');
+  return (toyAssets[key] && key !== 'water' ? 'object-' : 'card-') + key;
+}
+
+const register = await readFile(join(project, 'art/reviews/redraw.csv'), 'utf8');
+const files = register.trim().split(/\r?\n/).slice(1).map(row => row.split(',')[0]);
+if (new Set(files).size !== 215) throw Error('Check the 215 legacy asset paths');
+for (const room of ['room', 'kitchen', 'bath', 'classroom', 'market', 'closet']) {
+  files.push('public/assets/world/' + room + '.webp');
+}
+const masters = new Map();
 const outputs = [];
-for (const url of paths) {
-  if (!url.startsWith('/assets/raster/')) continue;
-  const name = url.slice('/assets/raster/'.length, -'.webp'.length);
-  const icon = name.startsWith('icons/');
-  const size = icon ? 144 : 400;
-  const inset = icon ? 10 : 24;
-  const source = join(root, name + '.svg');
-  const target = join(root, 'raster', name + '.webp');
-  // Render the vector at high density before fitting its visible bounds.
-  const svg = await readFile(source);
-  const image = sharp(svg, { density: 432 }).ensureAlpha();
-  const { data, info } = await image.raw().toBuffer({ resolveWithObject: true });
-  let left = info.width, top = info.height, right = -1, bottom = -1;
-  for (let y = 0; y < info.height; y++) {
-    for (let x = 0; x < info.width; x++) {
-      if (data[(y * info.width + x) * 4 + 3] < 3) continue;
-      left = Math.min(left, x);
-      right = Math.max(right, x);
-      top = Math.min(top, y);
-      bottom = Math.max(bottom, y);
+for (const file of files) {
+  if (!/^public\/assets\/[a-z0-9/-]+\.(svg|png|webp)$/.test(file)) throw Error(file);
+  const path = file.slice('public/assets/'.length);
+  const key = sourceFor(path);
+  if (process.argv.includes('--list')) {
+    console.log(file + ',' + key);
+    continue;
+  }
+  if (!masters.has(key)) {
+    const source = await readFile(join(project, 'art/candidates', key + '-r4.png'));
+    const { width, height, hasAlpha } = await sharp(source).metadata();
+    if (key.startsWith('room-')) {
+      if (width !== 2560 || height !== 1600 || hasAlpha) throw Error(key);
+    } else if (key === 'island') {
+      if (width !== 2560 || height !== 1440) throw Error(key);
+    } else {
+      if (!hasAlpha || width !== height || width < 1024) throw Error(key);
+      const alpha = await sharp(source).extractChannel('alpha').raw().toBuffer();
+      if (!alpha.includes(0) || !alpha.includes(255)) throw Error('Empty or opaque ' + key);
+      for (let i = 0; i < alpha.length; i++) {
+        if (alpha[i] >= 8 && (i < width || i >= alpha.length-width || i%width === 0 || i%width === width-1)) throw Error('Clipping ' + key);
+      }
     }
+    masters.set(key, source);
   }
-  if (right < left) throw new Error('Empty source ' + source);
-  const side = size - inset * 2;
-  const pixels = await sharp(data, { raw: info })
-    .extract({ left, top, width: right - left + 1, height: bottom - top + 1 })
-    .resize(side, side, { fit: 'contain', position: 'centre', background: '#00000000' })
-    .extend({ top: inset, bottom: inset, left: inset, right: inset, background: '#00000000' })
-    .webp({ quality: 94, alphaQuality: 100, smartSubsample: true })
-    .toBuffer();
-  const meta = await sharp(pixels).metadata();
-  if (meta.width !== size || meta.height !== size || !meta.hasAlpha) throw new Error(name);
-  if (check && !pixels.equals(await readFile(target))) throw new Error('Regenerate ' + name);
-  outputs.push({ target, pixels });
+  const width = key === 'island' || key.startsWith('room-') ? 1920 : path.includes('icons/') ? 192 : path.includes('pets/') ? 512 : 480;
+  const height = key === 'island' ? 1080 : key.startsWith('room-') ? 1200 : width;
+  const image = sharp(masters.get(key)).resize(width,height);
+  let pixels;
+  if (file.endsWith('.png')) pixels = await image.png({compressionLevel:9}).toBuffer();
+  else if (file.endsWith('.svg')) {
+    // Preserve standalone legacy URLs for older clients and save files.
+    const png = await image.png({palette:true,quality:95}).toBuffer();
+    pixels = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'"><image width="'+width+'" height="'+height+'" href="data:image/png;base64,'+png.toString('base64')+'"/></svg>\n');
+  } else pixels = await image.webp({quality:93,alphaQuality:100,smartSubsample:true}).toBuffer();
+  if(check && !pixels.equals(await readFile(join(project,file)))) throw Error('Regenerate '+path);
+  outputs.push({file,key,pixels});
 }
+if (process.argv.includes("--list")) process.exit(0);
 if (!check) {
-  for (const { target, pixels } of outputs) {
-    await mkdir(dirname(target), { recursive: true });
-    const temp = target + '.' + process.pid + '.tmp';
-    await writeFile(temp, pixels);
-    await rename(temp, target);
+  for (const {file,pixels} of outputs) {
+    const target = join(project,file);
+    const temp = target+'.'+process.pid+'.tmp';
+    await writeFile(temp,pixels);
+    await rename(temp,target);
   }
 }
-console.log(check ? 'Verified' : 'Generated', outputs.length, 'transparent WebP assets');
+console.log(check?'Verified':'Rendered',outputs.length,'paths from',masters.size,'originals');

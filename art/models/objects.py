@@ -65,6 +65,8 @@ def badge(x, y, z, r, mat, heart=False):
 def cap(color):
     cloth = material("Cotton twill", color, 0.84, velvet=0.16)
     binding = material("Piping", "154b92" if color == "167edb" else "9e2035", 0.63)
+    seam_thread = material("Cotton topstitch", "d9e6e7", 0.79)
+    underside = material("Sweatband lining", "173d63" if color == "167edb" else "702838", 0.87, velvet=0.12)
 
     def crown(u, v):
         a = v * 2 * pi
@@ -76,11 +78,15 @@ def cap(color):
     for i in range(6):
         seam = [crown(k / 32, i / 6) for k in range(33)]
         line("Crown seam", seam, 0.012, binding)
+        for k in range(2, 29, 3):
+            a, b = crown(k / 32, i / 6), crown((k + 1) / 32, i / 6)
+            line("Crown saddle stitch", [a, b], 0.0058, seam_thread)
         x, y, z = crown(0.53, (i + 0.5) / 6)
         oval("Eyelet", (x, y, z), (0.046, 0.042, 0.04), binding)
         oval("Vent", (x * 1.024, y + (y - 0.15) * 0.024, z + 0.014), (0.026, 0.026, 0.026), navy)
     oval("Covered button", (0, 0.15, 1.501), (0.106, 0.106, 0.063), cloth)
     ring(0, 0.15, 0.589, 0.897, 0.035, binding)
+    ring(0, 0.15, 0.568, 0.845, 0.055, underside)
 
     def visor(u, v):
         a = (v - 0.5) * 2.72
@@ -94,7 +100,7 @@ def cap(color):
     mesh.modifiers.new("Felt core", "SOLIDIFY").thickness = 0.048
     line("Turned brim", [visor(1, i / 72) for i in range(73)], 0.03, binding)
     for i in range(42):
-        line("Top stitch", [visor(0.85, (i + k) / 42) for k in (0.1, 0.76)], 0.006, milk)
+        line("Top stitch", [visor(0.84, (i + k) / 42) for k in (0.12, 0.72)], 0.0055, seam_thread)
     badge(0, -0.747, 1.009, 0.264, red if color == "f7ad27" else sun)
 
 
@@ -110,6 +116,11 @@ def ball():
 
         grid("Spiral leather panel", 64, 32, panel, color)
         line("Inset seam", [panel(j / 32, 0) for j in range(33)], 0.009, milk)
+        for j in range(24):
+            # Paired stitches sit on the rolled edges, clear of the valve.
+            t = 0.09 + j * 0.034
+            for v in (0.045, 0.955):
+                line("Saddle stitch", [panel(t, v), panel(t + 0.018, v)], 0.006, cream)
     oval("Valve patch", (0, 0, 1.758), (0.15, 0.15, 0.04), milk)
     ring(0, 0, 1.792, 0.044, 0.012, navy)
 
@@ -125,6 +136,10 @@ def brush():
         0.58,
         (0, 0, 1),
     )
+    oval("Recessed strap socket", (0, -1.058, 0.48), (0.075, 0.075, 0.019), navy)
+    ring(0, 0.31, 0.782, 0.524, 0.018, cream, 1.19)
+    for j in range(3):
+        ring(0, -0.63 - j * 0.072, 0.45 - j * 0.017, 0.151, 0.012, bark, 0.21)
     ring(0, -1.058, 0.489, 0.071, 0.018, bark)
     for i in range(-3, 4):
         for j in range(-4, 5):
@@ -157,6 +172,13 @@ def book():
             milk,
         )
     oval("Paw pad", (0.06, -0.064, 1.026), (0.133, 0.095, 0.032), milk)
+
+    for i in range(4):
+        y = (i - 1.5) * 0.486
+        block("Spine ribs", (-0.71, y, 0.599), (0.237, 0.047, 0.558), gold, 0.019)
+    for x in [-0.42, 0.54]:
+        for y in [-0.64, 0.64]:
+            oval("Corner embossing", (x, y, 0.944), (0.039, 0.039, 0.013), gold)
 
 
 def bowl():
@@ -205,8 +227,18 @@ def soap():
         )
     oval("Paw pad", (0, -0.092, 1.027), (0.173, 0.121, 0.029), milk)
     for x, y, z, r in [(-0.69, 0.27, 1.12, 0.218), (-0.42, 0.34, 1.39, 0.145), (-0.82, 0.12, 1.47, 0.088)]:
-        oval("Suds", (x, y, z), (r,) * 3, mint)
+        film = material("Seafoam film", "8eeade", 0.13)
+        film.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.72
+        oval("Suds", (x, y, z), (r,) * 3, film)
         oval("Reflection", (x - r * 0.36, y - r * 0.54, z + r * 0.74), (r * 0.21,) * 3, milk)
+
+    for x, y, z, r in [(-0.69, 0.27, 1.12, 0.218), (-0.42, 0.34, 1.39, 0.145), (-0.82, 0.12, 1.47, 0.088)]:
+        line(
+            "Soap film rim",
+            [(x + r * 0.96 * cos(t * 0.1), y - r * 0.30, z + r * 0.96 * sin(t * 0.1)) for t in range(38, 59)],
+            0.008,
+            milk,
+        )
 
 
 def towel():
@@ -230,6 +262,17 @@ def towel():
                 0.025,
                 sun,
             )
+
+        for side in (-1, 1):
+            for j in range(10):
+                x = side * (0.136 + j * 0.068)
+                line(
+                    "Fold stitching",
+                    [(x, -0.61, z + 0.073), (x + side * 0.043, -0.61, z + 0.073)],
+                    0.007,
+                    milk,
+                )
+    shade("Linen contact", (0, 0, 0.16), (1.18, 0.795), 0.34)
 
 
 def pencil():
@@ -256,6 +299,15 @@ def pencil():
         oval("Heel", (x, 0, 0.136 + offset), (0.182, 0.182, 0.041), c)
         badge(x, -0.191, 0.824, 0.116, c)
 
+        line(
+            "Paper overlap",
+            [(x - 0.133, -0.133, 0.344 + offset), (x - 0.133, -0.133, 1.308 + offset)],
+            0.007,
+            wood,
+        )
+        for level in (0.445, 1.178):
+            ring(x, 0, level + offset, 0.186, 0.006, c)
+
 
 def drink():
     loft(
@@ -275,6 +327,10 @@ def drink():
     line("Straw", [(0.104, 0, 1.46), (0.135, 0, 1.776), (0.209, 0, 1.836), (0.526, 0, 1.956)], 0.067, red)
     for i in range(4):
         ring(0.125, 0, 1.63 + i * 0.036, 0.068, 0.009, milk)
+    oval("Straw bore", (0.529, 0, 1.958), (0.009, 0.046, 0.046), navy, (0, -0.363, 0))
+    ring(0.104, 0, 1.466, 0.095, 0.016, lake)
+    for j in range(3):
+        ring(0, 0, 0.356 + j * 0.052, 0.523 + 0.007 * j, 0.009, mint)
     badge(0, -0.627, 0.768, 0.269, milk, True)
 
 
@@ -291,12 +347,55 @@ def charm(key):
         for i in range(12):
             a = i * pi / 6
             oval("Ray", (0.798 * sin(a), 0, 1 + 0.798 * cos(a)), (0.073, 0.081, 0.18), sun, (0, a, 0))
+            oval(
+                "Ray tip",
+                (0.868 * sin(a), -0.066, 1 + 0.868 * cos(a)),
+                (0.023, 0.019, 0.06),
+                cream,
+                (0, a, 0),
+            )
+        line(
+            "Inner corona",
+            [(0.59 * sin(a * pi / 32), -0.059, 1 + 0.59 * cos(a * pi / 32)) for a in range(64)],
+            0.021,
+            gold,
+            True,
+        )
+        line(
+            "Glaze reflection",
+            [(0.4 * sin(a * 0.052), -0.267, 1 + 0.4 * cos(a * 0.052)) for a in range(-19, -6)],
+            0.019,
+            milk,
+        )
         face_disc("Halo", (0, 0, 1), 0.586, 0.133, red)
         oval("Sunlight", (0, -0.09, 1), (0.56, 0.244, 0.56), sun)
     else:
         heart = key == "heart"
         for r, y, c in [(0.927, 0, gold), (0.822, -0.049, milk), (0.736, -0.101, red if heart else sun)]:
             badge(0, y, 1, r, c, heart)
+
+        # Raised enamel with a curved face following the border.
+        def enamel(u, v):
+            a = 2 * pi * v
+            if heart:
+                dx = sin(a) ** 3
+                dz = (13 * cos(a) - 5 * cos(2 * a) - 2 * cos(3 * a) - cos(4 * a)) / 16
+            else:
+                sector = (a * 5 / pi) % 10
+                k = int(sector)
+                f = sector - k
+
+                def corner(i):
+                    radius = 0.54 if i % 2 else 1
+                    return radius * sin(i * pi / 5), radius * cos(i * pi / 5)
+
+                x, z = corner(k)
+                X, Z = corner(k + 1)
+                dx, dz = x + (X - x) * f, z + (Z - z) * f
+            return 0.705 * u * dx, -0.194 - 0.144 * (1 - u * u), 1 + 0.705 * u * dz
+
+        glaze = material("Domed enamel", "ef4252" if heart else "ffb519", 0.235)
+        grid("Cloisonne", 32, 160, enamel, glaze, True)
 
 
 def bow():
@@ -329,6 +428,25 @@ def bow():
             red,
         )
     block("Knotted band", (0, -0.076, 0.939), (0.418, 0.581, 0.515), red, 0.16)
+
+    for side in (-1, 1):
+        line(
+            "Knot fold",
+            [(side * 0.118, -0.312, 0.726), (side * 0.102, -0.37, 0.875), (side * 0.139, -0.342, 1.139)],
+            0.012,
+            pink,
+        )
+        for j in range(2):
+            line(
+                "Woven pleat",
+                [
+                    (side * 0.142, -0.128, 0.949),
+                    (side * 0.368, -0.209, 0.855 + 0.226 * j),
+                    (side * 0.697, -0.158, 0.792 + 0.506 * j),
+                ],
+                0.014,
+                red,
+            )
 
 
 def fish():
@@ -368,6 +486,25 @@ def fish():
         oval("Glint", (-0.51, side * 0.283, 1.081), (0.033,) * 3, milk)
     line("Smile", [(-0.724, -0.111, 0.89), (-0.671, -0.144, 0.837), (-0.58, -0.19, 0.86)], 0.014, bark)
 
+    for side in (-1, 1):
+        for i in range(3):
+            line(
+                "Fin rays",
+                [
+                    (0.648, -0.052, 0.96),
+                    (0.81, -0.063, 0.96 + side * (0.08 + i * 0.06)),
+                    (0.96, -0.048, 0.96 + side * (0.207 + i * 0.07)),
+                ],
+                0.009,
+                sun,
+            )
+    line(
+        "Gill cover",
+        [(-0.349, -0.279, 1.147), (-0.299, -0.302, 0.982), (-0.389, -0.273, 0.793)],
+        0.014,
+        cream,
+    )
+
 
 def banana():
     for i in (-1, 0, 1):
@@ -383,6 +520,16 @@ def banana():
 
         grid("Ribbed banana", 88, 50, peel, [sun, cream, sun][i + 1], True)
         oval("Blossom end", (-0.84, i * 0.237, 0.848 + i * 0.112), (0.052, 0.073, 0.069), bark)
+        # Fine longitudinal ridges follow the fruit surface and clarify the peel seams.
+        for phase in (2.18, 3.14, 4.10):
+            points = []
+            for k in range(25):
+                u = 0.11 + 0.78 * k / 24
+                a = phase + 0.045 * sin(pi * u)
+                radius = 0.189 * sin(pi * u) ** 0.41 * (1 + 0.045 * cos(5 * a))
+                points.append((1.72 * u - 0.85, radius * cos(a) + i * 0.237,
+                               0.48 + i * 0.112 + 1.97 * (u - 0.431) ** 2 + radius * sin(a)))
+            line("Peel rib", points, 0.009, cream if phase == 3.14 else sun)
         sweep(
             "Tapered neck",
             [
@@ -396,20 +543,58 @@ def banana():
     sweep("Stem", [(0.841, 0, 1.329), (0.83, 0, 1.5), (0.725, 0, 1.63)], [0.206, 0.128, 0.119], leaf)
     oval("Cut end", (0.734, 0, 1.627), (0.099, 0.104, 0.06), bark)
 
+    for i in (-1, 0, 1):
+        line(
+            "Stem fibre",
+            [
+                (0.873 + i * 0.048, -0.125, 1.325),
+                (0.837 + i * 0.046, -0.129, 1.482),
+                (0.766 + i * 0.045, -0.084, 1.602),
+            ],
+            0.008,
+            cream,
+        )
+    shade("Peel contact", (0, 0, 0.158), (0.917, 0.615), 0.34)
+
 
 def shoe():
     block("Rubber outsole", (0, 0, 0.351), (2.011, 0.953, 0.329), milk, 0.16)
     block("Tread", (0, 0, 0.241), (1.942, 0.904, 0.146), navy, 0.068)
     block("Vamp", (0, 0, 0.599), (1.964, 0.934, 0.562), blue, 0.26)
-    block("Toe guard", (-0.734, 0, 0.551), (0.593, 0.929, 0.488), milk, 0.218)
+    # A rounded toe cap sits over the vamp with a clean stitched join.
+    oval("Padded toe cap", (-0.712, 0, 0.601), (0.356, 0.474, 0.256), milk)
     block("Quarter", (0.461, 0, 0.864), (0.989, 0.913, 0.968), blue, 0.229)
-    oval("Throat", (0.497, 0, 1.33), (0.356, 0.322, 0.052), navy)
+    oval("Padded tongue", (0.028, 0, 1.08), (0.319, 0.237, 0.49), lake, (0, -0.18, 0))
+    oval("Tongue label patch", (0.031, -0.225, 1.265), (0.199, 0.03, 0.1), milk)
+    oval("Throat lining", (0.497, 0, 1.33), (0.356, 0.322, 0.052), navy)
     ring(0.497, 0, 1.333, 0.37, 0.055, mint, 0.876)
     for i in range(3):
         x, z = -0.383 + 0.155 * i, 0.848 + 0.115 * i
         line(
             "Lace", [(x, -0.371, z - 0.09), (x, -0.214, z), (x, 0.214, z), (x, 0.371, z - 0.09)], 0.039, milk
         )
+        for side in [-1, 1]:
+            oval("Lace eyelet", (x, side * 0.391, z - 0.094), (0.064, 0.024, 0.064), gold)
+            oval("Lace opening", (x, side * 0.417, z - 0.094), (0.032, 0.012, 0.031), navy)
+    line(
+        "Upper seam",
+        [(-0.73, -0.437, 0.588), (-0.47, -0.462, 0.489), (-0.08, -0.476, 0.614),
+         (0.22, -0.462, 1.118), (0.72, -0.433, 1.175)],
+        0.018,
+        mint,
+    )
+    for i in range(12):
+        x = -0.66 + i * 0.117
+        z = 0.562 + 0.048 * sin(i * pi / 11)
+        oval("Toe-cap saddle stitch", (x, -0.456, z), (0.015, 0.009, 0.01), gold)
+    # Thin raised welt defines the upper-to-sole construction.
+    line("Perimeter welt",
+         [(-0.92, -0.421, 0.438), (-0.64, -0.48, 0.427), (-0.12, -0.49, 0.443),
+          (0.46, -0.463, 0.52), (0.93, -0.398, 0.595)], 0.018, gold)
+    for j in range(13):
+        x = -0.803 + 0.126 * j
+        block("Grip pad", (x, 0, 0.184), (0.076, 0.798, 0.069), navy, 0.018)
+    block("Heel pull", (0.874, 0, 1.269), (0.126, 0.214, 0.337), mint, 0.05, (0, 0.32, 0))
     badge(0.521, -0.474, 0.842, 0.229, sun)
 
 
@@ -427,15 +612,33 @@ def tree():
             [0.118, 0.089, 0.045],
             wood,
         )
-    for i, (x, z, r) in enumerate([(-0.478, 1.222, 0.492), (0.469, 1.261, 0.466), (0.018, 1.634, 0.566)]):
+    cluster_colors = [lake, leaf, leaf, lake, leaf]
+    canopy_data = [(-0.50, 1.30, 0.385), (0.49, 1.31, 0.375), (0.0, 1.67, 0.426),
+                   (-0.30, 1.73, 0.34), (0.31, 1.73, 0.35)]
+    for i, (x, z, r) in enumerate(canopy_data):
 
         def canopy(u, v):
             a = 2 * pi * v
             b = pi * (u - 0.5)
-            w = r * cos(b) * (1 + 0.083 * cos(5 * a + 2 * b))
-            return x + w * cos(a), w * sin(a), z + r * sin(b) + 0.051 * cos(4 * a) * cos(b)
+            w = r * cos(b) * (1 + 0.12 * cos(5 * a + 2 * b) + 0.055 * cos(8 * a - b))
+            return x + w * cos(a), w * sin(a), z + r * sin(b) + 0.044 * cos(4 * a) * cos(b)
 
-        grid("Leaf cluster", 40, 64, canopy, [lake, leaf, leaf][i], True)
+        grid("Foliage underleaf mass", 40, 64, canopy, cluster_colors[i], True, subdiv=1)
+        # Broad individually modelled leaves create a grouped silhouette over the darker foliage masses.
+        for k in range(8):
+            a = k * 2.4 + i * 0.71
+            h = 0.22 + 0.051 * k
+            cx, cy, cz = canopy(h, a / (2 * pi))
+            angle = a + (0.36 if k % 2 else -0.26)
+            length = 0.27 + 0.022 * (k % 3)
+            width = 0.12 + 0.014 * (k % 2)
+            front = -0.045 if sin(a) < 0 else 0.012
+            loc = (cx + 0.075 * cos(a), cy + 0.075 * sin(a) + front, cz + 0.042)
+            oval("Layered waxy leaf", loc, (length * 0.5, width * 0.63, 0.033),
+                 leaf if k % 3 else lake, (0, 0, angle))
+            endpoints = [(loc[0] + t * length * cos(angle), loc[1] + t * length * sin(angle), loc[2] + 0.027)
+                         for t in (-0.39, 0.39)]
+            line("Leaf midrib", endpoints, 0.006, mint)
         for j in (-1, 1):
             px = x + j * 0.214
             oval("Apple", (px, -r * 0.918, z + 0.086 * j), (0.11, 0.109, 0.113), red)
@@ -452,11 +655,33 @@ def shop():
     block("Plinth", (0, 0, 0.191), (2, 0.956, 0.211), wood, 0.076)
     block("Facade", (0, 0, 0.905), (1.778, 0.836, 1.367), cream, 0.067)
     block("Frame", (-0.418, -0.426, 0.804), (0.659, 0.083, 1.166), lake, 0.031)
-    block("Door pane", (-0.418, -0.491, 0.962), (0.49, 0.057, 0.546), mint, 0.026)
-    face_disc("Door knob", (-0.206, -0.51, 0.592), 0.052, 0.07, gold)
-    block("Display", (0.381, -0.432, 0.884), (0.739, 0.085, 0.743), blue, 0.023)
+    glass = material("Sea-glass display", "8dded3", 0.19)
+    glass.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.16
+    block("Door glass", (-0.418, -0.496, 1.142), (0.462, 0.041, 0.454), glass, 0.023)
+    block("Door crossbar", (-0.418, -0.523, 0.887), (0.49, 0.058, 0.064), wood, 0.015)
+    for x in (-0.639, -0.197):
+        block("Door stile", (x, -0.523, 1.141), (0.052, 0.058, 0.53), lake, 0.012)
+    line("Door glass glint", [(-0.58, -0.529, 1.073), (-0.49, -0.529, 1.237)], 0.014, milk)
+    face_disc("Door knob", (-0.206, -0.558, 0.592), 0.052, 0.07, gold)
+    for x in (-0.733, -0.102):
+        block("Display mullion", (x, -0.494, 0.897), (0.048, 0.072, 0.765), wood, 0.012)
+    block("Display transom", (0.381, -0.495, 1.267), (0.721, 0.071, 0.048), wood, 0.012)
+    block("Display backdrop", (0.381, -0.405, 0.891), (0.679, 0.028, 0.682), blue, 0.018)
+    block("Display glass", (0.381, -0.468, 0.891), (0.679, 0.028, 0.682), glass, 0.018)
+    block("Display shelf", (0.381, -0.517, 0.701), (0.701, 0.13, 0.075), wood, 0.015)
+    line("Display glass glint", [(0.12, -0.493, 0.954), (0.23, -0.493, 1.164)], 0.014, milk)
     block("Sill", (0.381, -0.517, 0.485), (0.874, 0.273, 0.121), wood, 0.024)
-    badge(0.381, -0.494, 0.894, 0.222, sun)
+    for x in [-0.768, -0.067, 0.794]:
+        block("Window casing", (x, -0.471, 0.859), (0.063, 0.096, 1.154), wood, 0.014)
+    for x in [-0.586, -0.484, 0.113, 0.209]:
+        line("Sky reflection", [(x, -0.531, 1.004), (x + 0.139, -0.531, 1.181)], 0.014, milk)
+    block("Threshold", (-0.427, -0.604, 0.228), (0.769, 0.293, 0.134), bark, 0.031)
+    block("Door panel", (-0.42, -0.527, 0.483), (0.396, 0.057, 0.231), mint, 0.026)
+    for x in (-0.702, -0.134):
+        block("Hinge", (x, -0.531, 0.895), (0.043, 0.062, 0.126), gold, 0.01)
+    block("Window middle mullion", (0.381, -0.515, 0.897), (0.047, 0.082, 0.708), wood, 0.01)
+    block("Window cross mullion", (0.381, -0.518, 0.889), (0.724, 0.08, 0.051), wood, 0.01)
+    badge(0.381, -0.446, 0.894, 0.222, sun)
     for i in range(7):
         c = milk if i % 2 else red
         x = (i - 3) * 0.287
@@ -464,38 +689,39 @@ def shop():
         oval("Scalloped valance", (x, -0.71, 1.407), (0.145, 0.064, 0.161), c)
 
 
-key = sys.argv[1]
-models = {
-    "fish": fish,
-    "shop": shop,
-    "shoe": shoe,
-    "tree": tree,
-    "banana": banana,
-    "ball": ball,
-    "book": book,
-    "soap": soap,
-    "water": drink,
-    "brush": brush,
-    "crayon": pencil,
-    "pet-food": bowl,
-    "towel": towel,
-    "ribbon": bow,
-}
-if key in models:
-    models[key]()
-elif key in ["blue-hat", "red-hat", "hat"]:
-    cap({"blue-hat": "167edb", "red-hat": "dd3043", "hat": "f7ad27"}[key])
-else:
-    assert key in ["coin", "sun", "heart", "star"]
-    charm(key)
-angle = {"shoe": 22, "banana": 29, "book": 53, "soap": 39, "brush": 47, "pet-food": 31, "towel": 28}.get(
-    key, 16
-)
-studio(
-    (0, 0, 1.1 if key == "tree" else (0.91 if angle < 25 else 0.682)),
-    3.09 if key in ["book", "brush"] else 2.68,
-    angle,
-    -23 if angle > 25 else -13,
-)
-scene.cycles.samples = 16
-render("object-" + key, 1024, 1024)
+if __name__ == "__main__":
+    key = sys.argv[1]
+    models = {
+        "fish": fish,
+        "shop": shop,
+        "shoe": shoe,
+        "tree": tree,
+        "banana": banana,
+        "ball": ball,
+        "book": book,
+        "soap": soap,
+        "water": drink,
+        "brush": brush,
+        "crayon": pencil,
+        "pet-food": bowl,
+        "towel": towel,
+        "ribbon": bow,
+    }
+    if key in models:
+        models[key]()
+    elif key in ["blue-hat", "red-hat", "hat"]:
+        cap({"blue-hat": "167edb", "red-hat": "dd3043", "hat": "f7ad27"}[key])
+    else:
+        assert key in ["coin", "sun", "heart", "star"]
+        charm(key)
+    angle = {"shoe": 22, "banana": 29, "book": 53, "soap": 39, "brush": 47, "pet-food": 31, "towel": 28}.get(
+        key, 16
+    )
+    studio(
+        (0, 0, 1.1 if key == "tree" else (0.91 if angle < 25 else 0.682)),
+        3.09 if key in ["book", "brush"] else 2.68,
+        angle,
+        -23 if angle > 25 else -13,
+    )
+    scene.cycles.samples = 32
+    render("object-" + key, 1024, 1024)
