@@ -645,7 +645,7 @@ def market_scene():
 
 def closet_scene():
     p=wall_and_floor("closet")
-    window(-5.78,p,curtains=True,size=.78)
+    window(-.65, p, curtains=True, size=.76)
     oak=mat("Wardrobe warm oak","916044",.62)
     door=mat("Wardrobe blue-grey panels","718bb0",.5)
     trim=mat("Wardrobe panel edge","d4a56d",.55)
@@ -658,18 +658,29 @@ def closet_scene():
     rod=mat("Hanger rail brass","c8944b",.25,.48)
     line("Hanging rail",[(2.70,1.94,5.44),(4.34,1.94,5.44)],.058,rod)
     fabric_colors=["df8b7b","77b8cc","e2b555","8db67a","9f87bc"]
-    for index in range(5):
-        x=2.89+index*.30
-        wood=mat("Hanger maple","d7aa68",.62)
-        line("Shoulder hanger",[(x-.20,1.92,5.18),(x,1.91,5.42),(x+.20,1.92,5.18),(x,1.92,5.05),(x-.20,1.92,5.18)],.024,wood)
-        line("Hanger hook",[(x,1.92,5.42),(x,1.92,5.60),(x+.07,1.92,5.63),(x+.12,1.92,5.56)],.019,rod)
-        color=mat("Hanging little coat",fabric_colors[index],.91)
-        box("Coat shoulder",x,1.79,4.72,.54,.24,.26,color,.10)
-        box("Coat body",x,1.79,4.16,.47,.22,.96,color,.11)
-        box("Coat folded hem",x,1.66,3.69,.44,.055,.09,mat("Coat binding","f2d8bb",.88),.025)
-        line("Coat center seam",[(x,1.65,3.78),(x,1.65,4.53)],.009,mat("Coat stitch","f5e6d3",.9),curved=False)
-        for z in (4.02,4.26):
-            oval("Coat button",(x,1.62,z),(.037,.024,.037),rod,segments=12)
+    wood = mat("Hanger maple", "d7aa68", .62)
+    binding = mat("Cotton binding", "f8e2c9", .85)
+    for index, color_code in enumerate(fabric_colors[:3]):
+        x = 2.96 + index * .56
+        line("Hanger hook", [(x, 1.83, 5.12), (x, 1.93, 5.5), (x, 2.04, 5.52), (x, 2.08, 5.39)], .022, rod)
+        line("Hanger", [(x-.2, 1.83, 5.00), (x, 1.83, 5.19), (x+.2, 1.83, 5.00)], .032, wood)
+        color = mat("Coat fabric", color_code, .91)
+        hem = 3.05 + .21 * index
+        loft("Tailored jacket", [
+            (hem, x, 1.79, .24, .15),
+            (hem + .06, x, 1.79, .25, .15),
+            (4.13, x, 1.79, .18, .12),
+            (4.79, x, 1.79, .21, .15),
+            (5.10, x, 1.79, .19, .12),
+            (5.19, x, 1.79, .09, .08),
+        ], color, 1)
+        for side in (-1, 1):
+            line("Turned lapel", [(x + side * .08, 1.72, 5.18), (x + side * .13, 1.66, 5.02), (x, 1.64, 4.76)], .025, binding)
+            line("Sleeve", [(x + side * .13, 1.79, 5.06), (x + side * .21, 1.73, 4.82), (x + side * .22, 1.66, 4.29)], .065, color)
+            oval("Cuff", (x + side * .22, 1.66, 4.29), (.073, .074, .05), binding)
+        line("Button placket", [(x, 1.635, 4.78), (x, 1.662, 4.12), (x, 1.63, hem)], .014, binding)
+        for z in (4.02, 4.26, 4.50):
+            oval("Coat button", (x, 1.63, z), (.031, .024, .031), rod, segments=12)
     # Middle shelves show folded outfits with visible edge piping.
     shelf=mat("Closet shelf oak","bd8d5c",.62)
     for z in (1.14,2.00,2.86,3.72):
@@ -680,6 +691,8 @@ def closet_scene():
             line("Folded hem seam",[(4.99+index*.49,1.42,z+.33),(5.29+index*.49,1.42,z+.33)],.010,
                  mat("Garment piping","f7e7d0",.88),curved=False)
     # Right shelf bay includes shoes and hat boxes, each with a stable seat.
+    box("Hat shelf",5.62,1.95,4.26,1.86,.66,.16,shelf,.04)
+    box("Shoe shelf",5.62,1.74,.49,1.86,.98,.16,shelf,.04)
     box("Hat storage box",6.13,1.82,4.65,.88,.42,.62,mat("Hat box coral","d78267",.63),.07)
     box("Hat box lid",6.13,1.75,4.99,.99,.51,.12,mat("Hat box cream lid","f2d7a4",.57),.04)
     for index in range(3):
@@ -694,9 +707,12 @@ def closet_scene():
     glass=mat("Mirror cool silver-blue","a7cbd0",.17,.12)
     box("Mirror backing",-4.88,3.52,3.42,2.48,.44,5.08,frame,.15)
     box("Mirror glass inset",-4.88,3.275,3.42,2.17,.08,4.72,glass,.09)
-    for xoff in (-.83,0,.83):
+    for xoff in (-.51, .32):
         line("Mirror reflection band",[(-4.88+xoff,3.20,1.40),(-4.88+xoff-.35,3.20,4.40)],.055,
              mat("Mirror reflection tint","d5eded",.15,.08))
+    for x in (-5.86, -3.90):
+        box("Mirror support", x, 3.49, .46, .18, .29, .82, frame, .045)
+        box("Mirror foot", x, 3.42, .15, .33, .82, .17, frame, .05)
     box("Mirror foot ledge",-4.88,3.24,.83,2.75,.64,.18,mat("Mirror ledge","b77f56",.55),.06)
     room_rug(mat("Closet dressing rug","9382a5",.94),-.25,-1.46,5.5,3.15)
     # A small upholstered fitting stool sits near the left side of the rug.
