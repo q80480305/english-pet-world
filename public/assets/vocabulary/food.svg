@@ -1,6 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="food illustration">
-  <style>.ink{stroke:#40516a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-  <circle cx="100" cy="101" r="84" fill="#eaf5ec"/>
-  <ellipse cx="100" cy="164" rx="55" ry="7" fill="#71806e" opacity=".12"/>
-  <g class="ink"><ellipse cx="100" cy="132" rx="54" ry="17" fill="#6da99d"/><path d="M48 128q5 33 52 33t52-33" fill="#77b9a5"/><circle cx="76" cy="87" r="19" fill="#ed806c"/><circle cx="116" cy="85" r="22" fill="#f1c85c"/><path d="M98 107q11-22 30-16 15 6 11 22-6 15-31 13-18-1-10-19z" fill="#81be7a"/><path d="M111 68q7-15 19-13" fill="none" stroke="#568b63" stroke-width="5"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="bowl of colourful fruit">
+  <defs>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff2dc"/><stop offset=".55" stop-color="#f9c887"/><stop offset="1" stop-color="#dc8a54"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#d6a475"/></linearGradient>
+    <radialGradient id="apple" cx="30%" cy="22%" r="75%"><stop stop-color="#ffae75"/><stop offset=".52" stop-color="#e95550"/><stop offset="1" stop-color="#b93648"/></radialGradient>
+    <linearGradient id="banana" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff59b"/><stop offset=".55" stop-color="#f7d348"/><stop offset="1" stop-color="#d99a25"/></linearGradient>
+    <radialGradient id="berry" cx="32%" cy="25%" r="76%"><stop stop-color="#d99cff"/><stop offset=".55" stop-color="#9558ca"/><stop offset="1" stop-color="#633a9b"/></radialGradient>
+    <filter id="shadow" x="-20%" y="-35%" width="140%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <ellipse cx="100" cy="164" rx="58" ry="11" fill="#4d5550" opacity=".18" filter="url(#shadow)"/>
+  <path d="M54 104q-2-31 18-47 18-15 29 4 13-21 31-8 22 16 15 51z" fill="url(#banana)" stroke="#bf8625" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M66 84q13-17 25-9m22-2q13-16 24-5" fill="none" stroke="#fff4ad" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+  <path d="M68 109q-10-17 2-30 12-13 28-5 13 7 10 28l-4 11H71z" fill="url(#apple)" stroke="#a94743" stroke-width="3.5"/>
+  <path d="M78 82q8-9 18-2" fill="none" stroke="#ffd9a1" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+  <path d="M114 105q-7-19 5-30 13-12 28-3 14 9 9 31l-6 11h-31z" fill="url(#berry)" stroke="#70409a" stroke-width="3.5"/>
+  <path d="M121 81q8-8 16-4" fill="none" stroke="#f1d0ff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <path d="M46 110q54-16 108 0 4 2 3 7l-13 32q-2 7-10 9H66q-8-2-10-9l-13-32q-1-5 3-7z" fill="url(#bowl)" stroke="#bf8051" stroke-width="4" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="112" rx="57" ry="12" fill="url(#rim)" stroke="#bb8157" stroke-width="4"/>
+  <ellipse cx="100" cy="113" rx="45" ry="7" fill="#8f562e" opacity=".15"/>
+  <path d="M64 130q35 11 72 0" fill="none" stroke="#fff4dc" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  <path d="M84 157q16 5 32 0" fill="none" stroke="#bd784a" stroke-width="3" stroke-linecap="round" opacity=".5"/>
 </svg>

@@ -33,10 +33,48 @@ describe('local game art manifest', () => {
     }
   });
 
-  it('uses the polished companion art for the first collection cards', () => {
+  it('maps vocabulary words to the clearest matching available art', () => {
     for (const key of ['tree', 'fish', 'crayon', 'banana', 'shoe', 'sun']) {
       expect(assetUrl(key), key).toBe(toyAssets[key]);
     }
+    for (const [word, toy] of Object.entries({
+      ball: 'ball',
+      book: 'book',
+      'blue-hat': 'blue-hat',
+      brush: 'brush',
+      coin: 'coin',
+      crayon: 'crayon',
+      fish: 'fish',
+      hat: 'hat',
+      heart: 'heart',
+      'pet-food': 'pet-food',
+      'red-hat': 'red-hat',
+      soap: 'soap',
+      star: 'star',
+      sun: 'sun',
+      towel: 'towel',
+      tree: 'tree',
+    })) {
+      expect(vocabularyAssets[word], word).toBe(toyAssets[toy]);
+    }
+    for (const [word, species] of Object.entries({
+      cat: 'cat',
+      dog: 'puppy',
+      rabbit: 'rabbit',
+      turtle: 'turtle',
+      bird: 'bird',
+      hamster: 'hamster',
+    })) {
+      expect(vocabularyAssets[word], word).toContain('/assets/pets/sprites/' + species + '-idle.png');
+    }
+    expect(vocabularyAssets.happy).toContain('/assets/pets/sprites/puppy-happy.png');
+    expect(vocabularyAssets.sleep).toContain('/assets/pets/sprites/puppy-sleep.png');
+    expect(vocabularyAssets.apple).toContain('/assets/vocabulary/apple.svg');
+    expect(vocabularyAssets.food).toContain('/assets/vocabulary/food.svg');
+    expect(vocabularyAssets.water).toContain('/assets/vocabulary/water.svg');
+    expect(vocabularyAssets.toy).toContain('/assets/vocabulary/toy.svg');
+    expect(vocabularyAssets.food).not.toBe(vocabularyAssets['pet-food']);
+    expect(vocabularyAssets.toy).not.toBe(vocabularyAssets.ball);
     expect(toyAssets.banana).toMatch(/\/assets\/toys\/banana\.svg$/);
     expect(toyAssets.shoe).toMatch(/\/assets\/toys\/shoe\.svg$/);
     expect(assetUrl('toy.banana')).toBe(toyAssets.banana);

@@ -1,4 +1,4 @@
-/** Original vector assets for English Pet World. All URLs resolve locally. */
+/** Curated game-art manifest. All asset URLs resolve locally. */
 export const petSpecies = ['puppy', 'cat', 'rabbit', 'hamster', 'turtle', 'bird'];
 export const petAnimationStates = ['idle', 'happy', 'comfort', 'eat', 'sleep', 'play', 'wash', 'celebrate'];
 
@@ -15,6 +15,38 @@ const vocabularyKeys = [
 const toyKeys = ['ball', 'book', 'blue-hat', 'crayon', 'fish', 'hat', 'heart', 'pet-food', 'red-hat', 'ribbon', 'shop', 'soap', 'star', 'sun', 'towel', 'tree', 'water', 'brush', 'coin', 'banana', 'shoe'];
 const vectorToyKeys = new Set(['banana', 'shoe']);
 
+const vocabularyIllustrations = {
+  ball: '/assets/toys/ball.webp',
+  book: '/assets/toys/book.webp',
+  'blue-hat': '/assets/toys/blue-hat.webp',
+  brush: '/assets/toys/brush.webp',
+  coin: '/assets/toys/coin.webp',
+  crayon: '/assets/toys/crayon.webp',
+  fish: '/assets/toys/fish.webp',
+  food: '/assets/vocabulary/food.svg',
+  hat: '/assets/toys/hat.webp',
+  heart: '/assets/toys/heart.webp',
+  'pet-food': '/assets/toys/pet-food.webp',
+  'red-hat': '/assets/toys/red-hat.webp',
+  soap: '/assets/toys/soap.webp',
+  star: '/assets/toys/star.webp',
+  sun: '/assets/toys/sun.webp',
+  towel: '/assets/toys/towel.webp',
+  tree: '/assets/toys/tree.webp',
+  toy: '/assets/vocabulary/toy.svg',
+  water: '/assets/vocabulary/water.svg',
+  banana: '/assets/toys/banana.svg',
+  shoe: '/assets/toys/shoe.svg',
+  cat: '/assets/pets/sprites/cat-idle.png',
+  dog: '/assets/pets/sprites/puppy-idle.png',
+  rabbit: '/assets/pets/sprites/rabbit-idle.png',
+  turtle: '/assets/pets/sprites/turtle-idle.png',
+  bird: '/assets/pets/sprites/bird-idle.png',
+  hamster: '/assets/pets/sprites/hamster-idle.png',
+  happy: '/assets/pets/sprites/puppy-happy.png',
+  sleep: '/assets/pets/sprites/puppy-sleep.png',
+};
+
 const iconKeys = [
   'paw', 'feed', 'clean', 'play', 'dress', 'learn', 'home', 'wardrobe', 'shop', 'collection',
   'parents', 'speaker', 'pause', 'back', 'close', 'check', 'heart', 'energy', 'connection',
@@ -25,7 +57,7 @@ const assetBaseUrl = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BA
 const publicAssetUrl = (path) => assetBaseUrl + path.replace(/^\//, '');
 
 export const vocabularyAssets = Object.fromEntries(
-  vocabularyKeys.map((key) => [key, `/assets/vocabulary/${key}.svg`]),
+  vocabularyKeys.map((key) => [key, publicAssetUrl(vocabularyIllustrations[key] || '/assets/vocabulary/' + key + '.svg')]),
 );
 
 export const toyAssets = Object.fromEntries(

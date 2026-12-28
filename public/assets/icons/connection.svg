@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="connection"><g fill="#F6D778" stroke="#39534B" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="21" cy="21" r="10"/><circle cx="44" cy="22" r="8"/><path d="M5 57V47c0-10 7-17 16-17s16 7 16 17v10 M38 36c12-6 21 1 21 12v9" fill="none"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="two hands holding a heart">
+  <g fill="none" stroke="#39534B" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 40l11-10q4-3 8 0l7 6m26 4L47 30q-4-3-8 0l-7 6" fill="#F6D778"/>
+    <path d="M7 42l14 13q4 3 8 0l3-3 3 3q4 3 8 0l14-13-8-8-12 10q-5 4-10 0L15 34z" fill="#F6D778"/>
+    <path d="M32 40c-3-4-10-8-10-13 0-4 3-7 7-7 2 0 4 1 5 3 2-2 4-3 6-3 4 0 7 3 7 7 0 5-8 9-12 13z" fill="#F48A94"/>
+  </g>
+  <path d="M28 27q2-2 4 0" fill="none" stroke="#fff7f0" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
