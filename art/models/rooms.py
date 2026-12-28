@@ -610,23 +610,40 @@ def shelf_unit(x,y,width,height,surface,boxes=True):
     if not boxes:
         return
     colors=["e28b60","6da6bb","e8c15f","7bb27e","cb88ae","e8d49f"]
+    ribbon = mat("Cream twill", "fff0d0", .76)
+    cap = mat("Brass cap", "d19938", .37, .48)
     for level, z in enumerate(levels[:-1]):
         count=max(3,round(width/.58))
         for index in range(count):
             bx=x-width*.42+index*(width*.84/max(1,count-1))
             shape=index%3
             color=mat("Neatly displayed goods",colors[(index+level*2)%len(colors)],.49)
-            if shape==0:
-                box("Folded fabric parcel",bx,y-.48,z+.28,.39,.48,.45,color,.07)
-                box("Parcel wrap band",bx,y-.735,z+.28,.10,.025,.45,mat("Parcel band","fff0d0",.76),.015)
-            elif shape==1:
-                loft("Simple bottle stock",[(z+.16,bx,y-.47,.13,.12),(z+.23,bx,y-.47,.18,.16),
-                                             (z+.53,bx,y-.47,.18,.16),(z+.59,bx,y-.47,.10,.09)],color,1)
-                box("Bottle label blank",bx,y-.644,z+.39,.24,.03,.18,mat("Blank stock label","f7eedb",.82),.025)
+            base = z + .08
+            cy = y - .13
+            if shape == 0:
+                box("Wrapped parcel", bx, cy, base + .22, .39, .44, .44, color, .04)
+                box("Fitted lid", bx, cy, base + .46, .43, .48, .10, color, .023)
+                box("Parcel ribbon", bx, cy, base + .26, .081, .497, .524, ribbon, .014)
+                for side in (-1, 1):
+                    loop = [(bx + side * .073 * (1 - cos(t * pi / 8)), cy,
+                             base + .574 + .045 * sin(t * pi / 8)) for t in range(17)]
+                    line("Ribbon loop", loop, .018, ribbon)
+                oval("Knot", (bx, cy, base + .551), (.042, .039, .051), ribbon)
+            elif shape == 1:
+                loft("Shouldered bottle", [(base, bx, cy, .155, .142),
+                     (base + .047, bx, cy, .191, .171), (base + .406, bx, cy, .191, .171),
+                     (base + .47, bx, cy, .093, .086), (base + .552, bx, cy, .09, .084)], color, 1)
+                box("Screw top", bx, cy, base + .57, .212, .195, .101, cap, .038)
+                oval("Foil seal", (bx, cy - .16, base + .245), (.102, .021, .107), ribbon)
             else:
-                oval("Small toy stock",(bx,y-.45,z+.34),(.23,.20,.24),color)
-                line("Toy seam",[(bx-.16,y-.60,z+.34),(bx,y-.65,z+.38),(bx+.16,y-.60,z+.34)],.012,
-                     mat("Toy seam cream","fff0d2",.81))
+                oval("Toy bear", (bx, cy, base + .196), (.19, .155, .216), color)
+                oval("Bear head", (bx, cy, base + .448), (.218, .17, .193), color)
+                for side in (-1, 1):
+                    oval("Round ear", (bx + side * .142, cy, base + .589), (.078, .067, .082), color)
+                    oval("Stitched eye", (bx + side * .075, cy - .16, base + .481), (.019,) * 3, wood)
+                    oval("Bear foot", (bx + side * .114, cy - .084, base + .079), (.084, .127, .079), color)
+                oval("Muzzle", (bx, cy - .161, base + .402), (.089, .043, .065), ribbon)
+                oval("Nose", (bx, cy - .202, base + .429), (.028, .018, .021), wood)
     # Blank price-card holders sit at the shelf lip for front-end labels.
     card=mat("Blank price card enamel","fff4da",.82)
     for index in range(max(3,round(width/.72))):
@@ -661,9 +678,9 @@ def market_scene():
     box("Register screen body",-.89,2.64,2.91,.74,.22,.58,mat("Register screen bezel","345d5c",.34),.06,rot=(.12,0,0))
     box("Blank display glass",-.89,2.51,2.92,.55,.07,.39,mat("Register display glow","9cd7d2",.20),.04)
     for index in range(8):
-        x=-.22+(index%4)*.16
-        y=2.03+(index//4)*.15
-        oval("Register key",(x,y,2.46),(.055,.05,.045),mat("Register key colors",["fff0cc","e78c67","8fc7c1","edbd60"][index%4],.5),segments=12)
+        x=-1.13+(index%4)*.16
+        y=2.115+(index//4)*.15
+        oval("Register key",(x,y,2.65),(.055,.05,.045),mat("Register key colors",["fff0cc","e78c67","8fc7c1","edbd60"][index%4],.5),segments=12)
     drawer=box("TIll drawer front",.95,1.95,1.20,.82,.10,.35,mat("Till drawer brass","c58b4a",.45),.035)
     box("Drawer pull slot",.95,1.89,1.21,.30,.04,.075,mat("Till slot","684a3c",.55),.02)
     # Center floor remains broad and free for the shopping interaction panel.
