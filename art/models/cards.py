@@ -222,9 +222,21 @@ def person(girl, x=0, z=1.296, r=0.618):
         oval("Trainer upper", (foot,-.075*scale,ankle-.025*scale), (.153*scale,.23*scale,.1*scale), red if jumping else bark)
         for height in (.01,.05):
             line("Laces", [(foot+d*.074*scale,-.25*scale,ankle+height*scale) for d in (-1,1)], .012*scale, milk)
-        raised = jumping or (side == 1 and key in ("hello", "teacher", "wave", "goodbye"))
-        reach = .88 if raised else .51
-        palm_z = z + {"hello":.27,"goodbye":-.13,"wave":.07,"teacher":.16}.get(key,.14)*scale if raised else waist+.015*scale
+        gesture_side = -1 if key == "goodbye" else 1
+        raised = jumping or (side == gesture_side and key in ("hello", "teacher", "wave", "goodbye"))
+        reach = (.54 if key == "goodbye" else .88) if raised else .51
+        if raised and key == "goodbye":
+            # The farewell hand is on the suitcase side and meets its handle.
+            palm_z = z - .60 * scale
+        else:
+            palm_z = z + {"hello":.27,"wave":.07,"teacher":.16}.get(key,.14)*scale if raised else waist+.015*scale
+        carrying = side == -1 and key in ("teacher", "goodbye")
+        if carrying:
+            reach = .57 / scale
+            palm_z = .68
+        if adult and side*x < 0:
+            reach = .446 / scale
+            palm_z = .715
         wrist = (x+side*reach*scale,-.15*scale,palm_z+(-.12 if raised else .11)*scale)
         elbow = (x+side*(.75 if raised else .49)*scale,-.065*scale,shoulder+(.07 if raised else -.11)*scale)
         start = (x+side*.25*scale,0,shoulder-.04*scale)
@@ -232,6 +244,9 @@ def person(girl, x=0, z=1.296, r=0.618):
         oval("Ribbed cuff", wrist, (.108*scale,.109*scale,.052*scale), trim)
         oval("Palm", (wrist[0],wrist[1],palm_z), (.106*scale,.075*scale,.124*scale), skin)
         oval("Thumb", (wrist[0]-side*.092*scale,-.185*scale,palm_z), (.042*scale,.045*scale,.075*scale), skin, (0,-side*.45,0))
+        if carrying:
+            for finger in range(4):
+                oval("Gripping fingers", (-.625+.037*finger,-.217,.66), (.022,.03,.046), skin)
         if raised:
             for finger, height in enumerate((.095,.121,.109,.081)):
                 offset = (finger-1.5)*.055
@@ -260,7 +275,17 @@ def person(girl, x=0, z=1.296, r=0.618):
                 navy,
                 True,
             )
+        block("Textbook binding", (-.575,-.055,.625), (.51,.12,.651), bark,.034)
+        block("Bound pages", (-.575,-.119,.625), (.465,.059,.598), milk,.02)
+        block("Book cover", (-.575,-.162,.625), (.51,.035,.65), red,.015)
+        block("Book spine", (-.804,-.133,.625), (.066,.15,.651), bark,.025)
+        for h in (.38,.865):
+            block("Spine band", (-.804,-.14,h), (.07,.16,.034), gold,.012)
+        block("Title label", (-.558,-.187,.795), (.284,.017,.087), cream,.008)
         stroke([(x - 0.052 * scale, z), (x + 0.052 * scale, z)], navy, 0.02 * scale, -0.682 * scale)
+        block("Lesson book cover", (x - .52 * scale, -.31 * scale, .59 * scale), (.46 * scale, .10 * scale, .34 * scale), lake, .028 * scale)
+        block("Lesson book pages", (x - .52 * scale, -.372 * scale, .59 * scale), (.38 * scale, .025 * scale, .27 * scale), milk, .012 * scale)
+        line("Lesson book spine", [(x - .73 * scale, -.40 * scale, .44 * scale), (x - .73 * scale, -.40 * scale, .74 * scale)], .012 * scale, gold)
     if key == "jump":
         for s in (-1, 1):
 

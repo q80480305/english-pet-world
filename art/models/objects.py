@@ -464,7 +464,7 @@ def bow():
                     (0.877 * side, 0, 1.14),
                 ],
                 [0.127, 0.29, 0.452, 0.367],
-                pink,
+                satin,
                 0.18,
             )
         oval("Rolled fold", (0.864 * side, 0, 1.14), (0.067, 0.136, 0.364), red)
@@ -480,7 +480,7 @@ def bow():
             0.009,
             satin,
         )
-    block("Knotted band", (0, -0.076, 0.939), (0.418, 0.581, 0.515), red, 0.16)
+    block("Satin wrapped knot", (0, -0.076, 0.939), (0.346, 0.491, 0.424), satin, 0.16)
 
     for side in (-1, 1):
         line(
