@@ -1,6 +1,8 @@
 """Species studies in a shared camera and lighting rig. Run with species and pose."""
 
 from objects import *
+from studio import painted, linear
+from math import exp
 from mathutils import Matrix, Vector
 
 species, pose = sys.argv[1:3]
@@ -36,11 +38,16 @@ def activity():
             )
         badge(0.41, -1.473, 0.246, 0.121, sun)
     if pose == "wash":
+        foam = material("Pearl foam", "98e3e8", .16)
+        film = foam.node_tree.nodes["Principled BSDF"].inputs
+        film["Coat Weight"].default_value = .65
+        film["Transmission Weight"].default_value = .32
+        film["IOR"].default_value = 1.33
         for j in range(10):
             x = (1 if j % 2 else -1) * (1.121 + 0.29 * sin(j * 2.46))
             r = 0.123 + 0.081 * cos(j * 3.54)
             z = 0.367 + 0.281 * j
-            oval("Foam", (x, -0.65, z), (r,) * 3, mint)
+            oval("Foam", (x, -0.65, z), (r,) * 3, foam)
             oval("Glint", (x - r * 0.27, -0.65 - r * 0.75, z + r * 0.59), (r * 0.214,) * 3, milk)
     if pose == "play":
         oval("Ball", (0.968, -0.977, 0.444), (0.41,) * 3, blue)
@@ -93,9 +100,9 @@ bird = species == "bird"
 turtle = species == "turtle"
 fur = material(
     "Coat",
-    {"cat": "b6afbd", "rabbit": "ffefdc", "hamster": "f29a36", "bird": "ffd13c", "turtle": "9dd346"}[species],
-    0.73,
-    velvet=0.11,
+    {"cat": "b6afbd", "rabbit": "f4dccb", "hamster": "f29a36", "bird": "ffd13c", "turtle": "9dd346"}[species],
+    0.48 if turtle else 0.79,
+    velvet=0 if turtle else 0.19,
 )
 accent = material(
     "Markings",
@@ -179,6 +186,11 @@ for side in (-1, 1):
             (0.102, 0.21 if bird else 0.129, 0.114),
             foot,
         )
+    if turtle:
+        for toe in (-1, 0, 1):
+            offset = .041 * abs(toe)
+            oval("Horn nail", (x + toe*.14, -.71 + offset, .135), (.048,.085,.044), cream)
+            oval("Foot scale", (x + toe*.14, -.526 + offset, .313), (.062,.081,.024), leaf, (.42,0,0))
     shade("Paw shadow", (x, -0.283, 0.012), (0.49, 0.711), 0.53)
     if bird:
         for j in range(4):
@@ -327,7 +339,18 @@ def skull(u, v):
     return r * cos(a), -0.199 + 0.881 * cos(t) * sin(a), z + 0.862 * sin(t)
 
 
-grid("Cranium and jowls", 64, 112, skull, fur, True)
+def face_color(u, v):
+    x, y, height = skull(u, v)
+    cheek = exp(-((abs(x) - .64)/.18)**2 - ((height - z + .21)/.107)**2)
+    weight = .65 * cheek if y < -.5 else 0
+    return tuple(a + (b - a)*weight for a, b in zip(coat_color, linear("f87572")))
+
+
+coat_color = fur.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value[:3]
+if cat:
+    grid("Cranium and jowls", 64, 112, skull, fur, True)
+else:
+    grid("Cranium and jowls", 112, 192, skull, painted(fur.copy()), True, face_color)
 for s in [-1, 1]:
     if cat:
         for j in range(2):
@@ -364,7 +387,8 @@ for s in [-1, 1]:
                 0.11,
                 fur if j == 0 else white,
             )
-    oval("Blush", (s * 0.642, -0.908, z - 0.215), (0.132, 0.044, 0.068), pink)
+    if cat:
+        oval("Blush", (s * 0.642, -0.908, z - 0.215), (0.132, 0.044, 0.068), pink)
     x = s * 0.419
     if closed:
         line(
@@ -406,9 +430,26 @@ for s in [-1, 1]:
                 bark,
             )
 if bird:
-    for dz, r, c in [(-0.278, 0.164, wood), (-0.162, 0.221, sun)]:
-        oval("Beak", (0, -1.112, z + dz), (r, 0.213, r * 0.48), c)
+    bill = material("Amber keratin", "ff9b28", .34)
+    gape = .115 if surprise else .052 if pose == "happy" else .018
+    for side in (-1, 1):
+        def mandible(u, v):
+            arch = sin(pi * v)
+            span = (.242 if side > 0 else .205) * (1 - u**1.7)**.6
+            ridge = (.155 if side > 0 else .094) * arch * (1 - u)**.7
+            return span*cos(pi*v), -1.01 - .38*u, z - .23 + side*(ridge + gape*u) - .036*u*u
+
+        shell = grid("Beak shell", 32, 24, mandible, bill)
+        shell.modifiers.new("Horn thickness", "SOLIDIFY").thickness = .016
+        if side > 0:
+            for sign in (-1, 1):
+                oval("Naris", (.093*sign,-1.136,z-.117), (.022,.039,.012), bark)
+    oval("Beak opening", (0,-1.17,z-.24), (.176,.178,gape*.64), bark)
 else:
+    if turtle:
+        for side in (-1, 1):
+            oval("Nostril", (side*.082, -1.063, z-.149), (.024,.016,.032), accent)
+        oval("Chin", (0, -.92, z-.463), (.289,.118,.129), material("Lime jaw", "b6dc68", .55))
     if not turtle:
         oval("Nose", (0, -1.177, z - 0.141), (0.096, 0.067, 0.065), pink)
     if surprise:
@@ -429,6 +470,10 @@ head_motion = Matrix.Rotation(0.177 if sleep else -0.066, 4, "Y")
 if sleep:
     drop = .32 if turtle else .57
     head_motion = Matrix.Translation((0,-.35 if turtle else -.22,-drop)) @ head_motion
+if pose in ("play", "comfort"):
+    # Look toward the ball or heart without rotating the planted feet.
+    pitch = .22 if pose == "play" else .11
+    head_motion = Matrix.Rotation(.26, 4, "Z") @ Matrix.Rotation(pitch, 4, "X") @ head_motion
 if pose == "eat":
     # Lower the muzzle toward the near rim, leaving the neck seated in the chest.
     head_motion = (
@@ -446,5 +491,9 @@ for obj in set(scene.objects) - body:
     )
 activity()
 studio((0, -0.04, (1.77 if turtle else 2.041 if bunny else 1.556)), 4.81 if bunny else 4.09, 7, -16)
+if not cat:
+    scene.objects["Sky window"].data.energy *= .65
+    scene.objects["Warm reflector"].data.energy *= .55
+    scene.objects["Honey key"].data.size *= .81
 scene.cycles.samples = 20
 render("pet-" + species + "-" + pose, 1024, 1024)
