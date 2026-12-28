@@ -194,58 +194,48 @@ def person(girl, x=0, z=1.296, r=0.618):
         0.028 * r,
         navy,
     )
-    top = red if girl else blue
-    loft(
-        "Sweater",
-        [
-            (0.156, x, 0, 0, 0),
-            (0.188, x, 0, 0.883 * r, 0.454 * r),
-            (z - 0.804 * r, x, 0, 0.812 * r, 0.544 * r),
-            (z - 0.469 * r, x, 0, 0.343 * r, 0.261 * r),
-        ],
-        top,
-    )
-    # Neck opening, shoulder seam and hem make the sweater read as cloth rather than a single blob.
-    ring(x, -0.11, z - 0.43 * r, 0.19 * r, 0.018, milk, 0.72)
-    line("Sweater shoulder seam", [(x - 0.63 * r, -0.36, z - 0.44 * r), (x, -0.43, z - 0.57 * r), (x + 0.63 * r, -0.36, z - 0.44 * r)], 0.014, material("Thread", "f6cf72", 0.76))
-    line("Sweater hem", [(x - 0.52 * r, -0.43, z - 0.83 * r), (x + 0.52 * r, -0.43, z - 0.83 * r)], 0.018, top)
-    line("Sweater center seam", [(x, -0.47, z - 0.59 * r), (x, -0.48, z - 0.82 * r)], 0.010, material("Knit shadow", "b83b56" if girl else "1b6ea7", 0.78))
-    for seam_z in (0.66, 0.73, 0.80):
-        line("Sweater rib", [(x - 0.39 * r, -0.46, z - seam_z * r), (x + 0.39 * r, -0.46, z - seam_z * r)], 0.006, milk)
-    for s in (-1, 1):
-        leg_x = x + s * 0.25 * r
-        trousers = material("Rose trousers", "bd5465", 0.68) if girl else navy
-        sweep("Trouser leg", [(leg_x, 0.01, 0.46 * scale), (leg_x + s * 0.025 * scale, -0.035, 0.19 * scale)], [0.155 * scale, 0.126 * scale], trousers, flatten=0.86)
-        oval("Shoe sole", (leg_x + s * 0.025 * scale, -0.19, 0.105 * scale), (0.23 * scale, 0.31 * scale, 0.07 * scale), bark)
-        oval("Shoe upper", (leg_x + s * 0.025 * scale, -0.205, 0.171 * scale), (0.20 * scale, 0.26 * scale, 0.105 * scale), material("Shoe leather", "d98b50", 0.55))
-        line("Shoe seam", [(leg_x - 0.07 * scale, -0.43, 0.18 * scale), (leg_x + 0.07 * scale, -0.43, 0.18 * scale)], 0.009 * scale, milk)
-    if r > 0.34:
-        base_z = z - 1.296 * scale
-        for s in (-1, 1):
-            raised = (key in ["hello", "goodbye", "wave", "teacher"] and s == 1) or key == "jump"
-            hand_z = base_z + {"hello": 1.48, "wave": 1.31, "goodbye": 1.18, "teacher": 1.52}.get(key, 1.301) * scale
-            wrist_x = {"wave": 0.82, "goodbye": 0.92}.get(key, 0.966) * scale
-            end = (x + s * (wrist_x if raised else 0.966 * scale), -0.293 * scale, hand_z if raised else 0.312 * scale)
-            sweep(
-                "Sleeve", [(x + s * 0.327 * scale, 0, base_z + 0.633 * scale), (x + s * 0.774 * scale, -0.211 * scale, base_z + 0.486 * scale), end], [0.141 * scale, 0.134 * scale, 0.107 * scale], top
-            )
-            # A turned cuff and a wrist transition make the sleeve attach to the
-            # palm instead of ending as a rounded tube.
-            line("Sleeve cuff", [(end[0] - s * 0.065 * scale, -0.33 * scale, end[2] - 0.04 * scale), (end[0] + s * 0.055 * scale, -0.33 * scale, end[2] - 0.075 * scale)], 0.017 * scale, material("Cuff stitch", "f6cf72", 0.76))
-            oval("Palm", end, (0.125 * scale, 0.104 * scale, 0.156 * scale), skin, (0, -0.25 if key == "wave" else 0, s * 0.12 if key == "goodbye" else 0))
-            if raised:
-                oval("Palm pad", (end[0] - s * 0.013 * scale, -0.355 * scale, end[2] - 0.033 * scale), (0.075 * scale, 0.026 * scale, 0.066 * scale), warm_skin)
-                for j in range(4):
-                    oval(
-                        "Finger",
-                        (end[0] + (j - 1.5) * 0.051 * scale, -0.294 * scale, hand_z + (0.132 if key != "goodbye" else 0.082) * scale - 0.021 * scale * abs(j - 1)),
-                        (0.031 * scale, 0.049 * scale, (0.096 if key != "goodbye" else 0.068) * scale),
-                        skin,
-                    )
-                    oval("Finger joint", (end[0] + (j - 1.5) * 0.051 * scale, -0.349 * scale, hand_z + 0.093 * scale), (0.017 * scale, 0.012 * scale, 0.014 * scale), skin_shadow)
-                oval("Thumb", (end[0] - s * 0.089 * scale, -0.336 * scale, hand_z + 0.008 * scale), (0.042 * scale, 0.035 * scale, 0.064 * scale), skin)
-                line("Palm crease", [(end[0] - 0.05 * scale, -0.35 * scale, end[2] - 0.025 * scale), (end[0] + 0.05 * scale, -0.35 * scale, end[2] - 0.025 * scale)], 0.009 * scale, material("Skin crease", "cc7c5f", 0.8))
-        badge(x, -0.322 * scale, 0.439 * scale, 0.144 * scale, sun)
+    top = material("Knitted cotton", "da5960" if girl else "317bb3", .81, velvet=.18)
+    if key == "teacher":
+        top = lake
+    trousers = material("Denim", "334769", .85)
+    trim = cream if girl else milk
+    jumping = key == "jump"
+    base = .19 if jumping else 0
+    waist = base + .49 * scale
+    shoulder = z - .66 * r
+    loft("Sweater", [
+        (waist-.06*scale, x, 0, .31*scale, .19*scale),
+        (waist, x, 0, .39*scale, .23*scale),
+        (waist+.09*scale, x, 0, .38*scale, .24*scale),
+        (shoulder, x, 0, .40*scale, .25*scale),
+        (shoulder+.09*scale, x, 0, .23*scale, .19*scale),
+    ], top)
+    ring(x, 0, waist+.01*scale, .37*scale, .022*scale, trim, .61)
+    for side in (-1, 1):
+        oval("Peter Pan collar", (x+side*.13*scale,-.241*scale,z-.89*r), (.143*scale,.05*scale,.083*scale), trim, (0,-side*.36,0))
+        knee = x + side*.17*scale
+        foot = x + side*(.39 if jumping else .195)*scale
+        ankle = base + (.23 if jumping else .15)*scale
+        sweep("Trouser leg", [(knee,0,waist+.07*scale),(knee,0,waist-.09*scale),(foot,0,ankle)], [.155*scale,.14*scale,.113*scale], trousers)
+        oval("Trainer sole", (foot,-.075*scale,ankle-.09*scale), (.158*scale,.234*scale,.06*scale), milk)
+        oval("Trainer upper", (foot,-.075*scale,ankle-.025*scale), (.153*scale,.23*scale,.1*scale), red if jumping else bark)
+        for height in (.01,.05):
+            line("Laces", [(foot+d*.074*scale,-.25*scale,ankle+height*scale) for d in (-1,1)], .012*scale, milk)
+        raised = jumping or (side == 1 and key in ("hello", "teacher", "wave", "goodbye"))
+        reach = .88 if raised else .51
+        palm_z = z + {"hello":.27,"goodbye":-.13,"wave":.07,"teacher":.16}.get(key,.14)*scale if raised else waist+.015*scale
+        wrist = (x+side*reach*scale,-.15*scale,palm_z+(-.12 if raised else .11)*scale)
+        elbow = (x+side*(.75 if raised else .49)*scale,-.065*scale,shoulder+(.07 if raised else -.11)*scale)
+        start = (x+side*.25*scale,0,shoulder-.04*scale)
+        sweep("Shaped sleeve", [start,elbow,wrist], [.158*scale,.135*scale,.099*scale], top)
+        oval("Ribbed cuff", wrist, (.108*scale,.109*scale,.052*scale), trim)
+        oval("Palm", (wrist[0],wrist[1],palm_z), (.106*scale,.075*scale,.124*scale), skin)
+        oval("Thumb", (wrist[0]-side*.092*scale,-.185*scale,palm_z), (.042*scale,.045*scale,.075*scale), skin, (0,-side*.45,0))
+        if raised:
+            for finger, height in enumerate((.095,.121,.109,.081)):
+                offset = (finger-1.5)*.055
+                oval("Waving finger", (wrist[0]+offset*scale,wrist[1],palm_z+.125*scale), (.03*scale,.042*scale,height*scale), skin, (0,offset*2,0))
+    badge(x,-.245*scale,waist+.185*scale,.094*scale,sun)
     if key == "teacher":
         for s in [-1, 1]:
             line(
@@ -261,7 +251,7 @@ def person(girl, x=0, z=1.296, r=0.618):
         stroke([(x - 0.052 * scale, z), (x + 0.052 * scale, z)], navy, 0.02 * scale, -0.682 * scale)
     if key == "jump":
         for s in (-1, 1):
-            oval("Trainer", (x + s * 0.314 * scale, -0.151, 0.109 * scale), (0.221 * scale, 0.23 * scale, 0.134 * scale), red)
+
             stroke([(x + s * 0.683 * scale, 0.118), (x + s * 0.731 * scale, 0.281 * scale)], sun, 0.037 * scale)
     if key == "wave":
         for j in range(2):
@@ -379,10 +369,10 @@ if key in ("chair", "table"):
 elif key in ("home", "school"):
     house()
 elif key in ("hello", "goodbye", "boy", "girl", "teacher", "jump", "wave", "sad"):
-    person(key in ("girl", "goodbye", "jump", "teacher"))
+    person(key in ("girl", "goodbye", "jump", "teacher"), z=1.67 if key == "jump" else 1.49, r=.55)
 elif key == "parents":
-    person(True, -0.49, 1.272, 0.51)
-    person(False, 0.48, 1.182, 0.365)
+    person(True, -.625, 1.30, .50)
+    person(False, .605, 1.36, .52)
 elif key in ("clap", "connection"):
     hands()
 elif key in ("toy", "collection"):
@@ -424,7 +414,7 @@ else:
 furniture_view = key in ("chair", "table", "bed", "food", "blanket")
 studio(
     (0, 0, 0.809 if furniture_view else 1.014),
-    3.3 if key in ('goodbye', 'parents') else 2.91 if furniture_view else 2.697,
+    3.05 if key in ('goodbye', 'parents') else 2.91 if furniture_view else 2.697,
     32 if furniture_view else 8,
     -26 if furniture_view else -5,
 )
