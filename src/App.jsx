@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { assetUrl } from './assets/manifest.js';
+import { preload } from 'react-dom';
+import { assetUrl, petSpriteAsset } from './assets/manifest.js';
 import { IslandSceneCanvas } from './game/IslandSceneCanvas.jsx';
 import { PetArtwork } from './game/PetArtwork.jsx';
 import { WardrobePage } from './game/WardrobePage.jsx';
@@ -76,6 +77,9 @@ export default function App() {
   const automaticInviteRef = useRef(false);
   const activityTrackingRef = useRef({ active: false, needsActive: false });
   const activePet = snapshot?.pets?.find((pet) => pet.id === snapshot.activePetId) || null;
+  if (activePet && !onboarding && (page === 'home' || page === 'shop')) {
+    preload(petSpriteAsset(activePet.species, 'happy'), { as: 'image', fetchPriority: 'low' });
+  }
   const summary = useMemo(() => getLearningSummary(snapshot?.progress || createInitialProgress()), [snapshot?.progress]);
   const lesson = activity?.lessonId ? demoCurriculum.lessons.find((item) => item.id === activity.lessonId) : null;
   const allLessonQuestions = lesson ? getLessonQuestions(lesson.id) : [];
