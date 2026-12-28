@@ -39,3 +39,7 @@ Rebuild cheek flow along the zygoma and lower jowl, layer feathering along the e
 ## R3 · Blender
 
 Blend cream sock markings into tapered wrists, round toe clefts and shorten bib locks. Preserve collar, blaze and head tilt.
+
+## R4 · Blender
+
+Move cheek locks to the silhouette and shape the rear hock under swept thigh fur. Keep the teal collar and cream blaze continuous.

@@ -31,3 +31,7 @@ Reshape five basal lobes and asymmetric shoulders, deepen the stem recess, curl 
 ## R3 · Blender
 
 Refine shoulder pigmentation, soften wax reflection and narrow branching veins. Keep the stem and single leaf readable at 48 px.
+
+## R4 · Blender
+
+Taper the veins into fine forks at a rolled edge and balance satin peel highlights against the warm shoulder.

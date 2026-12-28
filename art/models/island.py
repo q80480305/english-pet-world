@@ -307,14 +307,14 @@ def tree(x, y, h, seed):
         for j in range(16):
             a = 2.4 * j + seed * 0.69 + i * 0.7
             level = 0.24 + 0.038 * j
-            start = base.lerp(clump(level, a / (2 * pi)), 0.916)
+            start = base.lerp(clump(level, a / (2 * pi)), 0.88)
             for k in (-1, 0, 1):
                 frond(
                     *start,
-                    a + 0.48 * k,
-                    h * (0.101 - 0.019 * abs(k)),
+                    a + (0.39+0.14*sin(j+seed))*k,
+                    h * (0.109 - 0.019 * abs(k)),
                     h * 0.037,
-                    level - 0.74 + 0.19 * k,
+                    level - 0.74 + 0.19*k + 0.17*sin(j*1.78+seed),
                     leaves[min(3, int(level * 3) + (i + seed) % 2)],
                     k == 0 and j == 2
                 )
@@ -372,6 +372,11 @@ for s in [-1, 1]:
         block("Rafter tail", (X + 2.574 * s, y, 3.068), (0.631, 0.139, 0.166), wood, 0.037, (0, angle, 0))
     for i in range(7):
         for j in range(10):
+            # Raised half-round lips shadow the joint between adjacent tiles.
+            start = X+s*(0.22+0.405*i)
+            height = 5.102-0.27*i
+            line("Barrel joint",[(start+s*d,0.302+0.426*j,height+0.075-0.59*d)
+                                  for d in (-0.211,0,0.211)],0.043,tiles[(i+j)%3])
             block(
                 "Overlapping pantile",
                 (X + s * (0.22 + 0.405 * i), 0.496 + 0.426 * j, 5.102 - 0.27 * i),
@@ -395,6 +400,8 @@ for s in [-1, 1]:
 for j in range(9):
     block("Ridge tile", (X, 0.51 + 0.466 * j, 5.128), (0.39, 0.491, 0.264), tiles[j % 3], 0.117)
 block("Chimney", (X + 1.566, 3.36, 4.46), (0.615, 0.71, 1.53), plaster, 0.05)
+for course in range(3):
+    block("Brick course",(X+1.566,3.36,4.54+0.188*course),(0.63,0.724,0.168),tiles[(course+1)%3],0.022)
 block("Chimney cap", (X + 1.566, 3.36, 5.2), (0.786, 0.84, 0.246), tiles[0], 0.048)
 for viz in [-1, 1]:
     x = X + viz * 1.554
@@ -490,21 +497,36 @@ def fence(x, y, n, angle):
                 )
 
 
-fence(0.092, 2.483, 6, -0.124)
+fence(2.32, 2.206, 3, -0.124)
 fence(5.65, 1.794, 4, -1.32)
 fence(-7.31, -3.04, 4, -0.884)
 # Slatted garden bench and mail post.
 for i in range(3):
-    block("Seat slat", (3.052, 0.82 + 0.187 * i, 0.758), (2.217, 0.167, 0.106), oak)
-    block("Back slat", (3.052, 1.372, 1.06 + i * 0.205), (2.217, 0.112, 0.173), oak)
-for x in (2.184, 3.928):
+    block("Seat slat", (3.962, 0.82 + 0.187 * i, 0.758), (2.217, 0.167, 0.106), oak)
+    block("Back slat", (3.962, 1.372, 1.06 + i * 0.205), (2.217, 0.112, 0.173), oak)
+for x in (3.094, 4.838):
+    for z in (1.06,1.265,1.47):
+        face_disc("Slat fastener", (x,1.307,z),0.029,0.018,brass)
     block("Seat bearer", (x, 1.085, 0.663), (0.147, 0.817, 0.14), wood)
     for y in (0.85, 1.26):
         block("Bench support", (x, y, 0.482), (0.139, 0.143, 0.538), cedar)
     block("Back support", (x, 1.441, 1.078), (0.128, 0.132, 0.981), wood)
+# Grain follows the long axis of the sawn boards and arches round the knot.
+grain = material("Amber growth rings", "c47739",0.83)
+for row in range(3):
+    for strand in (-1,1):
+        points=[]
+        for j in range(25):
+            t=j/24
+            ripple = 0.009*sin(13*t+row)+0.004*sin(27*t+row)
+            points.append((2.922+2.08*t,1.315,1.06+row*0.205+strand*0.041+ripple))
+        line("Slat grain",points,0.004,grain)
 block("Post", (-2.344, -1.147, 0.829), (0.141, 0.132, 1.158), wood)
 block("Letter box", (-2.344, -1.147, 1.537), (0.691, 0.67, 0.586), tiles[1], 0.15)
 block("Slot", (-2.344, -1.49, 1.604), (0.386, 0.032, 0.053), cedar)
+block("Mail hatch",(-2.344,-1.475,1.456),(0.476,0.047,0.167),tiles[2],0.022)
+block("Hinge",(-2.344,-1.509,1.385),(0.361,0.028,0.031),brass,0.012)
+face_disc("Latch",(-2.344,-1.508,1.489),0.032,0.025,brass)
 block("Flag", (-1.99, -1.13, 1.732), (0.045, 0.062, 0.456), brass)
 # Garden tools by the left window.
 for x in [-6.65, -6.021]:
@@ -534,12 +556,14 @@ line(
 )
 line("Spout", [(-5.265, -0.93, 0.462), (-4.977, -0.91, 0.682), (-4.832, -0.91, 0.927)], 0.067, paint)
 # Distant lighthouse and a single sailing dinghy.
-rock(3.512, 8.372, -0.619, 1.428, 3)
+beacon_x = 6.49
+boat = (3.72, 9.184)
+rock(beacon_x, 8.372, -0.619, 1.428, 3)
 for i in range(4):
     r = 0.53 - i * 0.055
     loft(
         "Lighthouse band",
-        [(0.52 + i * 0.55, 3.512, 8.372, r, r), (1.07 + i * 0.55, 3.512, 8.372, r - 0.055, r - 0.055)],
+        [(0.52 + i * 0.55, beacon_x, 8.372, r, r), (1.07 + i * 0.55, beacon_x, 8.372, r - 0.055, r - 0.055)],
         cream if i % 2 == 0 else tiles[2],
         0,
     )
@@ -547,7 +571,7 @@ for i in range(4):
         line(
             "Mortar join",
             [
-                (3.512 + r * cos(a * pi / 12), 8.372 + r * sin(a * pi / 12), 0.52 + i * 0.55)
+                (beacon_x + r * cos(a * pi / 12), 8.372 + r * sin(a * pi / 12), 0.52 + i * 0.55)
                 for a in range(24)
             ],
             0.015,
@@ -555,8 +579,7 @@ for i in range(4):
             True,
         )
 for z, w, h, m in [(2.72, 0.947, 0.163, slate), (3.016, 0.546, 0.478, sky), (3.29, 0.864, 0.124, tiles[1])]:
-    block("Lantern", (3.512, 8.372, z), (w, w, h), m, 0.046)
-boat = (5.886, 9.184)
+    block("Lantern", (beacon_x, 8.372, z), (w, w, h), m, 0.046)
 block("Hull", (*boat, -0.374), (1.254, 0.515, 0.324), oak, 0.13)
 block("Gunwale", (*boat, -0.242), (1.276, 0.52, 0.097), cream, 0.044)
 line("Mast", [(*boat, -0.36), (*boat, 1.093)], 0.032, wood)
@@ -573,7 +596,7 @@ for s in [-1, 1]:
     )
 
 # Low foamy currents break around the beacon and the sailboat.
-for cx, cy, radius in [(3.512,8.372,1.49),(5.886,9.184,0.93)]:
+for cx, cy, radius in [(beacon_x,8.372,1.49),(*boat,0.93)]:
     for band in range(3):
         for start, length in [(3.43,1.02),(4.64,1.26),(0.27,1.19)]:
             arc = []
@@ -596,15 +619,15 @@ for obj in list(scene.objects):
 # Gallery railing and lantern mullions.
 for i in range(8):
     a = i*pi/4
-    x, y = 3.512+0.411*cos(a), 8.372+0.411*sin(a)
+    x, y = beacon_x+0.411*cos(a), 8.372+0.411*sin(a)
     line('Gallery post',[(x,y,2.77),(x,y,2.97)],0.018,slate)
-line('Gallery rim',[(3.512+0.411*cos(i*pi/12),8.372+0.411*sin(i*pi/12),2.97)
+line('Gallery rim',[(beacon_x+0.411*cos(i*pi/12),8.372+0.411*sin(i*pi/12),2.97)
                     for i in range(24)],0.021,slate,True)
 for dx in [-0.25,0.25]:
     for dy in [-0.25,0.25]:
-        block('Lantern stile',(3.512+dx,8.372+dy,3.042),(0.056,0.056,0.45),slate,0.009)
-loft('Beacon roof',[(3.32,3.512,8.372,0.468,0.468),(3.38,3.512,8.372,0.422,0.422),
-                     (3.605,3.512,8.372,0.106,0.106),(3.65,3.512,8.372,0,0)],tiles[1])
-oval('Finial',(3.512,8.372,3.684),(0.069,0.069,0.104),brass)
+        block('Lantern stile',(beacon_x+dx,8.372+dy,3.042),(0.056,0.056,0.45),slate,0.009)
+loft('Beacon roof',[(3.32,beacon_x,8.372,0.468,0.468),(3.38,beacon_x,8.372,0.422,0.422),
+                     (3.605,beacon_x,8.372,0.106,0.106),(3.65,beacon_x,8.372,0,0)],tiles[1])
+oval('Finial',(beacon_x,8.372,3.684),(0.069,0.069,0.104),brass)
 studio((0, -0.35, 1.52), 21.3, 28, 0, 33, True)
 render("island", 2560, 1440)

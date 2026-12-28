@@ -27,7 +27,7 @@ from math import exp
 honey = material("Warm undercoat", "ea8f26", 0.78, velvet=0.13)
 caramel = material("Caramel ear", "b45018", 0.74, velvet=0.13)
 tip = material("Sunlit guard clumps", "ffb653", 0.73, velvet=0.14)
-ear_ridge = material("Ginger highlights", "d27125", 0.75, velvet=0.12)
+ear_ridge = material("Ginger highlights", "bf5e21", 0.75, velvet=0.12)
 cream = material("Cream bib", "fff1cc", 0.76, velvet=0.16)
 cream_tip = material("Ivory tuft", "fff6e4", 0.8, velvet=0.15)
 shadow_fur = material("Honey in folds", "ae5424", 0.79)
@@ -37,7 +37,7 @@ tongue = material("Rose tongue", "f47c83", 0.4)
 nostril = material("Nostril", "1c1116", 0.57)
 nose = material("Satin nose", "38252b", 0.32)
 lid = material("Lid edge", "572922", 0.57)
-cornea = painted(material("Chocolate iris and limbus", "321b14", 0.28))
+cornea = painted(material("Chocolate iris and limbus", "321b14", 0.215))
 glint = material("Corneal lights", "ffffff", 0.19)
 glint_shader = glint.node_tree.nodes["Principled BSDF"]
 glint_shader.inputs["Emission Color"].default_value = (1, 0.945, 0.89, 1)
@@ -132,14 +132,20 @@ for sign in (-1, 1):
         [
             (0.11, x, 0.86, 0, 0),
             (0.22, x, 0.89, 0.17, 0.19),
-            (0.44, x, 1.04, 0.163, 0.18),
-            (0.63, x, 1.05, 0.21, 0.24),
-            (0.9, x, 0.87, 0.31, 0.42),
+            (0.44, x*1.07, 1.08, 0.149, 0.163),
+            (0.63, x*1.13, 1.06, 0.199, 0.228),
+            (0.9, x*1.09, 0.81, 0.309, 0.40),
             (1.21, x, 0.85, 0.27, 0.38),
             (1.43, x, 0.88, 0, 0),
         ],
         honey,
     )
+    # Thigh feathers follow the bend of the hock.
+    for i in range(4):
+        y = 0.72 + i*0.114
+        tuft([(sign*0.54,y-0.16,1.25),(sign*0.742,y-0.074,1.058),
+              (sign*0.78,y,0.896),(sign*(0.745-0.015*i),y+0.121,0.738+0.044*sin(i*2))],
+             0.096,honey,(sign,0,0))
     # Blend the cream sock into a tapered wrist above the toes.
     def foreleg(u, v):
         a = v * 2 * pi
@@ -285,7 +291,7 @@ def skull(u, v):
     ridge = 0.047 * max(0, 1 - abs(distance - 1.04) / 1.04) ** 2
     # Swept cheek ridges grow from the actual surface and taper below the eyes.
     flow = exp(-(((abs(x) - 0.772) / 0.206) ** 2) - ((z - 2.06) / 0.235) ** 2)
-    lock = flow * (0.021 + 0.022 * cos(38 * (z + 0.29 * abs(x)) + 0.8 * sin(9 * x)))
+    lock = flow * (0.027 + 0.007 * cos(32 * (abs(x) + 0.73*z) + 0.9*sin(11*z)))
     return (
         x * (1 + lock),
         -0.448 - 0.82 * cos(lat) * cos(turn) + (socket - ridge - lock) * max(0, cos(turn)),
@@ -296,11 +302,11 @@ def skull(u, v):
 def pattern(u, v):
     x, y, z = skull(u, v)
     border = (
-        0.123
-        + 0.108 * max(0, z - 2.5)
+        0.15
+        + 0.096 * max(0, z - 2.5)
         + max(0, 2.31 - z) * 1.35
         + 0.013 * sin(25 * z)
-        + 0.008 * sin(59 * z + x * 6)
+        + 0.009 * sin(63*z+x*17) + 0.006*cos(101*z-x*21)
     )
     mask = min(1, max(0, (border - abs(x + 0.023 * sin(z * 9))) * 26 + 0.5))
     mask *= min(1, max(0, (-0.29 - y) * 8, (1.94 - z) * 6))
@@ -420,14 +426,14 @@ for s in [-1, 1]:
             caramel,
             (s, 0, 0),
         )
-    # Cheek fringe sweeps from the zygoma into the jowl, with buried roots.
-    for i in range(6):
-        level = 0.458 - 0.02 * i
+    # Short swept locks emerge from the silhouette, leaving the muzzle clear.
+    for i, (phase, length) in enumerate([(0.14,0.072),(0.16,0.095),(0.19,0.081),(0.22,0.062)]):
         points = []
-        for j, (phase, offset) in enumerate([(0.068,-0.082),(0.097,-0.024),(0.137,0.009),(0.172,0.029 + 0.017*cos(2*i))]):
-            x, y, z = skull(level - (0,0.012,0.041,0.068 + 0.012*sin(i))[j], phase)
-            points.append((s*(x+offset), y+0.004, z))
-        tuft(points, 0.035 if i%2 else 0.046, honey if i<4 else cream)
+        for j in range(4):
+            t = j/3
+            x, y, z = skull(0.446 - t*length, phase+0.039*t)
+            points.append((s*(x-0.052+0.097*t),y+0.041-0.055*t,z))
+        tuft(points,0.064,honey,(s,0,0))
     # Ear feathering runs along the fold, narrowing to the lower edge.
     for j in range(6):
         x = 0.904 + j * 0.078
@@ -446,19 +452,7 @@ for s in [-1, 1]:
         0.049,
         shadow_fur,
     )
-    for i in range(3):
-        z = 2.618 + i * 0.131
-        y = -0.448 - 0.82 * sqrt(1 - ((z - 2.297) / 0.921) ** 2)
-        tuft(
-            [
-                (s * 0.096, y + 0.133, z - 0.084),
-                (s * 0.153, y - 0.021, z),
-                (s * 0.17, y + 0.025, z + 0.063),
-                (s * 0.212, y + 0.096, z + 0.124),
-            ],
-            0.031,
-            cream,
-        )
+
 for i in range(3):
     x = -0.215 + i * 0.137
     tuft(
@@ -525,7 +519,7 @@ tilt = Matrix.Translation(neck) @ Matrix.Rotation(radians(-6), 4, "Y") @ Matrix.
 for part in set(scene.objects) - body_parts:
     part.matrix_world = tilt @ part.matrix_world
 
-studio((-0.105, 0, 1.56), 4.08, 5, -15)
+studio((-0.105, 0, 1.56), 4.08, 6, -19)
 if "--turnaround" in sys.argv:
     for name, angle in [("front", 0), ("side", -90), ("back", 180)]:
         scene.camera.rotation_euler = (radians(83), 0, radians(angle))

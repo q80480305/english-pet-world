@@ -39,3 +39,7 @@ Group leaf sprays by growing direction, add orchard fruit on spurs and shallow w
 ## R3 · Blender
 
 Clear the center behind the puppy, seat fruit on outward sprays and construct the lantern gallery, mullions and finial. Preserve the courtyard path.
+
+## R4 · Blender
+
+Separate the fence and bench from the head. Construct roof joints, brick courses, wood grain, hardware and mailbox hinge. Group the lighthouse courses on one axis.

@@ -29,7 +29,7 @@ scene.world = bpy.data.worlds.new("Skylight")
 scene.world.use_nodes = True
 background = scene.world.node_tree.nodes["Background"]
 background.inputs[0].default_value = (0.64, 0.81, 1, 1)
-background.inputs[1].default_value = 0.36
+background.inputs[1].default_value = 0.31
 
 
 def linear(code):
@@ -238,7 +238,7 @@ def studio(target, width, elevation, azimuth, distance=18, perspective=False):
         lamp.location = Vector(target) + width * Vector(offset)
         aim(lamp, target)
 
-    area("Honey key", (-0.95, -1.15, 1.33), 43, 0.74, (1, 0.85, 0.67))
+    area("Honey key", (-0.95, -1.15, 1.33), 46, 0.67, (1, 0.85, 0.67))
     area("Sky window", (0.95, -0.4, 0.64), 8, 1.2, (0.58, 0.78, 1))
     area("Garden bounce", (0.32, 0.688, 1.06), 32, 0.68, (1, 0.88, 0.64))
     if not perspective:
@@ -246,7 +246,7 @@ def studio(target, width, elevation, azimuth, distance=18, perspective=False):
 
 
 def render(name, width, height):
-    name += "-r3"
+    name += "-r4"
     preview = "--preview" in sys.argv
     scene.render.resolution_x = width
     scene.render.resolution_y = height

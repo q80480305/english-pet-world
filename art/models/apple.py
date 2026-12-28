@@ -2,9 +2,9 @@
 
 from studio import cos, sin, pi, grid, material, painted, linear, line, sweep, shade, studio, render
 
-skin = painted(material("Satin peel", "e22e27", 0.445))
+skin = painted(material("Satin peel", "e22e27", 0.392))
 shader = skin.node_tree.nodes["Principled BSDF"]
-shader.inputs["Coat Weight"].default_value = 0.098
+shader.inputs["Coat Weight"].default_value = 0.133
 shader.inputs["Coat Roughness"].default_value = 0.31
 wood = material("Warm bark", "774123", 0.71)
 grain = material("Exposed medulla", "cd9658", 0.76)
@@ -18,9 +18,9 @@ def shape(u, v):
     t, a = pi * u, 2 * pi * v
     lobes = cos(5 * a + 0.42)
     crown = sin(t) ** 0.84
-    radius = crown * (1.01 - 0.136 * cos(t) + 0.049 * lobes * (0.52 + cos(t) ** 2))
+    radius = crown * (1.01 - 0.136 * cos(t) + 0.053 * lobes * (0.52 + cos(t) ** 2))
     # Depress the poles without pinching the shoulders.
-    z = 0.876 - 0.88 * cos(t) + 0.187 * (1 - u) ** 28 - 0.489 * u**13
+    z = 0.876 - 0.88 * cos(t) + 0.141 * (1 - u) ** 23 - 0.523 * u**12
     z += 0.046 * lobes * cos(t) ** 3 * crown * 2.1 + 0.042 * radius * cos(a + 0.3)
     return (radius * cos(a) + 0.043 * cos(t), radius * sin(a), z)
 
@@ -39,7 +39,7 @@ def flush(u, v):
     # Pigment streaks radiate from the stem and fade down the cheeks.
     shoulder = max(0, sin(pi*(u-0.42)/0.58))**3
     stripe = max(0, cos(33*a+1.6*sin(5*u)+sin(8*a)))**6
-    amount = min(1, amount + 0.115 * shoulder * stripe)
+    amount = min(1, amount + 0.063 * shoulder * stripe)
     red = linear("910727")
     warm = linear("ff4320")
     rim = max(0, (u - 0.691) * 3.23) ** 2
@@ -81,7 +81,7 @@ for i in range(5):
 
 def blade(u, v):
     lateral = 2 * v - 1
-    half = 0.243 * sin(u * pi) ** 0.77 * (1.19 - 0.3 * u)
+    half = 0.255 * sin(u * pi) ** 0.78 * (1.21 - 0.38 * u) * (1 + 0.014*sin(36*pi*u))
     width = half * lateral
     curl = 0.054 * sin(u * pi) * abs(lateral) ** 1.45 + 0.028 * sin(2 * pi * u) * lateral
     return (
@@ -96,21 +96,27 @@ def tint(u, v):
     return tuple(a + (b - a) * amount for a, b in zip(linear("185625"), linear("a7d82b")))
 
 
-blade_mesh = grid("Folded leaf", 60, 28, lambda u, v: blade(u, 1 - v), leaf, paint=tint)
+blade_mesh = grid("Folded leaf", 216, 44, lambda u, v: blade(u, 1 - v), leaf, paint=tint)
 blade_mesh.modifiers.new("Leaf edge", "SOLIDIFY").thickness = 0.011
 line("Petiole", [(-0.077, 0.012, 1.813), blade(0, 0.5), blade(0.14, 0.5)], 0.014, branch)
-line("Main vein", [blade(i / 28, 0.5) for i in range(27)], 0.011, vein)
+line("Main vein", [blade(i / 28, 0.5) for i in range(27)], 0.012, vein)
 for i in range(1, 6):
     for s in [-1, 1]:
         t = 0.125 * i + 0.024 * s
-        line(
-            "Leaf vein",
-            [blade(t + 0.163 * j / 7, 0.5 + s * 0.419 * (j / 7) ** 0.65) for j in range(8)],
-            0.0039,
-            branch,
-        )
+        # Each secondary vein tapers toward the rolled edge.
+        def vein_point(q):
+            return blade(t + 0.175*q, 0.5+s*(0.46*q**0.72 - 0.042*q**4))
+
+        sweep("Leaf vein",[vein_point(j/8) for j in range(9)],
+              [0.0067*(1-j/9) for j in range(9)],branch,0.78)
+        for q in (0.39,0.62):
+            start = 0.5+s*(0.46*q**0.72-0.042*q**4)
+            sweep("Vein fork",[vein_point(q),blade(t+0.175*q+0.013,start+s*0.067),
+                               blade(t+0.175*q+0.022,start+s*0.113)],
+                  [0.0031,0.002,0],branch)
+
 ground = min(shape(i / 500, j / 100)[2] for i in range(75) for j in range(100))
 shade("Contact", (0.02, 0.028, ground - 0.001), (0.62, 0.6), 0.47)
 shade("Short cast", (0.215, 0.125, ground - 0.004), (1.16, 1.04), 0.125)
-studio((0.016, 0, 1.098), 2.95, 12, -12)
+studio((0.016, 0, 1.098), 2.91, 13, -10)
 render("apple", 1024, 1024)
