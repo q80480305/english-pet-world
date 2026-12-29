@@ -15,6 +15,25 @@ function Directory({ book, onPosition }) {
     {book.extensions.length > 0 && <p>已移出主线的拓展内容　{book.extensions.map(x => x.prompt).join('、')}</p>}
   </div>;
 }
+function SourceNotes({ state, save }) {
+  const id = state.selectedCandidateId;
+  const notes = state.sourceNotes?.[id] || {};
+  const data = { ...template, ...notes };
+  function update(key, value) {
+    const record = { ...notes, [key]: value, needs_parent_verification: true };
+    save({ ...state, sourceNotes: { ...state.sourceNotes, [id]: record } });
+  }
+  return <details className="source-notes">
+    <summary>手机记录课本资料 · 待核验</summary>
+    <p>对照封面、版权页和目录填写。资料自动保存在本机，填好后下载带资料的模板补充课次。</p>
+    {Object.entries(fields).map(([key, title]) => <label key={key}>{title}
+      <input type="text" value={notes[key] || ''} maxLength={160} onChange={e => update(key, e.target.value)} />
+    </label>)}
+    <p>填写完整目录后，逐项核实，再将文件中的 needs_parent_verification 改为 false 并导入。</p>
+    <a download="textbook-draft.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2))}>下载带资料的模板</a>
+  </details>;
+}
+
 export function BookSettings({ state = {}, save }) {
   const book = activeBook(state);
   const [error, setError] = useState('');
@@ -33,12 +52,13 @@ export function BookSettings({ state = {}, save }) {
     </select></label><p>已学 {book.completed} / {book.lessons.length} 课 · 学校位置限定新课范围，游戏从第一节未完成课开始。</p>
     <Directory book={book} onPosition={location => save({ ...state, books: state.books.map(b => b === book ? { ...b, location } : b) })} /></>}
     <details open={!book}><summary>选择与导入教材</summary>
-      <label>候选档案<select value={state.selectedCandidateId || ''} onChange={e => attempt(() => save({ ...state, selectedCandidateId: e.target.value, draft: null }))}>
+      <label>候选档案<select disabled={Boolean(draft)} value={state.selectedCandidateId || ''} onChange={e => attempt(() => save({ ...state, selectedCandidateId: e.target.value, draft: null }))}>
         <option value="">请按封面选择</option>{candidates.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select></label>
+      {state.selectedCandidateId && <SourceNotes state={state} save={save} />}
       <p>按实物顺序填写，一册一个 JSON。只记录教学目标和页码。每课建议 3–5 个新词。未确认时可先体验学前预备。</p>
       <a download="textbook.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(template, null, 2))}>下载空白教材模板</a>
-      <label>导入本机 JSON<input type="file" accept=".json" disabled={!state.selectedCandidateId} onChange={async e => {
+      <label>导入本机 JSON<input type="file" accept=".json" disabled={!state.selectedCandidateId || Boolean(draft)} onChange={async e => {
         setVerified(false);
         const file = e.target.files[0]; e.target.value = '';
         if (!file) return;
@@ -47,7 +67,7 @@ export function BookSettings({ state = {}, save }) {
           attempt(() => save({ ...state, draft: prepareBook(input, state.selectedCandidateId) }));
         } catch { setError('请检查文件是否为有效 JSON'); }
       }} /></label>
-      {draft && <div key={draft.textbookId}><h3>待核验 · {candidates.find(c => c.id === draft.candidateId)?.name}</h3>
+      {draft && <div key={draft.textbookId}><p>确认或移除本次草稿后，可继续导入其他教材。</p><h3>待核验 · {candidates.find(c => c.id === draft.candidateId)?.name}</h3>
         {Object.entries(fields).map(([key, title]) => <p key={key}>{title}　{draft.metadata[key]}</p>)}
         <Directory book={draft} />
         <label><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} />我已交叉核对封面、版权页、完整目录和各课页码、顺序及知识点，确认用于{draft.candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步'}</label>
