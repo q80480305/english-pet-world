@@ -1,3 +1,4 @@
+import { BookSettings } from './Books.jsx';
 import { useEffect } from 'react';
 import { demoCurriculum, textbookCandidates } from '../content/demoCurriculum.js';
 import './parents.css';
@@ -36,7 +37,7 @@ function SettingSwitch({ label, description, checked, onChange }) {
   return <button className="parent-setting-row" type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}><span className="parent-setting-copy"><strong>{label}</strong><small>{description}</small></span><span className={'parent-switch ' + (checked ? 'is-on' : '')} aria-hidden="true"><i /></span></button>;
 }
 
-export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMessage = '', onSetting, onExport, onReset, onBack }) {
+export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMessage = '', onSetting, onExport, onReset, onBack, onTextbook }) {
   const progress = snapshot?.progress || {};
   const settings = snapshot?.settings || {};
   const dailySeconds = snapshot?.dailySeconds && typeof snapshot.dailySeconds === 'object' ? snapshot.dailySeconds : {};
@@ -93,7 +94,8 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
 
       <section className="parent-card parent-textbook-card">
         <div className="parent-card-heading"><span className="parent-heading-icon">▤</span><div><h2>学校课本与课程顺序</h2><p>先核对手边课本，再建立正式同步课程。</p></div></div>
-        <div className="parent-book-status"><span className="parent-pending-badge">尚未核验</span><div><strong>{selected ? selected.name : '还没有确认学校课本'}</strong><p>{selected ? selected.publisher + ' · 仅作为候选，版本、ISBN 和目录仍未核验。' : '当前课程是原创启蒙演示内容，不能当作孩子学校的同步课程。'}</p></div></div>
+        {!snapshot?.textbook?.activeId && <div className="parent-book-status"><span className="parent-pending-badge">尚未核验</span><div><strong>{selected ? selected.name : '还没有确认学校课本'}</strong><p>{selected ? selected.publisher + ' · 仅作为候选，版本、ISBN 和目录仍未核验。' : '当前课程是原创启蒙演示内容，不能当作孩子学校的同步课程。'}</p></div></div>}
+        <BookSettings state={snapshot?.textbook} save={onTextbook} />
         <div className="parent-book-checklist"><strong>建立学校课程前需要</strong><ul><li>课本封面与完整教材名称</li><li>版权页上的出版社、版次和 ISBN</li><li>目录页，以及单元课次对应页</li></ul></div>
         <div className="parent-source-fields"><span>正式课程来源定位</span><code>textbookId · bookLevel · unitId · lessonId · sourcePage</code><small>核验前来源为空，候选教材不会被标为正式课程。</small></div>
         <div className="parent-demo-order"><div><strong>当前可体验的演示内容</strong><span>不计作学校教材进度</span></div>{demoCurriculum.lessons.map((item, index) => <div className="parent-demo-lesson" key={item.id}><i>{String(index + 1).padStart(2, '0')}</i><strong>{item.titleZh}</strong><span>{completedLessons.includes(item.id) ? '演示已体验' : '演示内容'}</span></div>)}</div>
