@@ -85,7 +85,7 @@ const instructions = {
   pet: '听小伙伴说一句话，帮它找图卡',
 };
 
-export function BookPlayer({ state, save, play, onExtension, settings = {}, pet, onStop, reviewOnly, onEndReview }) {
+export function BookPlayer({ state, save, onCorrect, play, onExtension, settings = {}, pet, onStop, reviewOnly, onEndReview }) {
   const book = activeBook(state);
   const [session, setSession] = useState(null);
   const [lineIndex, setLineIndex] = useState(-1);
@@ -183,13 +183,16 @@ export function BookPlayer({ state, save, play, onExtension, settings = {}, pet,
       speak(prompt);
       return;
     }
+    const feedback = type === 'teach' ? '' : onCorrect?.(session);
     if (step + 1 < rounds.length) {
       show({ ...session, step: step + 1 });
     } else {
-      save(saveBook(state, completePractice(book, session)));
+      if (!onCorrect) save(saveBook(state, completePractice(book, session)));
       show(null);
-      setMessage(retry ? '复习完成！' : '本课完成！小伙伴学会啦。');
+      setMessage((retry ? '复习完成！' : '本课完成！') + (feedback || ''));
+      return;
     }
+    if (feedback) setMessage(feedback);
   }
   const isTeaching = type === 'teach';
   return <div className="page book-page">
@@ -200,6 +203,7 @@ export function BookPlayer({ state, save, play, onExtension, settings = {}, pet,
         <small>{step + 1} / {rounds.length}</small>
       </header>
       <progress aria-label="本课进度" value={step + 1} max={rounds.length} />
+      {!isTeaching && <div role="status" className="book-feedback">{message || (retry ? '复习中' : '每题首次答对 +1 金币')}</div>}
       {type === 'pet' && <img className="book-buddy" alt="小伙伴" src={assetUrl('pet.' + (pet?.species || 'puppy') + '.happy')} />}
       <h2>{visual && !isTeaching ? '找出相同的图卡' : instructions[type]}</h2>
       {visual && !isTeaching && <small>{settings.muted ? '静音中' : pictureHint ? '图片提示' : '暂时没有语音'} · 看图配对也可以完成</small>}
@@ -225,7 +229,7 @@ export function BookPlayer({ state, save, play, onExtension, settings = {}, pet,
         </div>}
       {match && <button className="book-action" disabled={!selected} onClick={() => advance(selected)}>✓ {visual ? '选这张图' : '选这个声音'}</button>}
       {!visual && !isTeaching && <button className="book-hint" onClick={() => setPictureHint(true)}>💡 看图提示</button>}
-      {message && <div role="status" className="book-feedback">{message}</div>}
+
     </section>
   </div>;
 }

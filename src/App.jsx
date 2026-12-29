@@ -1,3 +1,4 @@
+import { scoreBookAnswer } from './game/bookPractice.js';
 import { BookCollection } from './game/BookCollection.jsx';
 import { BookPlayer } from './game/Books.jsx';
 import { bookModeName, chooseCourse, courseTitle, defaultVolumeId, initialCourse } from './content/curriculum/library.js';
@@ -171,7 +172,7 @@ export default function App() {
     // Commit purchases and wardrobe changes before a timer tick can cancel them.
     const previous = lastSnapshotRef.current;
     lastSnapshotRef.current = snapshot;
-    if (previous && (previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.textbook !== snapshot.textbook || previous.activePetId !== snapshot.activePetId)) {
+    if (previous && (previous.wallet !== snapshot.wallet || previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.textbook !== snapshot.textbook || previous.activePetId !== snapshot.activePetId)) {
       persist();
       return;
     }
@@ -267,13 +268,17 @@ export default function App() {
     return result;
   }, []);
   const stopVoice = useCallback(() => audioRef.current?.stop(), []);
-  const saveTextbook = (textbook) => updateSnapshot(current => {
-    const before = activeBook(current.textbook);
-    const after = activeBook(textbook);
-    const completedNewLesson = before && before.textbookId === after?.textbookId &&
-      before.completed + 1 === after.completed && current.textbook.mode !== 'review';
-    return { ...current, textbook, wallet: completedNewLesson ? grantCoins(current.wallet, 8).wallet : current.wallet };
-  });
+  const saveTextbook = textbook => updateSnapshot({ textbook });
+  const answerBookQuestion = session => {
+    const now = Date.now();
+    const result = scoreBookAnswer(snapshot, session, now);
+    if (!result) return '';
+    updateSnapshot(current => {
+      if (current === snapshot) return result.snapshot;
+      return scoreBookAnswer(current, session, now)?.snapshot || current;
+    });
+    return result.message;
+  };
   const openTextbooks = () => {
     const state = snapshot.textbook;
     if (!usesBook(state) || state.mode === 'extension') {
@@ -390,19 +395,21 @@ export default function App() {
   const answerQuestion = (optionId) => {
     if (!question || activity.answered) return;
     const correct = optionId === question.correctOptionId;
+    const reward = correct && !snapshot.progress.rewardedQuestionIds.includes(question.id)
+      ? grantCoins(snapshot.wallet, question.rewardCoins || 1) : null;
     updateSnapshot((current) => {
       const progress = recordAnswer(current.progress, question, { correct, hinted: activity.hinted, selectedOption: question.options.find((option) => option.id === optionId), now: Date.now() });
       const baseReward = correct && !current.progress.rewardedQuestionIds.includes(question.id) ? question.rewardCoins || 1 : 0;
       const coinGrant = baseReward ? grantCoins(current.wallet, baseReward) : null;
-      const reward = coinGrant?.earned || 0;
-      if (reward) progress.rewardedQuestionIds.push(question.id);
-      if (baseReward && !reward) progress.rewardedQuestionIds.push(question.id);
+      if (coinGrant?.earned) progress.rewardedQuestionIds.push(question.id);
       return { ...current, progress, wallet: coinGrant?.wallet || current.wallet };
     });
     if (correct) {
       if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: question.action?.animationKey === 'sleep' ? 'sleep' : question.action?.animationKey === 'jump' ? 'play' : 'happy', lastInteractionAt: Date.now() }));
       const feedback = question.responseEn || 'Great job! You found it!';
-      setLessonActivity((current) => ({ ...current, answered: true, feedback }));
+      setLessonActivity((current) => ({ ...current, answered: true, feedback,
+        coinFeedback: reward?.earned ? '+' + reward.earned + ' 金币' : reward ? '今天的金币已领满' : '本题已领过金币',
+      }));
       play(feedback);
     } else {
       const feedback = snapshot.settings.chineseHints ? 'Good try! 再听一次，我们一起找一找。' : "Good try! Listen again. Let's find it together.";
@@ -450,7 +457,7 @@ export default function App() {
     updateSnapshot((current) => ({ ...current, progress: { ...result.progress, currentLessonId: null, currentSession: null }, wallet: grantCoins(current.wallet, result.rewardCoins).wallet }));
     setActivity({ kind: 'lesson', lessonId: lesson.id, stage: 'reward', earned: lessonGrant.earned });
     if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: 'celebrate', affection: Math.min(100, pet.affection + 5) }));
-    play('Great learning! You earned coins!');
+    play(lessonGrant.earned ? 'Great learning! You earned coins!' : 'Great learning!');
   };
   const endActivity = () => {
     const finished = activity?.stage === 'reward';
@@ -619,6 +626,9 @@ export default function App() {
       {page !== 'home' && !activity && !care && !dialogue && <div className={'page-world-scene scene-' + page} aria-hidden="true"><IslandSceneCanvas className="page-world-canvas" variant={page === 'learn' ? 'learn' : page === 'shop' ? 'shop' : page === 'wardrobe' ? 'wardrobe' : page === 'collection' ? 'plaza' : 'room'} /></div>}
       {onboarding && page === 'learn' && <div className="book-guest-nav">
         <button onClick={() => setPage('home')}>← 返回首页</button>
+        <span className="coin-pill" aria-label={snapshot.wallet.coins + ' 金币'}>
+          <img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}
+        </span>
         <button onClick={openParent}>家长入口</button>
       </div>}
       {!onboarding && <header className="topbar">
@@ -633,7 +643,7 @@ export default function App() {
         </div>
       </header>}
       {page === 'home' && <HomePage textbook={snapshot.textbook} pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onBooks={openTextbooks} onGo={setPage} onParent={openParent} onSpeak={play} />}
-      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
+      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer onCorrect={answerBookQuestion} reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
       {page === 'learn' && !usesBook(snapshot.textbook) && <LearnPage onBooks={openTextbooks} progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
       {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} />}
       {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} settings={snapshot.settings}

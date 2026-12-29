@@ -68,6 +68,40 @@ describe('game entry and lesson loop', () => {
     expect(container.textContent).not.toContain('我的小教室');
   });
 
+  it('credits textbook answers immediately, then pays the lesson and correction bonuses once', async () => {
+    const find = selector => container.querySelector(selector);
+    const balance = () => Number(find('.coin-pill').textContent);
+    async function answer(wrong = false) {
+      if (find('.book-hint')) await click(find('.book-hint'));
+      const label = find('.book-model [aria-label]').getAttribute('aria-label');
+      const choice = [...container.querySelectorAll('.book-choice')].find(button =>
+        (button.getAttribute('aria-label') === label) !== wrong);
+      await click(choice);
+      if (find('.book-choice[aria-pressed=true]')) await click(find('.book-stage .book-action'));
+    }
+    await click(find('.welcome-books'));
+    await click(find('.book-feature .book-action'));
+    await click(find('.scene-practice .book-action'));
+    for (let i = 0; i < 4; i++) await click(find('.book-stage .book-action'));
+    await answer(true);
+    expect(balance()).toBe(0);
+    for (const expected of [1, 2, 3, 4, 5, 6, 7, 16]) {
+      await answer();
+      expect(balance()).toBe(expected);
+      expect((await loadGame()).wallet.coins).toBe(expected);
+    }
+    await click(find('.book-retry'));
+    await click(find('.book-stage .book-action'));
+    for (let i = 0; i < 2; i++) await answer();
+    expect(balance()).toBe(18);
+    expect(find('.book-retry')).toBeNull();
+    await click(find('.book-unit.done .book-row'));
+    await click(find('.scene-practice .book-action'));
+    for (let i = 0; i < 4; i++) await click(find('.book-stage .book-action'));
+    for (let i = 0; i < 8; i++) await answer();
+    expect(balance()).toBe(18);
+  });
+
   it('routes the first invitation and the collection to the same new textbook', async () => {
     await click(buttonWithText(container, '开始玩'));
     await click(buttonWithText(container, '和它一起开始'));

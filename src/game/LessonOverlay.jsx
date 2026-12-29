@@ -177,7 +177,7 @@ export function LessonOverlay({ activity, lesson, question, questionCount, setti
             <PetSidekick pet={pet} state={questionPetState} english={activity.feedback || question?.prompt.en || ''} chinese={settings.chineseHints && activity.feedback ? '' : settings.chineseHints ? question?.prompt.zh : ''} onPlay={() => playWithDifficulty(activity.feedback || question?.prompt.en)} />
             <div className="question-main">
               <QuestionBody question={question} answered={activity.answered} hinted={activity.hinted} settings={settings} pet={pet} onAnswer={onAnswer} onPlay={playWithDifficulty} matchReady={matchReady} setMatchReady={setMatchReady} micState={micState} micError={micError} onMic={listenLocally} />
-              <div className={'answer-feedback ' + feedbackClass} aria-live="polite">{activity.feedback && <><span>{activity.answered ? '✦' : '♡'}</span>{activity.feedback}{activity.answered && <b className="feedback-stars">✦ ✧ ✦</b>}</>}</div>
+              <div className={'answer-feedback ' + feedbackClass} aria-live="polite">{activity.feedback && <><span>{activity.answered ? '✦' : '♡'}</span>{activity.feedback}{activity.answered && <b className="feedback-stars">{activity.coinFeedback || '✦ ✧ ✦'}</b>}</>}</div>
               <div className="lesson-bottom question-bottom"><button className="repeat-prompt" onClick={() => playWithDifficulty(question?.prompt.en)}><SoundIcon />再听一次</button>{activity.answered ? <button className="primary-button lesson-next-button" onClick={onNext}>{activity.questionIndex + 1 >= questionCount ? '看看奖励' : '下一题'} <span>→</span></button> : <button className="hint-button" onClick={onHint}>给我一点提示 <span>✧</span></button>}</div>
             </div>
           </main>
