@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demoCurriculum, validateContent } from '../content/demoCurriculum.js';
-import { beginLearningSession, completeLesson, createInitialProgress, enqueueReviewVocabulary, findRelatedRetryQuestion, getDueReviewIds, getLearningSummary, markVocabularyIntroduced, recordAnswer } from './progressSystem.js';
+import { beginLearningSession, completeLesson, createInitialProgress, enqueueReviewVocabulary, findRelatedRetryQuestion, getDueReviewIds, getLearningSummary, grantCoins, markVocabularyIntroduced, recordAnswer } from './progressSystem.js';
 import { createLessonSession, resumeLessonSession } from './lessonSession.js';
 
 describe('demo curriculum', () => {
@@ -98,6 +98,18 @@ describe('learning progress', () => {
     });
     expect(resumeLessonSession({ ...session, questionIndex: 100 }, lesson, 7).questionIndex).toBe(6);
     expect(resumeLessonSession({ ...session, lessonId: 'missing' }, lesson, 7)).toBeNull();
+  });
+
+  it('pays full rewards across and beyond 70 coins with an existing daily counter', () => {
+    const now = Date.UTC(2026, 11, 29, 12);
+    const wallet = { coins: 49, earnedTotal: 169, spentTotal: 120, todayEarned: 69, dayKey: '2026-12-29' };
+    const lesson = grantCoins(wallet, 9, now);
+    expect(lesson.earned).toBe(9);
+    const review = grantCoins(lesson.wallet, 2, now);
+    const care = grantCoins(review.wallet, 3, now);
+    expect(care.wallet).toEqual({ ...wallet, coins: 63, earnedTotal: 183, todayEarned: 83 });
+    const nextDay = grantCoins(care.wallet, 1, now + 86400000);
+    expect(nextDay.wallet).toMatchObject({ coins: 64, earnedTotal: 184, todayEarned: 1 });
   });
 
   it('claims a lesson reward once', () => {

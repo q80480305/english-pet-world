@@ -7,7 +7,6 @@ const QUESTION_EASE_ORDER = {
   sort: 2, count_choose: 2, odd_one_out: 2, sentence_builder: 2, phonics_sound: 2,
   story_check: 3,
 };
-export const DAILY_COIN_CAP = 70;
 export const CARE_REWARD_COOLDOWN_MS = 15 * 60 * 1000;
 
 export function createInitialProgress() {
@@ -36,7 +35,7 @@ export function beginLearningSession(progress) {
 export function grantCoins(wallet, amount, now = Date.now()) {
   const dayKey = new Date(now).toISOString().slice(0, 10);
   const todayEarned = wallet.dayKey === dayKey ? Number(wallet.todayEarned || 0) : 0;
-  const earned = Math.max(0, Math.min(Math.floor(amount), DAILY_COIN_CAP - todayEarned));
+  const earned = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
   return {
     earned,
     wallet: {

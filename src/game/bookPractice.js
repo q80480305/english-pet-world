@@ -60,24 +60,20 @@ export function scoreBookAnswer(snapshot, session, now = Date.now()) {
   const reviewBonus = clearedMistakes && !progress.claimedLessonRewards.includes(reviewId);
   const bonus = updated.completed > book.completed ? 8 : reviewBonus ? 2 : 0;
   const amount = Number(newAnswer) + bonus;
-  const grant = grantCoins(wallet, amount, now);
-  const answerCoins = newAnswer && grant.earned ? 1 : 0;
-  const bonusCoins = grant.earned - answerCoins;
   const feedback = [];
-  if (answerCoins) feedback.push('答对了 +1 金币');
-  if (bonusCoins) feedback.push((retry ? '错题复习' : '首通') + ' +' + bonusCoins + ' 金币');
-  if (grant.earned < amount) feedback.push('今天的金币已领满');
+  if (newAnswer) feedback.push('答对了 +1 金币');
+  if (bonus) feedback.push((retry ? '错题复习' : '首通') + ' +' + bonus + ' 金币');
   if (!feedback.length) feedback.push(retry ? '复习答对了' : '答对了 · 本题已领过金币');
   return {
     message: feedback.join(' · '),
     snapshot: {
       ...snapshot,
       textbook: finished ? saveBook(textbook, updated) : textbook,
-      wallet: grant.earned ? grant.wallet : wallet,
+      wallet: amount ? grantCoins(wallet, amount, now).wallet : wallet,
       progress: {
         ...progress,
-        rewardedQuestionIds: answerCoins ? [...progress.rewardedQuestionIds, questionId] : progress.rewardedQuestionIds,
-        claimedLessonRewards: reviewBonus && bonusCoins ? [...progress.claimedLessonRewards, reviewId] : progress.claimedLessonRewards,
+        rewardedQuestionIds: newAnswer ? [...progress.rewardedQuestionIds, questionId] : progress.rewardedQuestionIds,
+        claimedLessonRewards: reviewBonus ? [...progress.claimedLessonRewards, reviewId] : progress.claimedLessonRewards,
       },
     },
   };

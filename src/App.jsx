@@ -408,7 +408,7 @@ export default function App() {
       if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: question.action?.animationKey === 'sleep' ? 'sleep' : question.action?.animationKey === 'jump' ? 'play' : 'happy', lastInteractionAt: Date.now() }));
       const feedback = question.responseEn || 'Great job! You found it!';
       setLessonActivity((current) => ({ ...current, answered: true, feedback,
-        coinFeedback: reward?.earned ? '+' + reward.earned + ' 金币' : reward ? '今天的金币已领满' : '本题已领过金币',
+        coinFeedback: reward?.earned ? '+' + reward.earned + ' 金币' : '本题已领过金币',
       }));
       play(feedback);
     } else {
