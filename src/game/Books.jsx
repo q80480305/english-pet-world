@@ -33,12 +33,13 @@ export function BookSettings({ state = {}, save }) {
     </select></label><p>已学 {book.completed} / {book.lessons.length} 课 · 学校位置限定新课范围，游戏从第一节未完成课开始。</p>
     <Directory book={book} onPosition={location => save({ ...state, books: state.books.map(b => b === book ? { ...b, location } : b) })} /></>}
     <details open={!book}><summary>选择与导入教材</summary>
-      <label>候选档案<select value={state.selectedCandidateId || ''} onChange={e => save({ ...state, selectedCandidateId: e.target.value })}>
+      <label>候选档案<select value={state.selectedCandidateId || ''} onChange={e => attempt(() => save({ ...state, selectedCandidateId: e.target.value, draft: null }))}>
         <option value="">请按封面选择</option>{candidates.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select></label>
       <p>按实物顺序填写，一册一个 JSON。只记录教学目标和页码。每课建议 3–5 个新词。未确认时可先体验学前预备。</p>
       <a download="textbook.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(template, null, 2))}>下载空白教材模板</a>
       <label>导入本机 JSON<input type="file" accept=".json" disabled={!state.selectedCandidateId} onChange={async e => {
+        setVerified(false);
         const file = e.target.files[0]; e.target.value = '';
         if (!file) return;
         try {

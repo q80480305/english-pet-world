@@ -584,7 +584,7 @@ export default function App() {
       {!onboarding && <header className="topbar">
         {page === 'wardrobe' ? <h1 className="wardrobe-heading">小伙伴衣柜</h1> : <>
         <div className="mobile-brand"><span>🐾</span><strong>萌宠乐园</strong></div>
-        <div className="course-status"><span className="status-dot" />学前听说 <span className="demo-pill">演示课程</span></div>
+        <div className="course-status"><span className="status-dot" />{courseLabel(snapshot.textbook)} <span className="demo-pill">{usesBook(snapshot.textbook) ? '独立进度' : '演示课程'}</span></div>
         </>}
         <div className="top-actions">
           <button className="coin-pill" aria-label={'商店，' + snapshot.wallet.coins + ' 金币'} onClick={() => setPage('shop')}><img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}</button>
@@ -613,6 +613,13 @@ export default function App() {
     {dialogue && <DialogueOverlay node={dialogue} pet={activePet} muted={snapshot.settings.muted} onPlay={play} onChoose={handleDialogue} onClose={() => { setDialogue(null); audioRef.current?.stop(); }} />}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;
+}
+
+function courseLabel(state) {
+  if (state?.mode === 'extension') return '宠物拓展';
+  if (state?.mode === 'review') return '教材复习';
+  if (!usesBook(state)) return '学前听说预备';
+  return activeBook(state).candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步';
 }
 
 function usesBook(state) {
@@ -699,8 +706,7 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
   const low = needs.find((need) => need.band === 'gentle_reminder' || need.band === 'needs_attention');
   const invitation = low && careActivities.find((item) => item.needType === low.type);
   const book = usesBook(textbook) && textbook.mode !== 'extension' ? activeBook(textbook) : null;
-  const heading = textbook?.mode === 'extension' ? '宠物拓展' : textbook?.mode === 'review' ? '教材复习'
-    : book ? (book.candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步') : '学前听说预备';
+  const heading = courseLabel(textbook);
   const next = demoCurriculum.lessons.find((item) => !progress.completedLessonIds.includes(item.id)) || demoCurriculum.lessons[0];
 
   return (
