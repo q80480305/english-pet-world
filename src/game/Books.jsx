@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
-import { candidates, fields, template, activeBook, prepareBook, confirmBook, allowed } from '../content/curriculum/books.js';
+import { candidates, fields, template, activeBook, prepareBook, confirmBook, allowed, reviewTargets, recordMiss, finishReview } from '../content/curriculum/books.js';
 import './books.css';
 
 function Directory({ book, onPosition }) {
@@ -74,34 +74,50 @@ export function BookPlayer({ state, save, play, onExtension }) {
   function change(patch) {
     save({ ...state, books: state.books.map(b => b === book ? { ...b, ...patch } : b) });
   }
-  function start(index, retry = false) {
+  function start(index, retry = false, mistakesOnly = false) {
     if (!allowed(book, index, retry)) return;
     const lesson = book.lessons[index];
-    setSession({ index, retry, step: 0, quiz: false });
-    setMessage(''); play(lesson.targets[0]);
+    const targets = mistakesOnly ? reviewTargets(book, index) : lesson.targets;
+    if (!targets.length) return;
+    setSession({ index, retry, step: 0, quiz: false, targets, missedAgain: [] });
+    setMessage(''); play(targets[0]);
   }
   if (!session) return <div className="page books"><h2>{review ? '教材复习' : book.candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步'} · {book.metadata.title}</h2>
     <p>{book.metadata.bookLevel} · 已完成 {book.completed} / {book.lessons.length} 课</p><strong>{message}</strong>
-    {book.lessons.map((l,i) => <button key={i} disabled={!allowed(book,i,review || i < book.completed)} onClick={() => start(i,review || i < book.completed)}>
-      {l.unitTitle} · {l.title} · {i < book.completed ? (book.mistakes.includes(i) ? '错题复习' : '复习') : allowed(book,i,false) && !review ? '开始' : '未解锁'}
-    </button>)}</div>;
-  const { index, retry, step, quiz } = session;
+    {review && !book.completed && <p>学完第一课后，就可以在这里复习。</p>}
+    {book.lessons.map((lesson, i) => {
+      const done = i < book.completed;
+      if (review && !done) return null;
+      const missed = reviewTargets(book, i);
+      const unlocked = allowed(book, i, done);
+      const action = done ? '整课复习' : unlocked ? '开始' : '未解锁';
+      return <section key={i}>
+        <button disabled={!unlocked} onClick={() => start(i, done)}>
+          {lesson.unitTitle} · {lesson.title} · {action}
+        </button>
+        {missed.length > 0 && <button onClick={() => start(i, true, true)}>错题复习 · {missed.length} 项</button>}
+      </section>;
+    })}</div>;
+  const { index, retry, step, quiz, targets } = session;
   const lesson = book.lessons[index];
-  const target = lesson.targets[step];
+  const target = targets[step];
   const choices = [...new Set(lesson.targets)].sort();
   function advance(answer) {
     if (quiz && answer !== target) {
-      change({ mistakes: [...new Set([...book.mistakes,index])] });
+      change(recordMiss(book, index, target));
+      if (retry && !session.missedAgain.includes(target)) {
+        setSession({ ...session, missedAgain: [...session.missedAgain, target] });
+      }
       setMessage('再听一次，慢慢来'); play(target); return;
     }
     setMessage('');
-    if (step + 1 < lesson.targets.length) {
-      setSession({ ...session, step: step + 1 }); play(lesson.targets[step + 1]);
+    if (step + 1 < targets.length) {
+      setSession({ ...session, step: step + 1 }); play(targets[step + 1]);
     } else if (!quiz) {
-      setSession({ ...session, step: 0, quiz: true }); play(lesson.targets[0]);
+      setSession({ ...session, step: 0, quiz: true }); play(targets[0]);
     } else {
       if (!retry && allowed(book,index,false)) change({ completed: index + 1 });
-      if (retry) change({ mistakes: book.mistakes.filter(i => i !== index) });
+      if (retry) change(finishReview(book, index, targets, session.missedAgain));
       setSession(null); setMessage(retry ? '复习完成' : '本课完成');
     }
   }
@@ -109,7 +125,7 @@ export function BookPlayer({ state, save, play, onExtension }) {
     const word = lesson.words.find(w => w.en === text);
     return <>{word?.image && <img src={assetUrl(word.image)} alt={word.zh} />}{word?.zh || text}</>;
   }
-  return <div className="page books"><h2>{retry ? '复习 · ' : ''}{lesson.title}</h2><p>第 {lesson.sourcePage} 页 · {step+1}/{lesson.targets.length}</p>
+  return <div className="page books"><h2>{retry ? '复习 · ' : ''}{lesson.title}</h2><p>第 {lesson.sourcePage} 页 · {step+1}/{targets.length}</p>
     <button onClick={() => play(target)}>🔊 再听一次</button><strong>{message}</strong>
     {quiz ? <><p>听一听，点出听到的内容</p>{choices.map(text => <button key={text} onClick={() => advance(text)}>{card(text)}</button>)}</> :
       <><h2>{target}</h2>{card(target)}<p>跟着说，再教给小伙伴</p><button onClick={() => advance()}>下一步</button></>}

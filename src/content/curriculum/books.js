@@ -93,10 +93,38 @@ export function confirmBook(state, draft) {
   const lessons = draft.lessons.map(lesson => ({ ...lesson, needs_parent_verification: false }));
   check(!old || JSON.stringify(old.lessons) === JSON.stringify(lessons), '同版目录有变化，请核对版本，原进度已保留');
   const book = { ...draft, lessons, needs_parent_verification: false, confirmedAt: new Date().toISOString(),
-    location: old?.location ?? 0, completed: old?.completed ?? 0, mistakes: old?.mistakes ?? [] };
+    location: old?.location ?? 0, completed: old?.completed ?? 0, mistakes: old?.mistakes ?? [], missedTargets: old?.missedTargets ?? {} };
   return { ...state, books: [...books.filter(b => b !== old), book], activeId: book.textbookId,
     mode: 'school', draft: null, confirmed: true, selectedCandidateId: book.candidateId };
 }
 export function allowed(book, index, review) {
   return book?.needs_parent_verification === false && Boolean(book.lessons[index]) && index >= 0 && (review ? index < book.completed : index === book.completed && index <= book.location);
+}
+
+// Older saves only identify the lesson. Keep full-lesson review available for those.
+export function reviewTargets(book, index) {
+  if (!allowed(book, index, true)) return [];
+  const missed = book.missedTargets?.[index] || [];
+  return book.lessons[index].targets.filter(target => missed.includes(target));
+}
+
+export function recordMiss(book, index, target) {
+  if (!allowed(book, index, false) && !allowed(book, index, true)) return book;
+  if (!book.lessons[index].targets.includes(target)) return book;
+  const previous = book.missedTargets?.[index] || [];
+  return {
+    ...book,
+    mistakes: [...new Set([...book.mistakes, index])],
+    missedTargets: { ...book.missedTargets, [index]: [...new Set([...previous, target])] },
+  };
+}
+
+export function finishReview(book, index, practiced, missedAgain) {
+  if (!allowed(book, index, true)) return book;
+  const remaining = reviewTargets(book, index).filter(target => !practiced.includes(target) || missedAgain.includes(target));
+  return {
+    ...book,
+    mistakes: remaining.length ? book.mistakes : book.mistakes.filter(id => id !== index),
+    missedTargets: { ...book.missedTargets, [index]: remaining },
+  };
 }

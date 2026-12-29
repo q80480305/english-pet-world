@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { activeBook, allowed, confirmBook, fields, prepareBook } from './books.js';
+import { activeBook, allowed, recordMiss, reviewTargets, finishReview, confirmBook, fields, prepareBook } from './books.js';
 
 const lesson = {
   lessonId: 'A', title: '测试', sourcePage: '3-5', goal: '听辨',
@@ -41,4 +41,21 @@ describe('textbook gates', () => {
     expect(activeBook(updated).completed).toBe(0);
     expect(activeBook(confirmBook(updated, draft)).completed).toBe(1);
   });
+});
+
+it('keeps only missed targets, excludes future lessons and carries errors across editions independently', () => {
+  const state = confirmBook({}, draft);
+  const book = activeBook(state);
+  expect(recordMiss(book, 1, 'cat')).toBe(book);
+  const missed = recordMiss(recordMiss(book, 0, 'ball'), 0, 'ball');
+  expect(reviewTargets(missed, 0)).toEqual([]);
+  const learned = { ...missed, completed: 1 };
+  expect(reviewTargets(learned, 0)).toEqual(['ball']);
+  expect(reviewTargets(finishReview(learned, 0, ['ball'], ['ball']), 0)).toEqual(['ball']);
+  const saved = { ...state, books: [learned] };
+  const switched = confirmBook(saved, prepareBook({ ...pack, edition: '新版本' }, 'other'));
+  expect(reviewTargets(activeBook(switched), 0)).toEqual([]);
+  const restored = activeBook(confirmBook(switched, draft));
+  expect(reviewTargets(restored, 0)).toEqual(['ball']);
+  expect(finishReview(restored, 0, ['ball'], []).mistakes).toEqual([]);
 });
