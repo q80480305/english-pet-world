@@ -1,4 +1,6 @@
+import { BookCollection } from './game/BookCollection.jsx';
 import { BookPlayer } from './game/Books.jsx';
+import { bookModeName, chooseCourse, courseTitle, defaultVolumeId, initialCourse } from './content/curriculum/library.js';
 import { activeBook } from './content/curriculum/books.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { preload } from 'react-dom';
@@ -39,7 +41,7 @@ function initialSnapshot() {
     settings: { muted: false, volume: 0.85, speechRate: 0.88, chineseHints: true, invitesEnabled: true, reminderFrequency: 'normal', remindersEnabled: true, microphoneEnabled: false, dailyMinutes: 20, difficulty: 'normal' },
     dailySeconds: {},
     progress: createInitialProgress(), dialogueState: null,
-    textbook: { mode: 'school', books: [], selectedCandidateId: null, confirmed: false, currentLessonId: null },
+    textbook: initialCourse({ books: [], publicProgress: {} }),
     firstVisitPending: true, lastActiveAt: Date.now(),
   };
 }
@@ -59,6 +61,7 @@ export default function App() {
   const lastSnapshotRef = useRef(null);
   const [saveAllowed, setSaveAllowed] = useState(false);
   const [page, setPage] = useState('home');
+  const [invitedReview, setInvitedReview] = useState(false);
   const [onboarding, setOnboarding] = useState('welcome');
   const [selectedSpecies, setSelectedSpecies] = useState('puppy');
   const [activity, setActivity] = useState(null);
@@ -93,6 +96,7 @@ export default function App() {
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
+    if (page !== 'learn') setInvitedReview(false);
     if (page === 'wardrobe') setToast('');
   }, [page, onboarding]);
 
@@ -109,6 +113,7 @@ export default function App() {
           ...(stored.settings || {}),
           difficulty: ['beginner', 'normal', 'advanced'].includes(stored.settings?.difficulty) ? stored.settings.difficulty : 'normal',
         },
+        textbook: initialCourse(stored.textbook),
         dailySeconds: stored.dailySeconds || {},
         progress: { ...createInitialProgress(), ...(stored.progress || {}) },
       } : defaults;
@@ -121,7 +126,13 @@ export default function App() {
         next.progress.currentSession?.questionIds?.length || savedQuestions.length,
         savedQuestions.map((item) => item.id),
       );
-      if (resumedActivity && !usesBook(next.textbook)) {
+      if (window.location.hash === '#/textbooks') {
+        if (!usesBook(next.textbook) || next.textbook.mode === 'extension') {
+          next.textbook = chooseCourse(next.textbook, activeBook(next.textbook)?.textbookId || defaultVolumeId);
+        }
+        setPage('learn');
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } else if (resumedActivity && !usesBook(next.textbook)) {
         setActivity(resumedActivity);
         setPage('learn');
         next.progress.currentSession = createLessonSession(resumedActivity);
@@ -160,7 +171,7 @@ export default function App() {
     // Commit purchases and wardrobe changes before a timer tick can cancel them.
     const previous = lastSnapshotRef.current;
     lastSnapshotRef.current = snapshot;
-    if (previous && (previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.activePetId !== snapshot.activePetId)) {
+    if (previous && (previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.textbook !== snapshot.textbook || previous.activePetId !== snapshot.activePetId)) {
       persist();
       return;
     }
@@ -251,9 +262,26 @@ export default function App() {
   const play = useCallback(async (text, options = {}) => {
     if (!text) return;
     setIsSpeaking(true);
-    await audioRef.current?.speak(text, options);
+    const result = await audioRef.current?.speak(text, options);
     setIsSpeaking(false);
+    return result;
   }, []);
+  const stopVoice = useCallback(() => audioRef.current?.stop(), []);
+  const saveTextbook = (textbook) => updateSnapshot(current => {
+    const before = activeBook(current.textbook);
+    const after = activeBook(textbook);
+    const completedNewLesson = before && before.textbookId === after?.textbookId &&
+      before.completed + 1 === after.completed && current.textbook.mode !== 'review';
+    return { ...current, textbook, wallet: completedNewLesson ? grantCoins(current.wallet, 8).wallet : current.wallet };
+  });
+  const openTextbooks = () => {
+    const state = snapshot.textbook;
+    if (!usesBook(state) || state.mode === 'extension') {
+      saveTextbook(chooseCourse(state, activeBook(state)?.textbookId || defaultVolumeId));
+    }
+    setInvitedReview(false);
+    setPage('learn');
+  };
   const updatePet = (petId, transform) => updateSnapshot((current) => ({ ...current, pets: current.pets.map((pet) => pet.id === petId ? transform(pet) : pet) }));
 
   const openDialogue = (node) => {
@@ -273,7 +301,13 @@ export default function App() {
     }
   };
   const askPet = () => {
-    const node = directorRef.current?.getNext({ pet: activePet, remindersEnabled: snapshot.settings.remindersEnabled, lessonCompleted: Boolean(snapshot.progress.lastLessonCompletedAt), reviewDue: getDueReviewIds(snapshot.progress).length > 0, now: Date.now() });
+    const book = usesBook(snapshot.textbook) ? activeBook(snapshot.textbook) : null;
+    const node = directorRef.current?.getNext({
+      pet: activePet, remindersEnabled: snapshot.settings.remindersEnabled,
+      lessonCompleted: Boolean(book ? book.completed : snapshot.progress.lastLessonCompletedAt),
+      reviewDue: book ? book.mistakes.some(i => i < book.completed) : getDueReviewIds(snapshot.progress).length > 0,
+      now: Date.now(),
+    });
     if (node) {
       updateSnapshot((current) => ({ ...current, dialogueState: directorRef.current.getState() }));
       openDialogue(node);
@@ -494,7 +528,11 @@ export default function App() {
     if (option.action === 'later') return;
     if (option.action === 'accept' && currentDialogue?.needType) { startCare(currentDialogue.needType); return; }
     if (option.action === 'review' || option.action === 'start_review') {
-      if (usesBook(snapshot.textbook)) { setPage('learn'); return; }
+      if (usesBook(snapshot.textbook)) {
+        setInvitedReview(Boolean(activeBook(snapshot.textbook)?.completed));
+        setPage('learn');
+        return;
+      }
       startReview(); return;
     }
     if (option.action === 'start_lesson') {
@@ -529,9 +567,6 @@ export default function App() {
     if (item) play(item.name);
   };
   const toggleSetting = (key, value) => updateSnapshot((current) => {
-    if (key === 'selectedTextbookCandidate') {
-      return { ...current, textbook: { ...current.textbook, selectedCandidateId: value || null, confirmed: false } };
-    }
     const settings = { ...current.settings, [key]: value };
     directorRef.current?.setSettings(settings);
     return { ...current, settings };
@@ -569,22 +604,27 @@ export default function App() {
 
   if (!loaded) return <div className="loading-screen"><div className="loading-orbit"><span>🐾</span></div><p>小伙伴正在准备游戏…</p></div>;
   const sceneStyle = { '--island-scene': `url("${import.meta.env.BASE_URL}assets/scenes/island-plaza.svg")` };
-  if (onboarding && page === 'home') return <WelcomeScreen onboarding={onboarding} selectedSpecies={selectedSpecies} setSelectedSpecies={setSelectedSpecies} onStart={() => setOnboarding('petSelect')} onAdopt={finishOnboarding} onParent={openParent} onSpeak={play} sceneStyle={sceneStyle} />;
+  const currentBook = usesBook(snapshot.textbook) && snapshot.textbook.mode !== 'extension' ? activeBook(snapshot.textbook) : null;
+  if (onboarding && page === 'home') return <WelcomeScreen book={currentBook} onBooks={openTextbooks} onboarding={onboarding} selectedSpecies={selectedSpecies} setSelectedSpecies={setSelectedSpecies} onStart={() => setOnboarding('petSelect')} onAdopt={finishOnboarding} onParent={openParent} onSpeak={play} sceneStyle={sceneStyle} />;
 
   return <div className={'app-shell app-page-' + page} style={sceneStyle}>
-    <aside className="sidebar">
+    {!onboarding && <aside className="sidebar">
       <div className="brand-mark"><span className="brand-paw">🐾</span><div><strong>萌宠乐园</strong><small>ENGLISH PET WORLD</small></div></div>
       <div className="sidebar-pet"><PetPortrait pet={activePet} state="idle" /><div><strong>{activePet?.name}</strong><small>{PET_SPECIES[activePet?.species]?.name}</small></div></div>
       <nav aria-label="主导航">{NAV_ITEMS.map(([id, label, icon]) => <button key={id} className={'nav-button ' + (page === id ? 'active' : '')} onClick={() => setPage(id)}><Icon name={icon} /><span>{label}</span></button>)}</nav>
       <button className="parent-nav" onClick={openParent}><Icon name="parents" /><span>家长区</span></button>
       <div className="sidebar-note"><span>🌱</span><p>慢慢来，每个<br />新词都值得庆祝。</p></div>
-    </aside>
+    </aside>}
     <main className="main-area">
       {page !== 'home' && !activity && !care && !dialogue && <div className={'page-world-scene scene-' + page} aria-hidden="true"><IslandSceneCanvas className="page-world-canvas" variant={page === 'learn' ? 'learn' : page === 'shop' ? 'shop' : page === 'wardrobe' ? 'wardrobe' : page === 'collection' ? 'plaza' : 'room'} /></div>}
+      {onboarding && page === 'learn' && <div className="book-guest-nav">
+        <button onClick={() => setPage('home')}>← 返回首页</button>
+        <button onClick={openParent}>家长入口</button>
+      </div>}
       {!onboarding && <header className="topbar">
         {page === 'wardrobe' ? <h1 className="wardrobe-heading">小伙伴衣柜</h1> : <>
         <div className="mobile-brand"><span>🐾</span><strong>萌宠乐园</strong></div>
-        <div className="course-status"><span className="status-dot" />{courseLabel(snapshot.textbook)} <span className="demo-pill">{usesBook(snapshot.textbook) ? '独立进度' : '演示课程'}</span></div>
+        <div className="course-status"><span className="status-dot" />{courseLabel(snapshot.textbook)} <span className="demo-pill">{usesBook(snapshot.textbook) ? '独立进度' : '原创启蒙'}</span></div>
         </>}
         <div className="top-actions">
           <button className="coin-pill" aria-label={'商店，' + snapshot.wallet.coins + ' 金币'} onClick={() => setPage('shop')}><img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}</button>
@@ -592,16 +632,17 @@ export default function App() {
           {page === 'home' && <button className="home-settings" onClick={openParent}><span aria-hidden="true">⚙</span>设置</button>}
         </div>
       </header>}
-      {page === 'home' && <HomePage textbook={snapshot.textbook} pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onGo={setPage} onParent={openParent} onSpeak={play} />}
-      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer state={snapshot.textbook} save={textbook => updateSnapshot(current => ({ ...current, textbook }))} play={play} onExtension={setPage} />}
-      {page === 'learn' && !usesBook(snapshot.textbook) && <LearnPage progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
+      {page === 'home' && <HomePage textbook={snapshot.textbook} pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onBooks={openTextbooks} onGo={setPage} onParent={openParent} onSpeak={play} />}
+      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
+      {page === 'learn' && !usesBook(snapshot.textbook) && <LearnPage onBooks={openTextbooks} progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
       {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} />}
       {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} settings={snapshot.settings}
         onChange={equip} onSpeak={play}
         onShop={() => { setShopCategory('dress'); setPage('shop'); }} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
-      {page === 'collection' && <CollectionPage progress={snapshot.progress} filter={collectionFilter} setFilter={setCollectionFilter} onSpeak={(word) => play(word)} />}
+      {page === 'collection' && currentBook && <BookCollection book={currentBook} review={snapshot.textbook.mode === 'review'} play={play} onLearn={() => setPage('learn')} />}
+      {page === 'collection' && !currentBook && <CollectionPage progress={snapshot.progress} filter={collectionFilter} setFilter={setCollectionFilter} onSpeak={(word) => play(word)} />}
       {page === 'parentGate' && <ParentGate answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => parentAnswer === '7' && setParentUnlocked(true)} unlocked={parentUnlocked} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
-      {page === 'parents' && parentUnlocked && <ParentPage onTextbook={textbook => updateSnapshot(current => ({ ...current, textbook }))} snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
+      {page === 'parents' && parentUnlocked && <ParentPage onTextbook={saveTextbook} snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
       {page === 'parents' && !parentUnlocked && <ParentGate answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => parentAnswer === '7' && setParentUnlocked(true)} unlocked={false} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
     </main>
     {!onboarding && <nav className="mobile-nav" aria-label="主导航">
@@ -617,17 +658,16 @@ export default function App() {
 
 function courseLabel(state) {
   if (state?.mode === 'extension') return '宠物拓展';
-  if (state?.mode === 'review') return '教材复习';
   if (!usesBook(state)) return '学前听说预备';
-  return activeBook(state).candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步';
+  return state?.mode === 'review' ? '教材复习' : bookModeName(activeBook(state));
 }
 
 function usesBook(state) {
   if (state?.mode === 'preschool') return false;
-  return Boolean(activeBook(state)) || ['review', 'extension'].includes(state?.mode);
+  return Boolean(activeBook(state)) || state?.mode === 'extension';
 }
 
-function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStart, onAdopt, onParent, onSpeak, sceneStyle }) {
+function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelectedSpecies, onStart, onAdopt, onParent, onSpeak, sceneStyle }) {
   if (onboarding === 'welcome') {
     for (const pet of Object.values(PET_SPECIES)) {
       const pose = selectedSpecies === pet.id ? 'happy' : 'idle';
@@ -638,6 +678,7 @@ function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStar
   return (
     <div className="welcome-screen" style={sceneStyle}>
       <IslandSceneCanvas className="welcome-scene-layer" species={selectedSpecies} state="happy" label="海岛乐园和萌宠" />
+      {onboarding === 'welcome' && <button className="welcome-books" onClick={onBooks}><Icon name="learn" /> 新教材课堂</button>}
       <button className="welcome-parent" onClick={onParent}>
         <Icon name="parents" />家长入口
       </button>
@@ -645,7 +686,7 @@ function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStar
         <div className="welcome-copy">
           <div className="eyebrow"><span />PLAY · LISTEN · GROW</div>
           <h1>英语萌宠<br /><em>乐园</em></h1>
-          <p>和小伙伴一起，听见第一个英语词。</p>
+          <p>{book ? book.metadata.title + ' · ' + book.metadata.bookLevel : '和小伙伴一起，听见第一个英语词。'}</p>
           <div className="welcome-badges">
             <span>🎧 先听一听</span>
             <span>🧸 再玩一玩</span>
@@ -693,20 +734,20 @@ function WelcomeScreen({ onboarding, selectedSpecies, setSelectedSpecies, onStar
         </section>
       )}
       <div className="welcome-footer">
-        <span>学前听说预备 · 原创演示内容</span>
-        <span>教材课程等待家长核验</span>
+        <span>{book ? courseTitle(book.lessons[book.completed] || book.lessons[0]) : '新教材课堂 · 四套教材八册'}</span>
       </div>
     </div>
   );
 }
 
-function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = true, onSwitchPet, onCare, onLearn, onGo, onParent, onSpeak }) {
+function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = true, onSwitchPet, onCare, onLearn, onBooks, onGo, onParent, onSpeak }) {
   const labels = { hunger: ['food', '饥饿'], cleanliness: ['clean', '洁净'], play: ['play', '游玩'], energy: ['energy', '精力'], connection: ['connection', '陪伴'], dressUp: ['dress', '装扮'] };
   const needs = getPetNeedSummary(pet);
   const low = needs.find((need) => need.band === 'gentle_reminder' || need.band === 'needs_attention');
   const invitation = low && careActivities.find((item) => item.needType === low.type);
   const book = usesBook(textbook) && textbook.mode !== 'extension' ? activeBook(textbook) : null;
   const heading = courseLabel(textbook);
+  const upcoming = book && (textbook.mode === 'review' ? book.lessons[0] : book.lessons[book.completed]);
   const next = demoCurriculum.lessons.find((item) => !progress.completedLessonIds.includes(item.id)) || demoCurriculum.lessons[0];
 
   return (
@@ -726,7 +767,7 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
           <span>{invitation?.line || 'Can we learn together?'}</span><small>点我听一听　🔊</small>
         </button>
         <nav className="home-world-actions" aria-label="快捷活动">
-          <button className="world-action-study" onClick={() => onGo('learn')}><Icon name="learn" size={25} /><span>学习</span></button>
+          <button className="world-action-study" onClick={() => onGo('learn')}><Icon name="learn" size={25} /><span>{book ? '教材' : '学习'}</span></button>
           <button className="world-action-care" onClick={() => onCare('hunger')}><Icon name="feed" size={25} /><span>喂食</span></button>
           <button className="world-action-play" onClick={() => onCare('play')}><Icon name="play" size={25} /><span>玩耍</span></button>
           <button className="world-action-dress" onClick={() => onGo('wardrobe')}><Icon name="dress" size={25} /><span>装扮</span></button>
@@ -738,8 +779,10 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
         <div className="home-dashboard-main">
           <section className="learn-card">
             <div className="learn-card-top"><div className="learn-icon"><Icon name="learn" size={20} /></div><span>LET’S LEARN</span><div className="progress-mini">{book ? book.completed + "/" + book.lessons.length : usesBook(textbook) ? heading : progress.completedLessonIds.length + "/" + demoCurriculum.lessons.length}</div></div>
-            <h2>{heading}</h2><p>{book ? book.metadata.title + " · " + book.metadata.bookLevel : usesBook(textbook) ? "独立练习" : next.titleZh + " · 约 5 分钟"}</p>
-            <button className="learn-cta" onClick={() => onGo('learn')}>开始小课堂 <span>→</span></button>
+            <h2>{book ? book.metadata.title + ' · ' + book.metadata.bookLevel : heading}</h2>
+            <p>{book ? upcoming ? courseTitle(upcoming) : '本册已完成 · 复习' : usesBook(textbook) ? '独立练习' : next.titleZh + ' · 约 5 分钟'}</p>
+            <button className="learn-cta" onClick={() => onGo('learn')}>{book ? '进入教材课堂' : '开始小课堂'} <span>→</span></button>
+            {!book && <button className="home-book-link" onClick={onBooks}>打开新教材课堂 →</button>}
             <div className="learn-dots">{!usesBook(textbook) && demoCurriculum.lessons.map((item, index) => <span key={item.id} className={progress.completedLessonIds.includes(item.id) ? 'done' : index === progress.completedLessonIds.length ? 'current' : ''} />)}</div>
           </section>
           <section className="needs-card">
@@ -761,14 +804,14 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
           {pets.map((item) => <button key={item.id} className={item.id === pet?.id ? 'chosen' : ''} onClick={() => onSwitchPet(item.id)}><PetPortrait pet={item} state="idle" /></button>)}
           <button className="add-pet" aria-label="去商店找新伙伴" onClick={() => onGo('shop')}>+</button>
         </div>
-        <button className="progress-link" onClick={onParent}><span className="progress-star">✦</span><span><small>我的学习旅程</small><strong>{summary.mastered} 个词已经掌握</strong></span><b>→</b></button>
+        <button className="progress-link" onClick={onParent}><span className="progress-star">✦</span><span><small>我的学习旅程</small><strong>{book ? '本册已学 ' + book.completed + ' 课' : summary.mastered + ' 个词已经掌握'}</strong></span><b>→</b></button>
       </section>
     </div>
   );
 }
-function LearnPage({ progress, onStartLesson, onResumeLesson, onReview }) {
+function LearnPage({ onBooks, progress, onStartLesson, onResumeLesson, onReview }) {
   const due = getDueReviewIds(progress);
-  return <div className="page learning-page"><div className="page-heading"><div><div className="eyebrow">A SMALL STEP EVERY DAY <span /></div><h1>英语小课堂</h1><p>先听一听、看一看，再和小伙伴一起答题。</p></div><div className="learning-progress-badge"><strong>{progress.completedLessonIds.length}</strong><span>/ 4 课完成</span></div></div>{progress.currentLessonId && <button className="resume-lesson-button" onClick={onResumeLesson}>继续上次的小课堂 →</button>}<div className="curriculum-warning"><span>🌱</span><div><strong>学前听说预备 · 原创演示课程</strong><p>学校课本版本尚待核验。示例内容不代表学校教材进度。</p></div><span className="demo-pill">待核验</span></div>{due.length > 0 && <button className="review-banner" onClick={onReview}><span>🔁</span><div><strong>有几个旧词想和你再见面</strong><small>{due.length} 个词可以轻松复习</small></div><b>开始复习 →</b></button>}<div className="unit-heading"><div><span>UNIT 01</span><h2>Hello, Little World!</h2><p>你好，小小世界</p></div><div className="unit-sprout">🌿</div></div><div className="lesson-list">{demoCurriculum.lessons.map((item, index) => { const done = progress.completedLessonIds.includes(item.id); const locked = !done && index > progress.completedLessonIds.length; return <article key={item.id} className={'lesson-row ' + (done ? 'complete ' : '') + (locked ? 'locked' : '')}><div className="lesson-number">{done ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="lesson-art"><img src={assetUrl(item.assetKey)} alt="" /></div><div className="lesson-copy"><span>LESSON {String(index + 1).padStart(2, '0')} · {item.estimatedMinutes} 分钟</span><h3>{item.titleZh}</h3><p>{item.title} · {item.newVocabularyIds.length} 个新词</p></div><div className="lesson-word-preview">{item.teachingWords.slice(0, 3).map((word) => <img key={word.id} src={assetUrl(word.assetKey)} title={word.en} alt="" />)}</div><button disabled={locked} onClick={() => onStartLesson(item.id)}>{done ? '再玩一次' : locked ? '继续前一课' : '开始'} <span>→</span></button></article>; })}</div><p className="lesson-footnote">演示课程以通用学前词汇构建 · DEMO_NOT_SCHOOL_ALIGNED</p></div>;
+  return <div className="page learning-page"><button className="book-action to-textbooks" onClick={onBooks}>新教材课堂 · 四套教材八册 →</button><div className="page-heading"><div><div className="eyebrow">A SMALL STEP EVERY DAY <span /></div><h1>英语小课堂</h1><p>先听一听、看一看，再和小伙伴一起答题。</p></div><div className="learning-progress-badge"><strong>{progress.completedLessonIds.length}</strong><span>/ 4 课完成</span></div></div>{progress.currentLessonId && <button className="resume-lesson-button" onClick={onResumeLesson}>继续上次的小课堂 →</button>}<div className="curriculum-warning"><span>🌱</span><div><strong>学前听说预备 · 原创启蒙</strong><p>听声音，找图片，和小伙伴一起开口说。</p></div><span className="demo-pill">启蒙</span></div>{due.length > 0 && <button className="review-banner" onClick={onReview}><span>🔁</span><div><strong>有几个旧词想和你再见面</strong><small>{due.length} 个词可以轻松复习</small></div><b>开始复习 →</b></button>}<div className="unit-heading"><div><span>UNIT 01</span><h2>Hello, Little World!</h2><p>你好，小小世界</p></div><div className="unit-sprout">🌿</div></div><div className="lesson-list">{demoCurriculum.lessons.map((item, index) => { const done = progress.completedLessonIds.includes(item.id); const locked = !done && index > progress.completedLessonIds.length; return <article key={item.id} className={'lesson-row ' + (done ? 'complete ' : '') + (locked ? 'locked' : '')}><div className="lesson-number">{done ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="lesson-art"><img src={assetUrl(item.assetKey)} alt="" /></div><div className="lesson-copy"><span>LESSON {String(index + 1).padStart(2, '0')} · {item.estimatedMinutes} 分钟</span><h3>{item.titleZh}</h3><p>{item.title} · {item.newVocabularyIds.length} 个新词</p></div><div className="lesson-word-preview">{item.teachingWords.slice(0, 3).map((word) => <img key={word.id} src={assetUrl(word.assetKey)} title={word.en} alt="" />)}</div><button disabled={locked} onClick={() => onStartLesson(item.id)}>{done ? '再玩一次' : locked ? '继续前一课' : '开始'} <span>→</span></button></article>; })}</div><p className="lesson-footnote">学前练习单独记录 · 家长区可切换教材</p></div>;
 }
 
 function ShopPage({ coins, inventory, pets, category, setCategory, onBuy }) {
@@ -779,7 +822,7 @@ function ShopPage({ coins, inventory, pets, category, setCategory, onBuy }) {
 function CollectionPage({ progress, filter, setFilter, onSpeak }) {
   const learned = new Set(Object.keys(progress.vocabulary || {}));
   const words = Object.values(demoCurriculum.vocabulary).filter((word) => filter === 'all' || (filter === 'learned' ? learned.has(word.id) : !learned.has(word.id)));
-  return <div className="page collection-page"><div className="page-heading"><div><div className="eyebrow">WORDS WE HAVE MET <span /></div><h1>我的词卡花园</h1><p>点一点图片，听听这个词怎么说。</p></div><div className="learning-progress-badge"><strong>{learned.size}</strong><span>个词见过面</span></div></div><div className="shop-tabs"><button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>全部词卡</button><button className={filter === 'learned' ? 'active' : ''} onClick={() => setFilter('learned')}>见过的词</button><button className={filter === 'new' ? 'active' : ''} onClick={() => setFilter('new')}>还没遇见</button></div><div className="word-grid">{words.map((word) => <button key={word.id} className={'word-card ' + (learned.has(word.id) ? 'learned' : '')} onClick={() => onSpeak(word.en)}><div><img src={assetUrl(word.assetKey)} alt="" />{learned.has(word.id) && <span className="learned-check">✓</span>}</div><strong>{word.en}</strong><small>{word.zh}</small><span className="word-sound">▶ 听一听</span></button>)}</div><p className="lesson-footnote">词汇用于学前听说练习，教材映射等待家长确认。</p></div>;
+  return <div className="page collection-page"><div className="page-heading"><div><div className="eyebrow">WORDS WE HAVE MET <span /></div><h1>我的词卡花园</h1><p>点一点图片，听听这个词怎么说。</p></div><div className="learning-progress-badge"><strong>{learned.size}</strong><span>个词见过面</span></div></div><div className="shop-tabs"><button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>全部词卡</button><button className={filter === 'learned' ? 'active' : ''} onClick={() => setFilter('learned')}>见过的词</button><button className={filter === 'new' ? 'active' : ''} onClick={() => setFilter('new')}>还没遇见</button></div><div className="word-grid">{words.map((word) => <button key={word.id} className={'word-card ' + (learned.has(word.id) ? 'learned' : '')} onClick={() => onSpeak(word.en)}><div><img src={assetUrl(word.assetKey)} alt="" />{learned.has(word.id) && <span className="learned-check">✓</span>}</div><strong>{word.en}</strong><small>{word.zh}</small><span className="word-sound">▶ 听一听</span></button>)}</div><p className="lesson-footnote">学前与宠物拓展词卡 · 不影响教材进度</p></div>;
 }
 
 function DialogueOverlay({ node, pet, muted, onPlay, onChoose, onClose }) {

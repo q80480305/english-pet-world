@@ -8,6 +8,8 @@ React、Vite、Phaser 与 CSS。场景使用 Phaser，宠物和穿戴层用 DOM 
 
 - src/App.jsx 组合启动、选宠、宠物屋、课程地图、商店、衣柜、词卡、家长区和覆盖式课堂/照护流程。
 - src/content/demoCurriculum.js 保存演示词汇、32 题、4 节课和照护微任务，并提供结构校验。
+- src/content/curriculum/library.js 依据 topics.js 和 cards.js 构建 8 个独立课程包，保留可核实的目录序页、来源及书目字段。books.js 提供开课、错项与复习规则，并保留旧版已确认课程的读取能力。
+- src/game/BookSettings.jsx 提供家长选书、目录、来源和开课范围，Books.jsx 与 bookPractice.js 管理顺序学习、复习和音画匹配。
 - src/game/petSystem.js 管理六维需求、活跃游玩衰减、照护恢复、装扮穿脱及宠物记录迁移。
 - src/game/dialogueSystem.js 管理台词节点、触发优先级、会话上限、冷却和稍后回应。
 - src/game/progressSystem.js 管理答题记录、错题、复习等级、词汇掌握和单课奖励幂等。
@@ -17,7 +19,9 @@ React、Vite、Phaser 与 CSS。场景使用 Phaser，宠物和穿戴层用 DOM 
 
 ## 存档
 
-单设备存档包含宠物、活动宠物 ID、钱包、库存、设置、课程和词汇进度、错题与复习队列、对话历史及教材候选状态。每只宠物的 equippedCosmetics 为空数组时表示脱下全部装扮。切换宠物、购买与换装直接进入存档写入队列。购买在同一次 React 状态变更里同时扣币与发放，已领取课程奖励和已得题目奖励通过 ID 集合防重复。重置需要家长区确认。
+单设备存档包含宠物、活动宠物 ID、钱包、库存、设置、课程和词汇进度、错题与复习队列、对话历史及教材选择与分册进度。每只宠物的 equippedCosmetics 为空数组时表示脱下全部装扮。切换宠物、购买与换装直接进入存档写入队列。购买在同一次 React 状态变更里同时扣币与发放，已领取课程奖励和已得题目奖励通过 ID 集合防重复。重置需要家长区确认。
+
+教材目录随应用构建，存档仅在 textbook.publicProgress 中按 textbookId 保存完成数、开放上限、错题课次和错项目标。旧设备已有的 textbook.books 不会被清除。未选教材时默认人教 PEP 三上。公开课程的首通进度和钱包在同一快照内写入。
 
 ## 开发命令
 

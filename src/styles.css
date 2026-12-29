@@ -1235,3 +1235,13 @@ body {
   .app-page-home .home-world-bubble { max-width: 44%; font-size: 13px; }
   .app-page-home .home-world-bubble small { font-size: 10px; }
 }
+
+.welcome-screen .welcome-books {
+  position:absolute; top:max(18px,env(safe-area-inset-top)); left:clamp(12px,4vw,62px); z-index:3;
+  min-height:46px; padding:0 14px; border-radius:18px; border:2px solid #fff; display:flex;
+  align-items:center; gap:7px; font-size:15px; line-height:1.25; font-weight:800;
+  box-shadow:0 3px 0 #186a9d; color:#fff; background:linear-gradient(180deg,#3089c2,#186796); cursor:pointer;
+}
+@media(max-width:360px) {
+  .welcome-screen .welcome-books { font-size:14px; padding:0 9px; }
+}

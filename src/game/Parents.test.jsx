@@ -14,7 +14,7 @@ describe('parent space', () => {
     container?.remove();
   });
 
-  it('shows local-day learning time and keeps the demo curriculum pending textbook verification', async () => {
+  it('starts with preschool and offers all volumes without a file or confirmation gate', async () => {
     const now = new Date();
     const todayKey = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
     container = document.createElement('div');
@@ -23,9 +23,12 @@ describe('parent space', () => {
     await act(async () => { root.render(<ParentPage snapshot={{ settings: {}, dailySeconds: { [todayKey]: 660 }, progress: { completedLessonIds: [], mistakes: [] }, textbook: {} }} summary={{ practicing: 2, mastered: 1, due: 1 }} storageHealth={{ backend: 'localStorage' }} onSetting={() => {}} />); });
 
     expect(container.textContent).toContain('11 分钟');
-    expect(container.textContent).toContain('还没有确认学校课本');
-    expect(container.textContent).toContain('当前可体验的演示内容');
-    expect(container.textContent).toContain('textbookId · bookLevel · unitId · lessonId · sourcePage');
+    expect(container.querySelector('.book-settings select').value).toBe('preschool');
+    expect(container.querySelectorAll('.book-settings optgroup')).toHaveLength(4);
+    expect(container.querySelectorAll('.book-settings optgroup option')).toHaveLength(8);
+    expect(container.querySelector('input[type=file]')).toBeNull();
+    expect(container.textContent).not.toMatch(/等待家长|导入教材|核验前/);
+    expect(container.querySelectorAll('.preschool-order > div')).toHaveLength(4);
     expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('普通');
   });
 

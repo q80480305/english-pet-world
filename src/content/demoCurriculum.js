@@ -1,13 +1,6 @@
 /** Original preschool demo content. No school textbook has been confirmed. */
 export const SOURCE_STATUS = 'DEMO_NOT_SCHOOL_ALIGNED';
 
-export const textbookCandidates = [
-  { id: 'pep_2024_primary_3rd', name: '人教版英语（PEP）2024 修订版', status: 'unverified', publisher: '人民教育出版社', isbn: null },
-  { id: 'fltrp_2024_primary', name: '外研社《英语》（2024 修订体系）', status: 'unverified', publisher: '外语教学与研究出版社', isbn: null },
-  { id: 'gd_gdshanghai_primary', name: '粤教沪外版小学英语', status: 'unverified', publisher: '广东教育出版社、上海外语教育出版社', isbn: null },
-  { id: 'guangzhou_education_science_primary', name: '广州教育科学出版社相关小学英语教材', status: 'unverified', publisher: '教育科学出版社', isbn: null },
-];
-
 const words = [
   ['book', 'book', '书', 'classroom'],
   ['ball', 'ball', '球', 'toy'],
@@ -67,7 +60,7 @@ function makeQuestion(data) {
     textbookId: null,
     bookLevel: null,
     sourcePage: null,
-    needs_parent_verification: true,
+    needs_parent_verification: false,
     difficulty: 1,
     rewardCoins: 1,
     ...data,
@@ -306,7 +299,7 @@ export const lessons = lessonDefinitions.map((lesson) => ({
   textbookId: null,
   bookLevel: null,
   sourcePage: null,
-  needs_parent_verification: true,
+  needs_parent_verification: false,
   estimatedMinutes: 5,
   rewardCoins: 8,
   questionIds: questions.filter((item) => item.lessonId === lesson.id).map((item) => item.id),
@@ -316,11 +309,11 @@ export const lessons = lessonDefinitions.map((lesson) => ({
 export const demoCurriculum = {
   id: 'preschool-preparation-demo',
   title: '学前听说预备模式',
-  subtitle: '原创示例 · 教材待核验',
+  subtitle: '独立启蒙 · 听音看图',
   sourceStatus: SOURCE_STATUS,
   isSchoolAligned: false,
   textbookId: null,
-  needs_parent_verification: true,
+  needs_parent_verification: false,
   levels: [{ id: 'L1', title: '初次探索', unitIds: ['L1-U1'] }],
   units: [{ id: 'L1-U1', order: 1, title: 'Hello, Little World!', titleZh: '你好，小小世界', lessonIds: lessons.map((item) => item.id), sourceStatus: SOURCE_STATUS }],
   lessons,

@@ -65,26 +65,6 @@
 .parent-switch.is-on { background: #83bd8f; }
 .parent-switch.is-on i { transform: translateX(17px); }
 
-.parent-book-status { display: flex; align-items: flex-start; gap: 11px; padding: 12px; border: 1px solid #f1e0b8; border-radius: 14px; background: #fff9e9; }
-.parent-pending-badge { flex: 0 0 auto; padding: 5px 8px; border-radius: 9px; background: #ffedc3; color: #aa7d36; font-size: 9px; font-weight: 900; }
-.parent-book-status strong { display: block; color: #637c5e; font-size: 11px; }
-.parent-book-status p { margin: 4px 0 0; color: #968f7e; font-size: 9px; line-height: 1.55; }
-.parent-book-checklist { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #f3f8ee; }
-.parent-book-checklist > strong { color: #6a876b; font-size: 10px; }
-.parent-book-checklist ul { display: grid; gap: 6px; margin: 8px 0 0; padding-left: 17px; color: #80927e; font-size: 9px; }
-.parent-source-fields { display: grid; gap: 5px; margin-top: 13px; padding: 11px 12px; border: 1px dashed #ceddc8; border-radius: 13px; background: #fbfcf7; }
-.parent-source-fields > span { color: #6d866f; font-size: 9px; font-weight: 900; }
-.parent-source-fields code { overflow-wrap: anywhere; color: #59816a; font-size: 9px; }
-.parent-source-fields small { color: #a1aa9e; font-size: 8px; }
-.parent-demo-order { display: grid; gap: 0; margin-top: 15px; }
-.parent-demo-order > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
-.parent-demo-order > div:first-child strong { color: #758b73; font-size: 10px; }
-.parent-demo-order > div:first-child span { color: #aa9d80; font-size: 8px; }
-.parent-demo-lesson { display: grid; grid-template-columns: 25px 1fr auto; align-items: center; gap: 8px; min-height: 34px; border-top: 1px solid #f0f2eb; }
-.parent-demo-lesson i { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 8px; background: #edf5e8; color: #81a379; font-size: 8px; font-style: normal; font-weight: 900; }
-.parent-demo-lesson strong { color: #718674; font-size: 9px; }
-.parent-demo-lesson > span { color: #a0ada0; font-size: 8px; }
-
 .parent-skill-list { display: grid; gap: 0; }
 .parent-skill-list > div { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eff2e9; color: #7b907e; font-size: 9px; }
 .parent-skill-list strong { color: #62866a; font-size: 9px; }
@@ -129,8 +109,8 @@
 @media (max-width: 900px) {
   .parent-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .parent-main-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .parent-time-card, .parent-textbook-card { grid-column: 1; }
-  .parent-settings-card, .parent-mistakes-card { grid-column: 2; }
+
+
   .parent-bottom-grid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -211,18 +191,7 @@
   .parent-switch { width: 50px; height: 30px; padding: 4px; }
   .parent-switch i { width: 22px; height: 22px; }
   .parent-switch.is-on i { transform: translateX(20px); }
-  .parent-pending-badge { font-size: 12px; }
-  .parent-book-status { gap: 9px; padding: 12px 10px; }
-  .parent-book-status strong { font-size: 15px; line-height: 1.35; }
-  .parent-book-status p, .parent-book-checklist ul { font-size: 14px; line-height: 1.5; }
-  .parent-source-fields > span { font-size: 14px; line-height: 1.4; }
-  .parent-source-fields code { font-size: 12px; line-height: 1.45; }
-  .parent-source-fields small { font-size: 14px; line-height: 1.45; }
-  .parent-book-checklist > strong, .parent-demo-order > div:first-child strong { font-size: 14px; line-height: 1.4; }
-  .parent-demo-order > div:first-child span, .parent-demo-lesson > span { font-size: 12px; line-height: 1.35; }
-  .parent-demo-lesson { min-height: 46px; }
-  .parent-demo-lesson i { width: 26px; height: 26px; font-size: 10px; }
-  .parent-demo-lesson strong { font-size: 14px; line-height: 1.35; }
+
   .parent-skill-list > div, .parent-skill-list strong { font-size: 14px; line-height: 1.45; }
   .parent-empty-state { font-size: 14px; line-height: 1.5; }
   .parent-mistake-list article { gap: 7px 9px; padding: 11px; }

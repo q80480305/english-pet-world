@@ -1,0 +1,130 @@
+import React, { act, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { activeBook, reviewTargets } from '../content/curriculum/books.js';
+import { library, selectBook } from '../content/curriculum/library.js';
+import { BookSettings } from './BookSettings.jsx';
+import { BookPlayer } from './Books.jsx';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+describe('choosing and playing a public course', () => {
+  let host, root, state;
+  const click = async element => { await act(async () => { element.click(); }); };
+  const find = selector => host.querySelector(selector);
+  const all = selector => [...host.querySelectorAll(selector)];
+
+  async function mount(play) {
+    function Family() {
+      const [selection, save] = useState({ mode: 'preschool', books: [] });
+      state = selection;
+      return <>
+        <BookSettings state={selection} save={save} />
+        {selection.mode !== 'preschool' && <BookPlayer state={selection} play={play} save={save} />}
+      </>;
+    }
+    host = document.createElement('div');
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => { root.render(<Family />); });
+  }
+  async function choose(id) {
+    const select = find('.book-settings select');
+    await act(async () => {
+      select.value = id;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  afterEach(async () => {
+    await act(async () => { root.unmount(); });
+    host.remove();
+  });
+
+  it('uses the selected book for spoken prompts, records a miss and restricts review to completed lessons', async () => {
+    const play = vi.fn(async () => ({ played: true }));
+    const spoken = () => play.mock.calls.at(-1)[0];
+    const book = library[0];
+    const lesson = book.lessons[0];
+    const byVoice = target => find('.book-choice[aria-label="' + lesson.words.find(w => w.en === target).zh + '"]');
+    await mount(play);
+    await choose(book.textbookId);
+    expect(state.confirmed).toBe(false);
+    expect(find('.book-modes button:last-child').disabled).toBe(true);
+    expect(all('.book-row:enabled')).toHaveLength(1);
+    await click(find('.book-unit.current button'));
+    expect(find('.scene-practice')).toBeTruthy();
+    await click(find('.scene-practice .book-action'));
+    for (const word of lesson.words) {
+      expect(spoken()).toBe(word.en);
+      await click(find('.book-stage .book-action'));
+    }
+    const missed = spoken();
+    await click(all('.book-choice').find(e => e !== byVoice(missed)));
+    expect(spoken()).toBe(missed);
+    expect(find('.book-feedback').textContent).toMatch(/再听/);
+    for (let i = 0; i < lesson.words.length - 1; i++) await click(byVoice(spoken()));
+    for (let i = 0; i < lesson.words.length; i++) {
+      const label = find('.book-model [aria-label]').getAttribute('aria-label');
+      const correct = lesson.words.find(w => w.zh === label).en;
+      expect(find('.book-action:disabled')).toBeTruthy();
+      for (const choice of all('.book-choice')) {
+        await click(choice);
+        if (spoken() === correct) break;
+      }
+      expect(spoken()).toBe(correct);
+      await click(find('.book-stage .book-action'));
+    }
+    expect(spoken()).toBe(lesson.patterns[0]);
+    await click(byVoice(lesson.focus));
+    expect(activeBook(state).completed).toBe(1);
+    expect(reviewTargets(activeBook(state), 0)).toEqual([missed]);
+    for (const [text, options] of play.mock.calls) {
+      if (options?.lang !== 'zh-CN') expect([...lesson.targets, ...lesson.patterns, ...lesson.opening.lines.map(line => line.en)]).toContain(text);
+    }
+    await click(find('.book-modes button:last-child'));
+    expect(all('.book-row')).toHaveLength(1);
+    await click(find('.book-retry'));
+    expect(spoken()).toBe(missed);
+    await click(find('.book-exit'));
+    await choose(library[1].textbookId);
+    expect(activeBook(state).completed).toBe(0);
+    await choose(book.textbookId);
+    expect(activeBook(state).completed).toBe(1);
+    expect(find('.book-retry')).toBeTruthy();
+  });
+
+  it('stops a pending dialogue when moving on to a word or leaving the lesson', async () => {
+    let resolveVoice;
+    const play = vi.fn(() => new Promise(resolve => { resolveVoice = resolve; }));
+    await mount(play);
+    await choose(library[0].textbookId);
+    await click(find('.book-feature .book-action'));
+    const finishLine = resolveVoice;
+    expect(play.mock.calls[0][0]).toBe('Hello! My name is Pip.');
+    await click(find('.scene-practice .book-action'));
+    await act(async () => finishLine({ played: true }));
+    expect(play.mock.calls.map(c => c[0])).toEqual(['Hello! My name is Pip.', 'ear']);
+    await click(find('.book-exit'));
+    await click(find('.book-feature .book-action'));
+    await click(find('.book-exit'));
+    await act(async () => resolveVoice({ played: true }));
+    expect(play).toHaveBeenCalledTimes(3);
+    expect(activeBook(state).completed).toBe(0);
+  });
+
+  it('uses pictures without speech and keeps all external resources in the parent area', async () => {
+    await mount(async () => ({ played: false, fallback: true }));
+    await choose(library[2].textbookId);
+    expect(all('.book-info a').length).toBeGreaterThanOrEqual(2);
+    expect(all('.book-info a').every(a => a.rel.includes('noreferrer'))).toBe(true);
+    await click(find('.book-unit.current button'));
+    expect(find('.scene-practice')).toBeTruthy();
+    await click(find('.scene-practice .book-action'));
+    for (let i = 0; i < 3; i++) await click(find('.book-stage .book-action'));
+    expect(find('.book-stage').textContent).toContain('看图配对');
+    expect(find('.book-page a')).toBeNull();
+    expect(find('.book-model img')).toBeTruthy();
+    await click(find('.book-exit'));
+    expect(activeBook(state).completed).toBe(0);
+  });
+});

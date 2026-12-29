@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { demoCurriculum, getLessonQuestions } from './content/demoCurriculum.js';
 import App from './App.jsx';
+import { defaultVolumeId, initialCourse, chooseCourse } from './content/curriculum/library.js';
 import { createPet } from './game/petSystem.js';
 import { loadGame, resetGameStorage, saveGame } from './persistence/storage.js';
 
@@ -45,7 +46,45 @@ describe('game entry and lesson loop', () => {
     container.remove();
   });
 
+  async function usePreschool() {
+    await act(async () => { root.unmount(); });
+    await saveGame({ textbook: chooseCourse(initialCourse(), 'preschool') });
+    root = createRoot(container);
+    await act(async () => { root.render(<App />); });
+    await waitForElement(container, '.welcome-screen');
+  }
+
+  it('opens real textbook content without a pet, parent data or an uploaded book', async () => {
+    await click(container.querySelector('.welcome-books'));
+    expect(container.querySelector('.book-switch select').value).toBe(defaultVolumeId);
+    expect(container.querySelector('.book-feature').textContent).toContain('Unit 1 · Making friends');
+    expect(container.querySelector('.book-opening').textContent).toContain('Nice to meet you!');
+    expect(container.querySelectorAll('.book-switch option')).toHaveLength(8);
+    expect(container.querySelectorAll('.book-unit .book-row:enabled')).toHaveLength(1);
+    await click(container.querySelector('.book-feature .book-action'));
+    expect(container.querySelector('.book-stage').textContent).toContain('Hello! My name is Pip.');
+    await click(container.querySelector('.scene-practice .book-action'));
+    expect(container.querySelector('.book-stage').textContent).toContain('ear');
+    expect(container.textContent).not.toContain('我的小教室');
+  });
+
+  it('routes the first invitation and the collection to the same new textbook', async () => {
+    await click(buttonWithText(container, '开始玩'));
+    await click(buttonWithText(container, '和它一起开始'));
+    await click(container.querySelector('.dialogue-options button'));
+    expect(container.querySelector('.book-feature').textContent).toContain('Making friends');
+    const select = container.querySelector('.book-switch select');
+    await act(async () => { select.selectedIndex = 6; select.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(container.querySelector('.book-feature').textContent).toContain('Letters in Our Life');
+    await click(buttonWithText(container, '本册词卡'));
+    expect(container.querySelector('.card-unit').textContent).toContain('Letters in Our Life');
+    expect(container.querySelectorAll('.course-cards button')).toHaveLength(3);
+    expect(container.textContent).not.toContain('我的小教室');
+    expect(container.textContent).not.toContain('Colour a Keyboard');
+  });
+
   it('lets a child adopt a pet, learn, retry a gentle hint, earn coins, and restore the save', async () => {
+    await usePreschool();
     await click(buttonWithText(container, '开始玩'));
     await click(buttonWithText(container, 'Puppy'));
     await click(buttonWithText(container, '和它一起开始'));
@@ -102,6 +141,7 @@ describe('game entry and lesson loop', () => {
   });
 
   it('restores the current teaching word after a reload without counting a new session', async () => {
+    await usePreschool();
     await click(buttonWithText(container, '开始玩'));
     await click(buttonWithText(container, 'Puppy'));
     await click(buttonWithText(container, '和它一起开始'));

@@ -1,6 +1,7 @@
-import { textbookCandidates, vocabulary } from '../demoCurriculum.js';
+import { publicBook, series } from './library.js';
+import { vocabulary } from '../demoCurriculum.js';
 
-export const candidates = [...textbookCandidates,
+export const candidates = [...series,
   { id: 'other', name: '其他学校教材' },
   { id: 'family_cambridge', name: 'Cambridge Little Steps Second Edition · 仅家庭主教材' },
 ];
@@ -67,6 +68,7 @@ export function prepareBook(input, candidateId) {
         completion: '逐项听辨正确', needs_parent_verification: true };
       for (const key of ['goal','listeningTask','interactionTask','petTask']) lesson[key] = label(item[key], key);
       for (const key of ['patterns','phonics','activities','reviewTags']) lesson[key] = list(item[key], key);
+      check(lesson.patterns.length <= 1 && lesson.phonics.length <= 1, '每节最多一个句型和一个语音目标');
       check(Array.isArray(item.words) && item.words.length <= 5, '每次最多五个新词，较长课次请按顺序拆分');
       lesson.words = item.words.map(word => {
         const en = label(word.en, '词汇');
@@ -85,7 +87,7 @@ export function prepareBook(input, candidateId) {
   return { candidateId, textbookId, metadata, lessons, extensions, needs_parent_verification: true };
 }
 export function activeBook(state) {
-  return state?.books?.find(book => book.textbookId === state.activeId && book.needs_parent_verification === false);
+  return publicBook(state) || state?.books?.find(book => book.textbookId === state.activeId && book.needs_parent_verification === false);
 }
 export function confirmBook(state, draft) {
   const books = state.books || [];
@@ -98,20 +100,22 @@ export function confirmBook(state, draft) {
     mode: 'school', draft: null, confirmed: true, selectedCandidateId: book.candidateId };
 }
 export function allowed(book, index, review) {
-  return book?.needs_parent_verification === false && Boolean(book.lessons[index]) && index >= 0 && (review ? index < book.completed : index === book.completed && index <= book.location);
+  return Number.isInteger(index) && book?.needs_parent_verification === false && Boolean(book.lessons[index]) && index >= 0 && (review ? index < book.completed : index === book.completed && index <= book.location);
 }
 
 // Older saves only identify the lesson. Keep full-lesson review available for those.
 export function reviewTargets(book, index) {
   if (!allowed(book, index, true)) return [];
-  const missed = book.missedTargets?.[index] || [];
+  const missed = book.missedTargets?.[index];
+  if (!Array.isArray(missed)) return [];
   return book.lessons[index].targets.filter(target => missed.includes(target));
 }
 
 export function recordMiss(book, index, target) {
   if (!allowed(book, index, false) && !allowed(book, index, true)) return book;
   if (!book.lessons[index].targets.includes(target)) return book;
-  const previous = book.missedTargets?.[index] || [];
+  const saved = book.missedTargets?.[index];
+  const previous = Array.isArray(saved) ? saved : [];
   return {
     ...book,
     mistakes: [...new Set([...book.mistakes, index])],

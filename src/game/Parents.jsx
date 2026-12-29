@@ -1,6 +1,7 @@
-import { BookSettings } from './Books.jsx';
+import { BookSettings } from './BookSettings.jsx';
+import { activeBook, reviewTargets } from '../content/curriculum/books.js';
 import { useEffect } from 'react';
-import { demoCurriculum, textbookCandidates } from '../content/demoCurriculum.js';
+import { demoCurriculum } from '../content/demoCurriculum.js';
 import './parents.css';
 
 const DIFFICULTIES = [
@@ -47,7 +48,11 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
   const completedLessons = Array.isArray(progress.completedLessonIds) ? progress.completedLessonIds : [];
   const mistakes = Array.isArray(progress.mistakes) ? progress.mistakes : [];
   const skills = progress.skillPerformance && typeof progress.skillPerformance === 'object' ? progress.skillPerformance : {};
-  const selected = textbookCandidates.find((item) => item.id === snapshot?.textbook?.selectedCandidateId);
+  const book = ['extension', 'preschool'].includes(snapshot?.textbook?.mode) ? null : activeBook(snapshot?.textbook);
+  const learned = book?.lessons.slice(0, book.completed) || [];
+  const toReview = learned.flatMap((lesson, i) => reviewTargets(book, i));
+  const courseCount = book ? book.lessons.length : demoCurriculum.lessons.length;
+  const completedCount = book ? book.completed : completedLessons.length;
   const difficulty = ['beginner', 'normal', 'advanced'].includes(settings.difficulty) ? settings.difficulty : 'normal';
   const maxSeconds = Math.max(dailyMinutes * 60, ...days.map((day) => day.seconds), 1);
   const setSetting = (key, value) => onSetting?.(key, value);
@@ -58,13 +63,24 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
 
     <section className="parent-overview" aria-label="学习概况">
       <article className="parent-overview-card parent-overview-time"><span>今天一起学习</span><strong>{minutesLabel(today.seconds)}</strong><small>目标 {dailyMinutes} 分钟</small></article>
-      <article className="parent-overview-card"><span>完成演示小课</span><strong>{completedLessons.length}<small> / {demoCurriculum.lessons.length}</small></strong><div className="parent-progress-track"><i style={{ width: Math.min(100, completedLessons.length / Math.max(1, demoCurriculum.lessons.length) * 100) + '%' }} /></div></article>
-      <article className="parent-overview-card"><span>正在练习</span><strong>{Number(summary.practicing) || 0}<small> 个词</small></strong></article>
-      <article className="parent-overview-card"><span>已掌握</span><strong>{Number(summary.mastered) || 0}<small> 个词</small></strong></article>
-      <article className="parent-overview-card"><span>等着复习</span><strong>{Number(summary.due) || 0}<small> 个词</small></strong></article>
+      <article className="parent-overview-card"><span>{book ? '本册已完成' : '已完成学前课'}</span><strong>{completedCount}<small> / {courseCount}</small></strong><div className="parent-progress-track"><i style={{ width: Math.min(100, completedCount / courseCount * 100) + '%' }} /></div></article>
+      {book ? <>
+        <article className="parent-overview-card"><span>本册已学卡片</span><strong>{new Set(learned.flatMap(lesson => lesson.targets)).size}<small> 张</small></strong></article>
+        <article className="parent-overview-card"><span>学完的单元</span><strong>{new Set(learned.map(l => l.unitId).filter(id => !['W','R'].includes(id) && !book.lessons.slice(book.completed).some(l => l.unitId === id))).size}<small> 个</small></strong></article>
+        <article className="parent-overview-card"><span>本册待复习</span><strong>{toReview.length}<small> 项</small></strong></article>
+      </> : <>
+        <article className="parent-overview-card"><span>正在练习</span><strong>{Number(summary.practicing) || 0}<small> 个词</small></strong></article>
+        <article className="parent-overview-card"><span>已掌握</span><strong>{Number(summary.mastered) || 0}<small> 个词</small></strong></article>
+        <article className="parent-overview-card"><span>等着复习</span><strong>{Number(summary.due) || 0}<small> 个词</small></strong></article>
+      </>}
     </section>
 
     <div className="parent-main-grid">
+      <section className="parent-card parent-textbook-card">
+        <div className="parent-card-heading"><span className="parent-heading-icon">▤</span><div><h2>教材与课程</h2><p>选好即保存，无需上传课本。回到宠物屋点「学习」开始。</p></div></div>
+        <BookSettings state={snapshot?.textbook} save={onTextbook} completed={completedLessons} />
+      </section>
+
       <section className="parent-card parent-time-card">
         <div className="parent-card-heading"><span className="parent-heading-icon">☀</span><div><h2>这一周的陪伴时间</h2><p>只统计游戏在前台时的学习与互动分钟数。</p></div></div>
         <div className="parent-week-chart" role="img" aria-label={'过去七天每天学习时长，今天 ' + minutesLabel(today.seconds)}>{days.map((day) => <div className="parent-day-column" key={day.key}><span className="parent-day-value">{day.seconds ? minutesLabel(day.seconds) : '—'}</span><div className="parent-bar-track"><i className={day.key === today.key ? 'today' : ''} style={{ height: Math.max(day.seconds > 0 ? 8 : 3, Math.min(100, day.seconds / maxSeconds * 100)) + '%' }} /></div><span className="parent-day-label">{day.label}</span></div>)}</div>
@@ -92,17 +108,8 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
         </section>
       </section>
 
-      <section className="parent-card parent-textbook-card">
-        <div className="parent-card-heading"><span className="parent-heading-icon">▤</span><div><h2>学校课本与课程顺序</h2><p>先核对手边课本，再建立正式同步课程。</p></div></div>
-        {!snapshot?.textbook?.activeId && <div className="parent-book-status"><span className="parent-pending-badge">尚未核验</span><div><strong>{selected ? selected.name : '还没有确认学校课本'}</strong><p>{selected ? selected.publisher + ' · 仅作为候选，版本、ISBN 和目录仍未核验。' : '当前课程是原创启蒙演示内容，不能当作孩子学校的同步课程。'}</p></div></div>}
-        <BookSettings state={snapshot?.textbook} save={onTextbook} />
-        <div className="parent-book-checklist"><strong>建立学校课程前需要</strong><ul><li>课本封面与完整教材名称</li><li>版权页上的出版社、版次和 ISBN</li><li>目录页，以及单元课次对应页</li></ul></div>
-        <div className="parent-source-fields"><span>正式课程来源定位</span><code>textbookId · bookLevel · unitId · lessonId · sourcePage</code><small>核验前来源为空，候选教材不会被标为正式课程。</small></div>
-        <div className="parent-demo-order"><div><strong>当前可体验的演示内容</strong><span>不计作学校教材进度</span></div>{demoCurriculum.lessons.map((item, index) => <div className="parent-demo-lesson" key={item.id}><i>{String(index + 1).padStart(2, '0')}</i><strong>{item.titleZh}</strong><span>{completedLessons.includes(item.id) ? '演示已体验' : '演示内容'}</span></div>)}</div>
-      </section>
-
       <section className="parent-card parent-mistakes-card">
-        <div className="parent-card-heading"><span className="parent-heading-icon">↻</span><div><h2>错题与练习记录</h2><p>最近答错的题目可以在游戏里温和重练。</p></div></div>
+        <div className="parent-card-heading"><span className="parent-heading-icon">↻</span><div><h2>学前与拓展练习记录</h2><p>最近答错的题目可以在游戏里温和重练。</p></div></div>
         <div className="parent-skill-list">{Object.entries(skills).length ? Object.entries(skills).map(([type, result]) => <div key={type}><span>{QUESTION_LABELS[type] || type}</span><strong>{Number(result?.correct) || 0} 对 · {Number(result?.incorrect) || 0} 次再试</strong></div>) : <p className="parent-empty-state">完成几道小游戏后，这里会出现练习记录。</p>}</div>
         <div className="parent-mistake-list">{[...mistakes].slice(-6).reverse().map((mistake, index) => <article key={(mistake.questionId || 'mistake') + '-' + (mistake.wrongAt || index)}><div><strong>{mistake.prompt || mistake.questionId || '练习题'}</strong><small>{QUESTION_LABELS[mistake.type] || mistake.type || '练习'}{mistake.wrongAt ? ' · ' + new Date(mistake.wrongAt).toLocaleDateString('zh-CN') : ''}</small></div><span>选了 {mistake.selectedAnswer || '未记录'} · 目标 {mistake.expectedAnswer || '—'}</span><b className={mistake.resolved ? 'resolved' : ''}>{mistake.resolved ? '已复习' : (Number(mistake.attemptCount) || 1) + ' 次再试'}</b></article>)}{!mistakes.length && <p className="parent-empty-state">还没有错题记录。答错时会保存复习线索，不扣金币。</p>}</div>
       </section>
@@ -115,9 +122,16 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
         <div className="parent-data-actions"><button type="button" onClick={onExport}>导出存档 JSON <span>↓</span></button></div>
       </section>
       <section className="parent-card parent-resources-card">
-        <div className="parent-card-heading"><span className="parent-heading-icon">✧</span><div><h2>课程与资源说明</h2><p>当前内容等待真实教材信息再做映射。</p></div></div>
-        <p>英语练习为原创演示内容。家长确认书名、版本和目录后，才能依教材顺序建立正式课程。</p><p>英语发音使用浏览器语音服务。麦克风默认关闭，课程中的麦克风只在本机短暂检测声音强度，孩子无需启用也能完成课程。</p>
-        <div className="parent-resource-links"><a href="https://supersimple.com/" target="_blank" rel="noreferrer">Super Simple Songs 官方资源 ↗</a><a href="https://learnenglishkids.britishcouncil.org/" target="_blank" rel="noreferrer">British Council LearnEnglish Kids ↗</a></div>
+        <div className="parent-card-heading"><span className="parent-heading-icon">✧</span><div><h2>拓展资源 · 家长外链</h2><p>在新标签页打开，仅供家长选用。</p></div></div>
+        <p>课程由游戏原创，发音使用浏览器语音。无需开启麦克风。儿歌和动作游戏可由家长带着玩，LearnEnglish Kids 适合 5–12 岁拓展。</p>
+        <div className="parent-resource-links">
+          <a href="https://supersimple.com/super-simple-songs/" target="_blank" rel="noreferrer">Super Simple Songs · 儿歌 ↗</a>
+          <a href="https://supersimple.com/content-topic/games/" target="_blank" rel="noreferrer">Super Simple · 游戏 ↗</a>
+          <a href="https://learnenglishkids.britishcouncil.org/" target="_blank" rel="noreferrer">British Council · LearnEnglish Kids ↗</a>
+          <a href="https://www.britishcouncil.cn/english/online" target="_blank" rel="noreferrer">英国文化教育协会 · 中文资源导航 ↗</a>
+          <a href="https://www.cambridge.es/en/catalogue/pre-primary/courses/littlesteps2" target="_blank" rel="noreferrer">Cambridge Little Steps · 学前参考 ↗</a>
+          <a href="https://www.cambridge.es/en/catalogue/pre-primary/courses/littlesteps2/digital" target="_blank" rel="noreferrer">Cambridge One · 数字资源说明 ↗</a>
+        </div>
       </section>
     </div>
   </div>;

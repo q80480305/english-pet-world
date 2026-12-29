@@ -1,153 +1,231 @@
-import React, { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
-import { candidates, fields, template, activeBook, prepareBook, confirmBook, allowed, reviewTargets, recordMiss, finishReview } from '../content/curriculum/books.js';
+import { activeBook, allowed, recordMiss, reviewTargets } from '../content/curriculum/books.js';
+import { Art } from './BookArt.jsx';
+import { bookModeName, chooseCourse, courseTitle, library, saveBook, series } from '../content/curriculum/library.js';
+import { completePractice, createPractice } from './bookPractice.js';
 import './books.css';
 
-function Directory({ book, onPosition }) {
-  return <div className="book-list"><h3>教材课程目录 · {book.metadata.bookLevel}</h3>
-    {book.lessons.map((lesson, index) => <details key={index}>
-      <summary>{index === book.location && '当前位置 · '}{lesson.unitTitle} · {lesson.title} · 第 {lesson.sourcePage} 页 · {index < book.completed ? '已学 · 可复习' : '未学'}</summary>
-      <p>{lesson.unitId} / {lesson.lessonId} · {lesson.goal}</p>
-      <p>词汇 {lesson.words.map(w => w.en + ' ' + w.zh).join('、')}　句型 {lesson.patterns.join('、')}　语音 {lesson.phonics.join('、')}</p>
-      <p>{[lesson.listeningTask, lesson.interactionTask, lesson.petTask, ...lesson.activities, ...lesson.reviewTags].join(' · ')}</p>
-      {onPosition && <button onClick={() => onPosition(index)}>学校学到这里</button>}
-    </details>)}
-    {book.extensions.length > 0 && <p>已移出主线的拓展内容　{book.extensions.map(x => x.prompt).join('、')}</p>}
-  </div>;
-}
-function SourceNotes({ state, save }) {
-  const id = state.selectedCandidateId;
-  const notes = state.sourceNotes?.[id] || {};
-  const data = { ...template, ...notes };
-  function update(key, value) {
-    const record = { ...notes, [key]: value, needs_parent_verification: true };
-    save({ ...state, sourceNotes: { ...state.sourceNotes, [id]: record } });
-  }
-  return <details className="source-notes">
-    <summary>手机记录课本资料 · 待核验</summary>
-    <p>对照封面、版权页和目录填写。资料自动保存在本机，填好后下载带资料的模板补充课次。</p>
-    {Object.entries(fields).map(([key, title]) => <label key={key}>{title}
-      <input type="text" value={notes[key] || ''} maxLength={160} onChange={e => update(key, e.target.value)} />
-    </label>)}
-    <p>填写完整目录后，逐项核实，再将文件中的 needs_parent_verification 改为 false 并导入。</p>
-    <a download="textbook-draft.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(data, null, 2))}>下载带资料的模板</a>
-  </details>;
+function DialoguePreview({ scene, play, hints, active }) {
+  return <section className="book-opening">
+    <strong>听对话 · {scene.title}</strong>
+    {scene.lines.map((line, i) => <button key={i} className={active === i ? 'is-playing' : ''}
+      onClick={() => play(line.en)}>
+      <img src={assetUrl(i % 2 ? 'pet.cat.happy' : 'pet.puppy.happy')} alt={i % 2 ? '可可' : '皮皮'} />
+      <span><b lang="en">{line.en}</b>{hints && <small>{line.zh}</small>}</span>
+      <img src={assetUrl('icon.speaker')} alt="听一听" />
+    </button>)}
+  </section>;
 }
 
-export function BookSettings({ state = {}, save }) {
-  const book = activeBook(state);
-  const [error, setError] = useState('');
-  const [verified, setVerified] = useState(false);
-  const draft = state.draft;
-  function attempt(action) {
-    try { action(); setError(''); setVerified(false); } catch (e) { setError(e.message); }
-  }
-  return <div className="books">
-    <label>学习模式<select value={state.mode || 'school'} onChange={e => save({ ...state, mode: e.target.value })}>
-      <option value="school">{book?.candidateId === 'family_cambridge' ? '家庭主教材' : '学校同步'}{!book && ' · 待核验'}</option>
-      <option value="review">教材复习</option><option value="preschool">学前听说预备</option><option value="extension">宠物拓展</option>
-    </select></label>
-    {book && <><label>已确认的教材与册别<select value={book.textbookId} onChange={e => save({ ...state, activeId: e.target.value })}>
-      {state.books.map(b => <option key={b.textbookId} value={b.textbookId}>{b.metadata.title} · {b.metadata.publisher} · {b.metadata.grade} · {b.metadata.bookLevel} · {b.metadata.edition} · {b.metadata.isbn}</option>)}
-    </select></label><p>已学 {book.completed} / {book.lessons.length} 课 · 学校位置限定新课范围，游戏从第一节未完成课开始。</p>
-    <Directory book={book} onPosition={location => save({ ...state, books: state.books.map(b => b === book ? { ...b, location } : b) })} /></>}
-    <details open={!book}><summary>选择与导入教材</summary>
-      <label>候选档案<select disabled={Boolean(draft)} value={state.selectedCandidateId || ''} onChange={e => attempt(() => save({ ...state, selectedCandidateId: e.target.value, draft: null }))}>
-        <option value="">请按封面选择</option>{candidates.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
-      </select></label>
-      {state.selectedCandidateId && <SourceNotes state={state} save={save} />}
-      <p>按实物顺序填写，一册一个 JSON。只记录教学目标和页码。每课建议 3–5 个新词。未确认时可先体验学前预备。</p>
-      <a download="textbook.json" href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(template, null, 2))}>下载空白教材模板</a>
-      <label>导入本机 JSON<input type="file" accept=".json" disabled={!state.selectedCandidateId || Boolean(draft)} onChange={async e => {
-        setVerified(false);
-        const file = e.target.files[0]; e.target.value = '';
-        if (!file) return;
-        try {
-          const input = JSON.parse(await file.text());
-          attempt(() => save({ ...state, draft: prepareBook(input, state.selectedCandidateId) }));
-        } catch { setError('请检查文件是否为有效 JSON'); }
-      }} /></label>
-      {draft && <div key={draft.textbookId}><p>确认或移除本次草稿后，可继续导入其他教材。</p><h3>待核验 · {candidates.find(c => c.id === draft.candidateId)?.name}</h3>
-        {Object.entries(fields).map(([key, title]) => <p key={key}>{title}　{draft.metadata[key]}</p>)}
-        <Directory book={draft} />
-        <label><input type="checkbox" checked={verified} onChange={e => setVerified(e.target.checked)} />我已交叉核对封面、版权页、完整目录和各课页码、顺序及知识点，确认用于{draft.candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步'}</label>
-        <button disabled={!verified} onClick={() => attempt(() => save(confirmBook(state, draft)))}>确认并启用本册</button>
-        <button onClick={() => attempt(() => save({ ...state, draft: null }))}>移除草稿</button></div>}
-      {error && <p role="alert">{error}</p>}
-    </details>
-    <details><summary>拓展资源 · 家长外链</summary>
-      <a href="https://supersimple.com/super-simple-songs/" target="_blank" rel="noreferrer">Super Simple Songs 儿歌动作</a>
-      <a href="https://supersimple.com/games/" target="_blank" rel="noreferrer">Super Simple Games 游戏</a>
-      <a href="https://learnenglishkids.britishcouncil.org/" target="_blank" rel="noreferrer">British Council · 5–12 岁拓展</a>
-      <a href="https://www.cambridgeone.org/" target="_blank" rel="noreferrer">Cambridge One 家庭资源</a>
-    </details>
+function CourseMap({ book, review, start, message, onEndReview, state, save, play, onBooks, guest, hints }) {
+  const next = book.lessons[book.completed];
+  const limited = next && book.completed > book.location;
+  return <div className="page book-page">
+    <div className="book-map">
+      <header className="book-header">
+        <div><small>{review ? '教材复习' : bookModeName(book)} · {book.metadata.bookLevel}</small>
+          <h1>{book.metadata.title}</h1></div>
+        <strong>{book.completed} / {book.lessons.length} 课</strong>
+      </header>
+      {!review && <div className="book-switch">
+        <label>切换教材
+          <select value={book.textbookId} onChange={e => save(chooseCourse(state, e.target.value))}>
+            {!book.metadata.sources && <option value={book.textbookId}>{book.metadata.title}</option>}
+            {series.map(item => <optgroup key={item.id} label={item.name + ' · ' + item.editor}>
+              {library.filter(volume => volume.candidateId === item.id).map(volume =>
+                <option key={volume.textbookId} value={volume.textbookId}>{item.name} · {volume.metadata.bookLevel}</option>)}
+            </optgroup>)}
+          </select>
+        </label>
+        {!guest && <button onClick={() => onBooks('collection')}>本册词卡</button>}
+      </div>}
+      {message && <div role="status" className="book-success">{message}</div>}
+      {onEndReview && <button className="book-action" onClick={onEndReview}>回到本册目录</button>}
+      {review && !book.completed && <p>学完第一课后，就可以在这里复习。</p>}
+      {!review && limited && <p>已经学到家长设置的位置啦。可以选一课再玩一次。</p>}
+      {!review && !next && <p>本册全部完成啦，可以和小伙伴一起复习。</p>}
+      {!review && next && !limited && <section className="book-feature">
+        <small>第 {book.completed + 1} 课 {next.section && ' · ' + next.section}</small>
+        <h2>{courseTitle(next)}</h2>
+        {next.opening && <DialoguePreview key={next.lessonId} scene={next.opening} play={play} hints={hints} />}
+        <button className="book-action" onClick={() => start(book.completed)}>{book.completed ? '继续学习' : '开始第一课'} →</button>
+        <p>词卡练习 · {next.title}</p>
+        <div className="course-cards">
+          {next.words.map(word => <button key={word.en} onClick={() => play(word.en)} aria-label={'听 ' + word.en}>
+            <Art word={word} /><strong lang="en">{word.en}</strong><span>{word.zh}</span>
+          </button>)}
+        </div>
+        {next.patterns[0] && <button className="book-repeat" onClick={() => play(next.patterns[0])}>🔊 {next.patterns[0]}</button>}
+      </section>}
+      <h2 className="book-toc-heading">{review ? '已学课程' : '本册目录'}</h2>
+      {book.lessons.map((lesson, i) => {
+        const done = i < book.completed;
+        if (review && !done) return null;
+        const missed = reviewTargets(book, i);
+        const unlocked = allowed(book, i, done);
+        return <section key={i} className={'book-unit ' + (done ? 'done' : unlocked ? 'current' : 'locked')}>
+          <button className="book-row" disabled={!unlocked} onClick={() => start(i, done)}>
+            <span className="book-number">{done ? '✓' : i + 1}</span>
+            <span className="book-row-copy"><small>{courseTitle(lesson)} {lesson.section}</small>
+              <strong>{lesson.opening?.title || lesson.title}</strong></span>
+            <span className="book-row-action">{done ? '整课复习' : unlocked ? '开始 →' : '未解锁'}</span>
+          </button>
+          {missed.length > 0 && <button className="book-retry" onClick={() => start(i, true, true)}>错题复习 · {missed.length} 项 →</button>}
+        </section>;
+      })}
+    </div>
   </div>;
 }
 
-export function BookPlayer({ state, save, play, onExtension }) {
+const instructions = {
+  teach: '听一听，跟着说',
+  listen: '听声音，选图片',
+  match: '看图片，听一听哪个声音配得上',
+  pet: '听小伙伴说一句话，帮它找图卡',
+};
+
+export function BookPlayer({ state, save, play, onExtension, settings = {}, pet, onStop, reviewOnly, onEndReview }) {
   const book = activeBook(state);
   const [session, setSession] = useState(null);
+  const [lineIndex, setLineIndex] = useState(-1);
   const [message, setMessage] = useState('');
-  const review = state.mode === 'review';
-  if (state.mode === 'extension') return <div className="page books"><h2>宠物拓展</h2><p>照护、商店和词卡独立练习，单独记录。</p>{[['home','宠物照护'],['shop','商店'],['collection','词卡']].map(([id,title]) => <button key={id} onClick={() => onExtension(id)}>{title}</button>)}</div>;
-  if (!book) return <div className="page books">请家长先确认教材。</div>;
-  function change(patch) {
-    save({ ...state, books: state.books.map(b => b === book ? { ...b, ...patch } : b) });
+  const [selected, setSelected] = useState('');
+  const [fallback, setFallback] = useState(false);
+  const [pictureHint, setPictureHint] = useState(false);
+  const voice = useRef(0);
+  const review = state.mode === 'review' || reviewOnly;
+  const visual = settings.muted || fallback || pictureHint;
+  useEffect(() => () => { voice.current++; onStop?.(); }, [onStop]);
+  useEffect(() => {
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [session?.index, session?.opening, book?.textbookId]);
+  if (state.mode === 'extension') return <div className="page book-page"><div className="book-map">
+    <header className="book-header"><h1>宠物拓展</h1></header>
+    <p>照护、商店和词卡可以自由练习，不影响教材进度。</p>
+    {[['home','宠物照护'],['shop','商店'],['collection','词卡']].map(([id,title]) =>
+      <button className="book-action" key={id} onClick={() => onExtension(id)}>{title} →</button>)}
+  </div></div>;
+  if (!book) return null;
+
+  async function speak(text) {
+    const id = ++voice.current;
+    const result = await play(text);
+    if (voice.current === id && result?.fallback) setFallback(true);
+  }
+  async function readDialogue(scene, only) {
+    const id = ++voice.current;
+    for (const [i, line] of scene.lines.entries()) {
+      if (only !== undefined && only !== line.en) continue;
+      setLineIndex(i);
+      const result = await play(line.en);
+      if (voice.current !== id) return;
+      if (result?.fallback) setFallback(true);
+      if (!result?.played) break;
+    }
+    setLineIndex(-1);
+  }
+
+  function show(next) {
+    setLineIndex(-1);
+    setMessage('');
+    setPictureHint(false);
+    setSelected('');
+    setSession(next);
+    const round = next?.rounds[next.step];
+    if (round && round.type !== 'match') speak(round.prompt);
+    else {
+      voice.current++;
+      onStop?.();
+      if (round && settings.chineseHints !== false && next.rounds[next.step - 1]?.type !== 'match') {
+        play('点一点喇叭，选出图片的声音。', { lang: 'zh-CN' });
+      }
+    }
   }
   function start(index, retry = false, mistakesOnly = false) {
-    if (!allowed(book, index, retry)) return;
-    const lesson = book.lessons[index];
-    const targets = mistakesOnly ? reviewTargets(book, index) : lesson.targets;
-    if (!targets.length) return;
-    setSession({ index, retry, step: 0, quiz: false, targets, missedAgain: [] });
-    setMessage(''); play(targets[0]);
+    const next = createPractice(book, index, retry, mistakesOnly);
+    if (!next) return;
+    const opening = book.lessons[index].opening;
+    if (!opening || mistakesOnly) return show(next);
+    setMessage('');
+    setSession({ ...next, opening: true });
+    readDialogue(opening);
   }
-  if (!session) return <div className="page books"><h2>{review ? '教材复习' : book.candidateId === 'family_cambridge' ? '家庭启蒙' : '学校同步'} · {book.metadata.title}</h2>
-    <p>{book.metadata.bookLevel} · 已完成 {book.completed} / {book.lessons.length} 课</p><strong>{message}</strong>
-    {review && !book.completed && <p>学完第一课后，就可以在这里复习。</p>}
-    {book.lessons.map((lesson, i) => {
-      const done = i < book.completed;
-      if (review && !done) return null;
-      const missed = reviewTargets(book, i);
-      const unlocked = allowed(book, i, done);
-      const action = done ? '整课复习' : unlocked ? '开始' : '未解锁';
-      return <section key={i}>
-        <button disabled={!unlocked} onClick={() => start(i, done)}>
-          {lesson.unitTitle} · {lesson.title} · {action}
-        </button>
-        {missed.length > 0 && <button onClick={() => start(i, true, true)}>错题复习 · {missed.length} 项</button>}
-      </section>;
-    })}</div>;
-  const { index, retry, step, quiz, targets } = session;
+  if (!session) return <CourseMap hints={settings.chineseHints !== false} state={state} save={next => { setMessage(''); onStop?.(); save(next); }} play={play} guest={!pet} onBooks={onExtension} onEndReview={reviewOnly && state.mode !== 'review' ? onEndReview : undefined} book={book} review={review} start={start} message={message} />;
+  const { index, retry, step, rounds } = session;
+  const { type, target, card, prompt, choices } = rounds[step];
   const lesson = book.lessons[index];
-  const target = targets[step];
-  const choices = [...new Set(lesson.targets)].sort();
+  if (session.opening) return <div className="page book-page">
+    <section className="book-stage scene-practice">
+      <header>
+        <button className="book-exit" onClick={() => show(null)}>← 目录</button>
+        <strong>{courseTitle(lesson)} {lesson.section}</strong>
+      </header>
+      <DialoguePreview scene={lesson.opening} play={en => readDialogue(lesson.opening, en)}
+        hints={settings.chineseHints !== false} active={lineIndex} />
+      <small>{visual ? '可以看图，和小伙伴一起练习' : '点一句听一听，试着跟小伙伴说一说'}</small>
+      <button className="book-repeat" onClick={() => readDialogue(lesson.opening)}>
+        <img src={assetUrl('icon.speaker')} alt="" /> 再听对话
+      </button>
+      <button className="book-action" onClick={() => show({ ...session, opening: false })}>练习词卡 →</button>
+    </section>
+  </div>;
+  const match = type === 'match';
   function advance(answer) {
-    if (quiz && answer !== target) {
-      change(recordMiss(book, index, target));
+    if (type !== 'teach' && answer !== target) {
+      save(saveBook(state, recordMiss(book, index, target)));
       if (retry && !session.missedAgain.includes(target)) {
         setSession({ ...session, missedAgain: [...session.missedAgain, target] });
       }
-      setMessage('再听一次，慢慢来'); play(target); return;
+      setMessage('再听一次，慢慢来');
+      setSelected('');
+      speak(prompt);
+      return;
     }
-    setMessage('');
-    if (step + 1 < targets.length) {
-      setSession({ ...session, step: step + 1 }); play(targets[step + 1]);
-    } else if (!quiz) {
-      setSession({ ...session, step: 0, quiz: true }); play(targets[0]);
+    if (step + 1 < rounds.length) {
+      show({ ...session, step: step + 1 });
     } else {
-      if (!retry && allowed(book,index,false)) change({ completed: index + 1 });
-      if (retry) change(finishReview(book, index, targets, session.missedAgain));
-      setSession(null); setMessage(retry ? '复习完成' : '本课完成');
+      save(saveBook(state, completePractice(book, session)));
+      show(null);
+      setMessage(retry ? '复习完成！' : '本课完成！小伙伴学会啦。');
     }
   }
-  function card(text) {
-    const word = lesson.words.find(w => w.en === text);
-    return <>{word?.image && <img src={assetUrl(word.image)} alt={word.zh} />}{word?.zh || text}</>;
-  }
-  return <div className="page books"><h2>{retry ? '复习 · ' : ''}{lesson.title}</h2><p>第 {lesson.sourcePage} 页 · {step+1}/{targets.length}</p>
-    <button onClick={() => play(target)}>🔊 再听一次</button><strong>{message}</strong>
-    {quiz ? <><p>听一听，点出听到的内容</p>{choices.map(text => <button key={text} onClick={() => advance(text)}>{card(text)}</button>)}</> :
-      <><h2>{target}</h2>{card(target)}<p>跟着说，再教给小伙伴</p><button onClick={() => advance()}>下一步</button></>}
-    <button onClick={() => setSession(null)}>回到目录</button></div>;
+  const isTeaching = type === 'teach';
+  return <div className="page book-page">
+    <section className="book-stage">
+      <header>
+        <button className="book-exit" onClick={() => show(null)}>← 目录</button>
+        <div><small>{courseTitle(lesson)} {lesson.section}</small><strong>{retry ? '复习 · ' : ''}{lesson.title}</strong></div>
+        <small>{step + 1} / {rounds.length}</small>
+      </header>
+      <progress aria-label="本课进度" value={step + 1} max={rounds.length} />
+      {type === 'pet' && <img className="book-buddy" alt="小伙伴" src={assetUrl('pet.' + (pet?.species || 'puppy') + '.happy')} />}
+      <h2>{visual && !isTeaching ? '找出相同的图卡' : instructions[type]}</h2>
+      {visual && !isTeaching && <small>{settings.muted ? '静音中' : pictureHint ? '图片提示' : '暂时没有语音'} · 看图配对也可以完成</small>}
+      {(isTeaching || match || visual) && <div className="book-model"><Art word={card} />
+        {isTeaching && <><strong lang="en">{target}</strong>{settings.chineseHints !== false && <span>{card.zh}</span>}</>}
+      </div>}
+      {!match && <button className="book-repeat" onClick={() => speak(prompt)}>
+        <img src={assetUrl('icon.speaker')} alt="" /> 再听一次
+      </button>}
+      {type === 'pet' && <strong className="book-sentence" lang="en">{prompt}</strong>}
+      {isTeaching ? <button className="book-action" onClick={() => advance()}>{rounds[step+1].type === 'teach' ? '下一个词' : '开始挑战'} →</button> :
+        <div className="book-choices" key={step}>
+          {choices.map((word, i) => <button key={word.en} className="book-choice" aria-pressed={match ? selected === word.en : undefined}
+            aria-label={match && !visual ? '试听 ' + (i + 1) : word.zh}
+            onClick={() => {
+              if (!match) return advance(word.en);
+              setSelected(word.en);
+              setMessage('');
+              speak(word.en);
+            }}>
+            {match && !visual ? <><img src={assetUrl('icon.speaker')} alt="" /><span>{i+1}</span></> : <Art word={word} />}
+          </button>)}
+        </div>}
+      {match && <button className="book-action" disabled={!selected} onClick={() => advance(selected)}>✓ {visual ? '选这张图' : '选这个声音'}</button>}
+      {!visual && !isTeaching && <button className="book-hint" onClick={() => setPictureHint(true)}>💡 看图提示</button>}
+      {message && <div role="status" className="book-feedback">{message}</div>}
+    </section>
+  </div>;
 }
