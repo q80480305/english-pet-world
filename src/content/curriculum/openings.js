@@ -1,6 +1,6 @@
 // Short original listening scenes. Keys identify a unit and its activity within
 // that unit, so adding another unit cannot silently move a scene to a new topic.
-// These examples are optional. They are never used as scored prompts.
+// These examples introduce the scene. Scored exchanges live in conversations.js.
 export const openings = {
   pep: {
     upper: {

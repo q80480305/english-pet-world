@@ -14,13 +14,13 @@ describe('choosing and playing a public course', () => {
   const find = selector => host.querySelector(selector);
   const all = selector => [...host.querySelectorAll(selector)];
 
-  async function mount(play) {
+  async function mount(play, settings) {
     function Family() {
       const [selection, save] = useState({ mode: 'preschool', books: [] });
       state = selection;
       return <>
         <BookSettings state={selection} save={save} />
-        {selection.mode !== 'preschool' && <BookPlayer state={selection} play={play} save={save} />}
+        {selection.mode !== 'preschool' && <BookPlayer state={selection} play={play} save={save} settings={settings} />}
       </>;
     }
     host = document.createElement('div');
@@ -126,5 +126,64 @@ describe('choosing and playing a public course', () => {
     expect(find('.book-model img')).toBeTruthy();
     await click(find('.book-exit'));
     expect(activeBook(state).completed).toBe(0);
+  });
+
+  it('contrasts the actual mistake with its target, reads the explanation, and restores it in the parent record', async () => {
+    const play = vi.fn(async () => ({ played: true }));
+    await mount(play);
+    await choose(library[0].textbookId);
+    await click(find('.study-menu summary'));
+    await click(find('.study-start'));
+    for (let i = 0; i < 4; i++) await click(find('.book-stage .book-action'));
+    const words = library[0].lessons[0].words;
+    const correct = words.find(word => word.sentence === find('.book-sentence').textContent);
+    const other = words.find(word => word !== correct);
+    await click(find('.book-choice[aria-label="' + other.zh + '"]'));
+    expect(find('.study-right').textContent).toContain(correct.clue);
+    expect(find('.study-other').textContent).toContain(other.sentence);
+    expect(all('.book-choice')).toHaveLength(2);
+    play.mockClear();
+    await click(find('.study-explain .book-repeat'));
+    expect(play.mock.calls.map(call => call[0])).toEqual([
+      correct.en, correct.zh + '。' + correct.clue, other.en, other.zh + '。' + other.clue, correct.sentence, correct.translation,
+    ]);
+    expect(play.mock.calls[1][1]).toMatchObject({ lang: 'zh-CN' });
+    await click(find('.book-choice[aria-label="' + correct.zh + '"]'));
+    expect(find('.study-explain')).toBeNull();
+    await click(find('.book-exit'));
+    await choose(library[1].textbookId);
+    expect(find('.study-records')).toBeNull();
+    await choose(library[0].textbookId);
+    expect(find('.study-records').textContent).toContain('已改对');
+    expect(find('.study-records').textContent).toContain(other.en);
+    expect(find('.study-records').textContent).toContain(correct.sentence);
+  });
+
+  it('keeps Chinese clues off when requested and hides unplayed groups in review mode', async () => {
+    const play = vi.fn(async () => ({ played: true }));
+    await mount(play, { chineseHints: false });
+    await choose(library[0].textbookId);
+    await click(find('.study-start'));
+    for (let i = 0; i < 4; i++) await click(find('.book-stage .book-action'));
+    const words = library[0].lessons[0].words;
+    for (let i = 0; i < 4; i++) {
+      const card = words.find(word => word.sentence === find('.book-sentence').textContent);
+      await click(find('.book-choice[aria-label="' + card.zh + '"]'));
+    }
+    expect(find('.book-stage h2').textContent).toContain('选一句');
+    expect(play.mock.calls.every(([text]) => !/[一-龥]/.test(text))).toBe(true);
+    await click(find('.book-exit'));
+    await click(find('.book-feature .book-action'));
+    await click(find('.scene-practice .book-action'));
+    for (let i = 0; i < 4; i++) await click(find('.book-stage .book-action'));
+    for (let i = 0; i < 8; i++) {
+      await click(find('.book-hint'));
+      const label = find('.book-model [aria-label]').getAttribute('aria-label');
+      await click(find('.book-choice[aria-label="' + label + '"]'));
+      if (find('.book-choice[aria-pressed=true]')) await click(find('.book-stage .book-action'));
+    }
+    await click(find('.book-modes button:last-child'));
+    expect(find('.study-start')).toBeNull();
+    expect(find('.book-feature')).toBeNull();
   });
 });

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { activeBook, reviewTargets } from '../content/curriculum/books.js';
+import { lessonErrors, pendingCount, questionNames, studyStatus } from '../content/curriculum/studyProgress.js';
+import { assetUrl } from '../assets/manifest.js';
 import { bookModeName, chooseCourse, library, saveBook, series, sourceLabel } from '../content/curriculum/library.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
 import './books.css';
@@ -13,10 +15,35 @@ function BookSources({ book }) {
     <p>ISBN　{data.isbn || '未核实'}</p>
     {data.sources && <>
       <p>核对日期 {data.checkedAt}。目录序页指电子课本网的阅读顺序，可能与纸书页码不同。单元名称和顺序参考目录，小课、选词和例句由游戏设计。</p>
+      <p>已核对本册目录。{data.sources.length > 2 ? '下方列出了补充核对的板块和可见预览。' : '本册依据单元主题选词。'}纸书逐页词表、全部句型与习题尚待核实。</p>
       <p>游戏内使用设备语音。{!data.listening && '暂未核实本册官方听力入口。'}</p>
       {data.sources.map(([title, href]) => <a key={href} href={href} target="_blank" rel="noopener noreferrer">{title} ↗</a>)}
+      <a href={assetUrl('/assets/study/CREDITS.txt')} target="_blank" rel="noopener noreferrer">图卡署名 · Twemoji 和许可 ↗</a>
     </>}
   </details>;
+}
+
+function StudyRecord({ book, index, errors }) {
+  const lesson = book.lessons[index];
+  return <section className="study-record">
+    <strong>第 {index + 1} 课 · {lesson.opening?.title || lesson.title}</strong>
+    {errors.map(({ type, title, prompt, count, wrongAt, hinted, corrected, pending, card, choice }) => {
+      const reverse = type === 'ask' || type === 'example';
+      return <details key={title + type + card.id}>
+        <summary>{questionNames[type]} · {reverse ? card.sentence : card.en}
+          <small>{pending ? '待复习' : '已复习'} · {count} 次再试</small>
+        </summary>
+        <small>{title} · {new Date(wrongAt).toLocaleDateString('zh-CN')} · {hinted ? '使用提示' : '独立尝试'}{corrected && ' · 已改对'}</small>
+        <p>题目　{prompt}</p>
+        {[[card, '正确项'], [choice, '上次选了']].map(([word, label]) =>
+          <div key={word.id}>
+            <b>{label}　{reverse ? word.sentence : word.en} · {reverse ? word.translation : word.zh}</b>
+            <p>{word.clue}。</p>
+            <p>{reverse ? word.en : word.sentence}　{reverse ? word.zh : word.translation}</p>
+          </div>)}
+      </details>;
+    })}
+  </section>;
 }
 
 function Directory({ book, update }) {
@@ -35,9 +62,10 @@ function Directory({ book, update }) {
     {book.lessons.map((lesson, i) => {
       const learned = i < book.completed;
       const missed = reviewTargets(book, i);
+      const pending = pendingCount(book, i);
       return <details key={lesson.lessonId + i} className="book-item">
         <summary><span>{i + 1}. {lesson.unitId} {lesson.section} · {lesson.opening?.title || lesson.title}</span>
-          <small>{learned ? missed.length ? '已学 · 待复习' : '已学 · 可复习' : i === book.completed && !limited ? '当前课' : '未学'}</small></summary>
+          <small>{learned ? pending ? '已学 · 待复习' : '已学 · 可复习' : i === book.completed && !limited ? '当前课' : '未学'}</small></summary>
         <p>{lesson.unitTitle} · {sourceLabel(lesson)}</p>
         {lesson.opening && <p>词卡练习 · {lesson.title}<br />情景听说<br />{lesson.opening.lines.map(l => l.en).join(' / ')}</p>}
         <p>{lesson.newVocabularyIds?.length === 0 ? '复习' : '词卡'}　{lesson.words.map(w => w.en + ' ' + w.zh).join('、')}</p>
@@ -45,6 +73,12 @@ function Directory({ book, update }) {
         {lesson.phonics.length > 0 && <p>语音　{lesson.phonics.join('、')}</p>}
         <p>{[lesson.listeningTask, lesson.interactionTask, lesson.petTask].join(' → ')}</p>
         {missed.length > 0 && <p>再练一练　{missed.join('、')}</p>}
+        {lesson.sets?.map(set => <details className="study-syllabus" key={set.id}>
+          <summary>{studyStatus(book, i, set.id).done ? '✓ ' : ''}{set.title} · {set.words.length * 2} 题</summary>
+          {set.words.map(word => <p key={word.id}>
+            <b>{word.en}　{word.zh}</b><br />{word.sentence}　{word.translation}
+          </p>)}
+        </details>)}
       </details>;
     })}
   </div>;
@@ -56,6 +90,9 @@ export function BookSettings({ state = {}, save, completed = [] }) {
   const inBook = book && !['preschool', 'extension'].includes(state.mode);
   const mode = inBook ? book.textbookId : state.mode === 'extension' ? 'extension' : 'preschool';
   const local = state.books?.filter(b => !b.needs_parent_verification) || [];
+  const records = inBook ? book.lessons.map((_, index) => lessonErrors(book, index)) : [];
+  const sets = inBook ? book.lessons.flatMap(lesson => lesson.sets || []) : [];
+  const questions = sets.reduce((sum, set) => sum + set.words.length * 2, 0);
   function choose(value) {
     setShowList(false);
     save(chooseCourse(state, value));
@@ -74,12 +111,18 @@ export function BookSettings({ state = {}, save, completed = [] }) {
       </select>
     </label>
     {inBook ? <>
-      <p className="book-note">{book.metadata.publisher} · {book.metadata.editor} 主编<br />{book.metadata.edition} · {book.lessons.length} 节小课</p>
+      <p className="book-note">{book.metadata.publisher} · {book.metadata.editor} 主编<br />{book.metadata.edition} · {book.lessons.length} 节小课
+        {sets.length > 0 && <><br />另有 {sets.length} 组练习，共 {questions} 题</>}
+      </p>
       <div className="book-modes" role="group" aria-label="教材学习模式">
         <button aria-pressed={state.mode !== 'review'} onClick={() => choose(book.textbookId)}>{bookModeName(book)}</button>
         <button aria-pressed={state.mode === 'review'} disabled={!book.completed} onClick={() => save({ ...state, mode: 'review' })}>仅复习已学</button>
       </div>
-      <p>{state.mode === 'review' ? '孩子只能看到本册已完成的小课。' : '按目录依次学习，完成第一课后可切换到复习。'} 切换册别会保留原进度。</p>
+      <p>{state.mode === 'review' ? '只开放已完成课中的已学内容。' : '按目录依次学习。当前课和已学课可展开「更多练习」，分组练习单独记录。'} 切换册别会保留原进度。</p>
+      {records.some(row => row.length > 0) && <details className="study-records">
+        <summary>本册错题讲解 · {records.flat().length} 道</summary>
+        {records.map((errors, i) => errors.length ? <StudyRecord key={i} book={book} index={i} errors={errors} /> : null)}
+      </details>}
       <BookSources book={book} />
       <button className="book-expand" aria-expanded={showList} onClick={() => setShowList(!showList)}>
         <span>教材课程目录 · {book.completed} / {book.lessons.length}</span><span>{showList ? '收起 −' : '展开 +'}</span>

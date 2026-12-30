@@ -1,5 +1,6 @@
 import { BookSettings } from './BookSettings.jsx';
-import { activeBook, reviewTargets } from '../content/curriculum/books.js';
+import { activeBook } from '../content/curriculum/books.js';
+import { learnedCards, pendingCount } from '../content/curriculum/studyProgress.js';
 import { useEffect } from 'react';
 import { demoCurriculum } from '../content/demoCurriculum.js';
 import './parents.css';
@@ -50,7 +51,8 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
   const skills = progress.skillPerformance && typeof progress.skillPerformance === 'object' ? progress.skillPerformance : {};
   const book = ['extension', 'preschool'].includes(snapshot?.textbook?.mode) ? null : activeBook(snapshot?.textbook);
   const learned = book?.lessons.slice(0, book.completed) || [];
-  const toReview = learned.flatMap((lesson, i) => reviewTargets(book, i));
+  const toReview = book?.lessons.reduce((sum, lesson, i) => sum + pendingCount(book, i), 0);
+  const learnedWords = book?.lessons.flatMap((lesson, i) => learnedCards(book, i));
   const courseCount = book ? book.lessons.length : demoCurriculum.lessons.length;
   const completedCount = book ? book.completed : completedLessons.length;
   const difficulty = ['beginner', 'normal', 'advanced'].includes(settings.difficulty) ? settings.difficulty : 'normal';
@@ -65,9 +67,9 @@ export function ParentPage({ snapshot, summary = {}, storageHealth = {}, saveMes
       <article className="parent-overview-card parent-overview-time"><span>今天一起学习</span><strong>{minutesLabel(today.seconds)}</strong><small>目标 {dailyMinutes} 分钟</small></article>
       <article className="parent-overview-card"><span>{book ? '本册已完成' : '已完成学前课'}</span><strong>{completedCount}<small> / {courseCount}</small></strong><div className="parent-progress-track"><i style={{ width: Math.min(100, completedCount / courseCount * 100) + '%' }} /></div></article>
       {book ? <>
-        <article className="parent-overview-card"><span>本册已学卡片</span><strong>{new Set(learned.flatMap(lesson => lesson.targets)).size}<small> 张</small></strong></article>
+        <article className="parent-overview-card"><span>本册已学卡片</span><strong>{new Set(learnedWords.map(w => w.id || w.en)).size}<small> 张</small></strong></article>
         <article className="parent-overview-card"><span>学完的单元</span><strong>{new Set(learned.map(l => l.unitId).filter(id => !['W','R'].includes(id) && !book.lessons.slice(book.completed).some(l => l.unitId === id))).size}<small> 个</small></strong></article>
-        <article className="parent-overview-card"><span>本册待复习</span><strong>{toReview.length}<small> 项</small></strong></article>
+        <article className="parent-overview-card"><span>本册待复习</span><strong>{toReview}<small> 项</small></strong></article>
       </> : <>
         <article className="parent-overview-card"><span>正在练习</span><strong>{Number(summary.practicing) || 0}<small> 个词</small></strong></article>
         <article className="parent-overview-card"><span>已掌握</span><strong>{Number(summary.mastered) || 0}<small> 个词</small></strong></article>

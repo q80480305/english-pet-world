@@ -1,5 +1,6 @@
 import { courseTitle } from '../content/curriculum/library.js';
 import { reviewTargets } from '../content/curriculum/books.js';
+import { learnedCards, pendingTargets, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
 
 export function BookCollection({ book, review, play, onLearn }) {
@@ -13,19 +14,28 @@ export function BookCollection({ book, review, play, onLearn }) {
       </header>
       {!rows.length && <p>学过的词卡会出现在这里。</p>}
       {rows.map((lesson, index) => {
-        const misses = reviewTargets(book, index);
+        const sets = lesson.sets?.filter(set => studyStatus(book, index, set.id).done) || [];
+        const extra = lesson.sets ? learnedCards(book, index).filter(w => !lesson.words.some(card => card.id === w.id)) : [];
+        const misses = [...reviewTargets(book, index), ...sets.flatMap(set => pendingTargets(book, index, set))];
         return <section className="book-unit card-unit" key={lesson.lessonId + index}>
           <small>{index === book.completed ? '当前课' : '已学'} · {courseTitle(lesson)} {lesson.section}</small>
           <h2>{lesson.opening?.title || lesson.title}</h2>
           {lesson.opening?.lines.map(({ en }) => <button className="book-repeat" key={en} onClick={() => play(en)}>🔊 {en}</button>)}
           {lesson.opening && <strong>词卡练习 · {lesson.title}</strong>}
           <div className="course-cards">
-            {lesson.words.map(word => <button key={word.en} onClick={() => play(word.en)}>
+            {[...lesson.words, ...extra].map(word => <button key={word.id || word.en} onClick={() => play(word.en)}>
               <Art word={word} /><strong lang="en">{word.en}</strong><span>{word.zh}</span>
               {misses.includes(word.en) && <small>再练一练</small>}
             </button>)}
           </div>
           {lesson.patterns.map(sentence => <button key={sentence} className="book-repeat" onClick={() => play(sentence)}>🔊 {sentence}</button>)}
+          {sets.filter(set => set.kind === 'reply').map(set => <details className="study-menu" key={set.id}>
+            <summary>练过的对话</summary>
+            {set.words.map(word => <div key={word.id}>
+              <button className="book-repeat" onClick={() => play(word.sentence)}>🔊 {word.sentence}</button>
+              <button className="book-repeat" onClick={() => play(word.en)}>🔊 {word.en}</button>
+            </div>)}
+          </details>)}
         </section>;
       }).reverse()}
     </div>

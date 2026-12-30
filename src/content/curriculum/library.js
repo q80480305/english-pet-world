@@ -1,3 +1,4 @@
+import { addPracticeSets } from './practiceSets.js';
 import { openings } from './openings.js';
 import { topics } from './topics.js';
 import { cardFor } from './cards.js';
@@ -99,6 +100,7 @@ function createVolume(item, term) {
     }
     lesson.opening = { title, lines: lines.map(([en, zh]) => ({ en, zh })) };
   }
+  addPracticeSets(item.key, term, lessons, support);
   return {
     candidateId: item.id, textbookId, sourceStatus: 'PUBLIC_TOPIC_PRACTICE',
     isSchoolAligned: false, needs_parent_verification: false,
@@ -123,6 +125,7 @@ export function publicBook(state, id = state?.activeId) {
   return {
     ...book, completed: Number.isInteger(completed) && completed >= 0 && completed <= book.lessons.length ? completed : 0,
     location: Number.isInteger(location) && book.lessons[location] ? location : book.lessons.length - 1,
+    practice: saved?.practice || {},
     mistakes: Array.isArray(saved?.mistakes) ? saved.mistakes : [], missedTargets: saved?.missedTargets || {},
   };
 }
@@ -145,7 +148,7 @@ export function saveBook(state, book) {
     return { ...state, books: state.books.map(b => b.textbookId === textbookId ? book : b) };
   }
   return { ...state, publicProgress: { ...state.publicProgress,
-    [textbookId]: { completed, location, mistakes, missedTargets },
+    [textbookId]: { completed, location, mistakes, missedTargets, practice: book.practice || {} },
   } };
 }
 

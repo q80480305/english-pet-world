@@ -166,7 +166,7 @@ export default function App() {
   useLayoutEffect(() => {
     if (!loaded || !snapshot || !saveAllowed) return undefined;
     const persist = () => {
-      saveGame(snapshot).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
+      saveGame(snapshot, { keepLatest: true }).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
         .catch((error) => { setStorageHealth(getStorageHealth()); setSaveMessage(error.message); });
     };
     // Commit purchases and wardrobe changes before a timer tick can cancel them.

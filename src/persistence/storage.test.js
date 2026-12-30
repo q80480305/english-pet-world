@@ -67,4 +67,17 @@ describe('versioned local saves', () => {
   it('requires explicit confirmation before clearing the saved game', async () => {
     await expect(resetGameStorage()).rejects.toMatchObject({ code: 'CONFIRMATION_REQUIRED' });
   });
+
+  it('flushes the latest rapid answers without combining writes across a reset', async () => {
+    const save = coins => saveGame({ wallet: { coins } }, { keepLatest: true });
+    const first = save(1);
+    expect(save(2)).toBe(first);
+    expect((await loadGame()).wallet.coins).toBe(2);
+    const old = save(3);
+    const clear = resetGameStorage({ confirmed: true });
+    const fresh = save(0);
+    expect(fresh).not.toBe(old);
+    await Promise.all([old, clear, fresh]);
+    expect((await loadGame()).wallet.coins).toBe(0);
+  });
 });

@@ -1,6 +1,8 @@
+import { usageFor } from './usage.js';
+import { extraCards } from './extraCards.js';
 import { vocabularyAssets } from '../../assets/manifest.js';
 
-// Prefer the game's own artwork. The remaining cues use local glyphs, never remote images.
+// Use the game's artwork or locally bundled picture cues.
 const cards = {
   ear: ['耳朵', '👂'], hand: ['手', '✋'], eye: ['眼睛', '👁️'], mouth: ['嘴', '👄'],
   smile: ['微笑', '😊'], listen: ['听', '🎧'], help: ['帮助', '🤝'], share: ['分享', '🍰↔🍰'],
@@ -26,11 +28,8 @@ const cards = {
   bed: ['床'], chair: ['椅子'], table: ['桌子'], desk: ['书桌', '📚🪑'], window: ['窗户', '🪟'], door: ['门', '🚪'],
   head: ['头', '🗣️'], nose: ['鼻子', '👃'], arm: ['手臂', '💪'], leg: ['腿', '🦵'], foot: ['脚', '🦶'],
   draw: ['画画', '🎨'], sing: ['唱歌', '🎤'], dance: ['跳舞', '💃'], swim: ['游泳', '🏊'],
-  oneClock: ['一点', '🕐', "one o'clock"], threeClock: ['三点', '🕒', "three o'clock"], sixClock: ['六点', '🕕', "six o'clock"],
-  Monday: ['星期一', '📅 1'], Tuesday: ['星期二', '📅 2'], Wednesday: ['星期三', '📅 3'],
   sit: ['坐', '🪑'], stand: ['站', '🧍'], cake: ['蛋糕', '🎂'], juice: ['果汁', '🧃'],
   run: ['跑', '🏃'], jump: ['跳'], clap: ['拍手'], wave: ['挥手'],
-  A: ['字母 A', 'A'], B: ['字母 B', 'B'], C: ['字母 C', 'C'],
   circle: ['圆形', '●'], square: ['正方形', '■'], triangle: ['三角形', '▲'],
   getUp: ['起床', '🛏️☀️', 'get up'], wash: ['洗脸', '💦😊'], brushTeeth: ['刷牙', '🪥', 'brush my teeth'],
   morning: ['早晨', '🌅'], afternoon: ['下午', '☀️🕒'], night: ['夜晚', '🌙'],
@@ -41,8 +40,10 @@ const cards = {
   .split(' ').forEach((id, i) => { cards[id] = [String(i + 1), String(i + 1)]; });
 
 export function cardFor(id) {
+  if (Object.hasOwn(extraCards, id)) return extraCards[id];
+  if (/^[A-Z]$/.test(id) || /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/.test(id) || id.endsWith('Clock')) return usageFor(id);
   const data = Object.hasOwn(cards, id) && cards[id];
   if (!data || (!data[1] && !vocabularyAssets[id])) throw new Error('缺少图卡或释义 ' + id);
   const [zh, symbol, en = id] = data;
-  return { id, en, zh, symbol, image: symbol ? null : id };
+  return { ...usageFor(id), id, en, zh, symbol, image: symbol ? null : id };
 }

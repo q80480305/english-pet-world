@@ -7,6 +7,7 @@ const FALLBACK_BACKUP_KEY = 'english-pet-world:recovery-backup';
 
 let databasePromise;
 let pendingWrite = Promise.resolve();
+let queuedGameSave;
 let recoveryRequired = false;
 let health = {
   backend: 'uninitialized',
@@ -273,20 +274,29 @@ export async function loadGame() {
   return record.data;
 }
 
-export function saveGame(snapshot) {
+export function saveGame(snapshot, { keepLatest = false } = {}) {
   let data;
   try {
     data = normalizeSnapshot(snapshot);
   } catch (error) {
     return Promise.reject(error);
   }
+  // App snapshots contain the entire game. While the preceding transaction is
+  // committing, keep only the latest pending state. Never replace a write in flight.
+  if (keepLatest && queuedGameSave) {
+    queuedGameSave.data = data;
+    return queuedGameSave.result;
+  }
+  const job = { data };
+  queuedGameSave = keepLatest ? job : undefined;
   const save = async () => {
+    if (queuedGameSave === job) queuedGameSave = undefined;
     if (recoveryRequired) {
       throw new StorageError('请先由家长处理原存档，再保存新的游戏进度。', 'RECOVERY_REQUIRED');
     }
     const database = await backend();
     const savedAt = new Date().toISOString();
-    const record = { schemaVersion: SAVE_SCHEMA_VERSION, savedAt, data };
+    const record = { schemaVersion: SAVE_SCHEMA_VERSION, savedAt, data: job.data };
     try {
       if (database) await writeRecord(database, record);
       else localStore().setItem(FALLBACK_KEY, JSON.stringify(record));
@@ -299,6 +309,7 @@ export function saveGame(snapshot) {
     }
   };
   const result = pendingWrite.then(save);
+  job.result = result;
   pendingWrite = result.catch(() => undefined);
   return result;
 }
@@ -328,6 +339,7 @@ export async function exportSave(snapshot) {
 
 export function resetGameStorage({ confirmed = false } = {}) {
   if (!confirmed) return Promise.reject(new StorageError('重置游戏需要家长明确确认。', 'CONFIRMATION_REQUIRED'));
+  queuedGameSave = undefined;
   const reset = async () => {
     const database = await backend();
     if (database) {
