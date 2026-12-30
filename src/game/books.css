@@ -223,6 +223,12 @@
 .book-switch label { min-width:0; flex:1; display:flex; align-items:center; gap:10px; font-weight:700; white-space:nowrap; }
 .book-switch select { min-width:0; flex:1; max-width:100%; padding:8px; min-height:44px; border-radius:12px; color:#174967; border:1px solid #97c3d7; background:white; font:inherit; }
 .book-switch button { border-color:#d6eaf1; }
+.card-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; border-radius: 17px; background: #fffdf5; }
+.card-filters button {
+  flex: 1; min-height: 46px; padding: 6px 4px; border-radius: 13px; font-size: 15px;
+  color: #215980; background: #e3f2fa; white-space: nowrap;
+}
+.card-filters button[aria-pressed=true] { color: #fff; background: #24735a; }
 .book-stage header strong { display:block; }
 .book-feature, .card-unit { padding:clamp(14px,2.7vw,26px); background:#fffcf3; border:3px solid white; border-radius:23px; box-shadow:0 4px 0 #487f952d; }
 .book-feature h2, .card-unit h2 { margin:4px 0; font-size:clamp(19px,3vw,26px); }

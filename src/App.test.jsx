@@ -1,6 +1,6 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoCurriculum, getLessonQuestions } from './content/demoCurriculum.js';
 import App from './App.jsx';
 import { defaultVolumeId, initialCourse, chooseCourse } from './content/curriculum/library.js';
@@ -8,6 +8,10 @@ import { createPet } from './game/petSystem.js';
 import { loadGame, resetGameStorage, saveGame } from './persistence/storage.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+// jsdom has no canvas context. Keep routing tests independent of the Phaser
+// renderer, which runs in the mobile browser checks.
+vi.mock('./game/IslandSceneCanvas.jsx', () => ({ IslandSceneCanvas: () => null }));
 
 function buttonWithText(container, text) {
   return [...container.querySelectorAll('button')].find((button) => button.textContent.includes(text));
@@ -66,6 +70,36 @@ describe('game entry and lesson loop', () => {
     await click(container.querySelector('.scene-practice .book-action'));
     expect(container.querySelector('.book-stage').textContent).toContain('ear');
     expect(container.textContent).not.toContain('我的小教室');
+  });
+
+  it('gives guests the same saved cards while respecting review-only scope', async () => {
+    await act(async () => { root.unmount(); });
+    const textbook = { ...initialCourse(), mode: 'review', publicProgress: {
+      [defaultVolumeId]: { completed: 1, location: 1, practice: {
+        0: { 'words-cheek-chin-eyebrow-tongue': { done: true, missed: ['chin'] } },
+      } },
+    } };
+    await saveGame({ textbook });
+    root = createRoot(container);
+    await act(async () => { root.render(<App />); });
+    await click(await waitForElement(container, '.welcome-books'));
+    expect(container.querySelector('.book-switch select')).toBeNull();
+    await click(buttonWithText(container, '本册词卡'));
+    expect(container.querySelectorAll('.card-unit')).toHaveLength(1);
+    expect(container.querySelectorAll('.course-cards button')).toHaveLength(8);
+    expect(buttonWithText(container, 'chin').textContent).toContain('再练一练');
+    expect(buttonWithText(container, 'cheek').querySelector('img').src).toContain('original/cheek.svg');
+    expect(container.querySelector('.book-guest-nav')).toBeTruthy();
+    await click(buttonWithText(container, '补充词卡'));
+    expect(container.querySelectorAll('.course-cards button')).toHaveLength(4);
+    expect(container.querySelector('.card-unit').textContent).not.toContain('ear');
+    await click(buttonWithText(container, '再练一练'));
+    expect(container.querySelectorAll('.course-cards button')).toHaveLength(1);
+    expect(container.querySelector('.course-cards strong').textContent).toBe('chin');
+    await click(buttonWithText(container, '回到教材'));
+    expect(container.querySelector('.book-feature')).toBeNull();
+    expect(container.querySelectorAll('.study-start')).toHaveLength(1);
+    expect((await loadGame()).textbook).toEqual(textbook);
   });
 
   it('credits textbook answers immediately, then pays the lesson and correction bonuses once', async () => {
@@ -199,7 +233,29 @@ describe('game entry and lesson loop', () => {
     expect((await loadGame()).progress.sessionId).toBe(1);
   });
 
-  it('opens the locked parent gate from the welcome and pet selection screens', async () => {
+  it('enters the parent report from welcome, returns home and locks the gate again', async () => {
+    await click(container.querySelector('.welcome-parent'));
+    const input = container.querySelector('[aria-label="加法答案"]');
+    async function submit(answer) {
+      await act(async () => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, answer);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await click(container.querySelector('.parent-gate-submit'));
+    }
+    await submit('6');
+    expect(container.querySelector('.parent-gate-card [role=alert]')).toBeTruthy();
+    expect(container.querySelector('.lr-current')).toBeNull();
+    await submit('7');
+    expect(container.querySelector('.lr-current').textContent).toContain('人教版 PEP');
+    expect(container.querySelector('.parent-back').textContent).toContain('返回首页');
+    await click(container.querySelector('.parent-back'));
+    await click(container.querySelector('.welcome-parent'));
+    expect(container.querySelector('[aria-label="加法答案"]').value).toBe('');
+    expect(container.querySelector('.lr-current')).toBeNull();
+  });
+
+  it('opens the locked parent gate from the pet selection screen', async () => {
     await click(buttonWithText(container, '开始玩'));
     expect(container.querySelector('.adopt-panel')).toBeTruthy();
     await click(buttonWithText(container, '家长入口'));

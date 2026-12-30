@@ -165,13 +165,15 @@ export default function App() {
 
   useLayoutEffect(() => {
     if (!loaded || !snapshot || !saveAllowed) return undefined;
+    const previous = lastSnapshotRef.current;
+    lastSnapshotRef.current = snapshot;
+    const courseChanged = previous?.textbook?.activeId !== snapshot.textbook?.activeId ||
+      previous?.textbook?.mode !== snapshot.textbook?.mode;
     const persist = () => {
-      saveGame(snapshot, { keepLatest: true }).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
+      saveGame(snapshot, { keepLatest: true, flush: courseChanged }).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
         .catch((error) => { setStorageHealth(getStorageHealth()); setSaveMessage(error.message); });
     };
     // Commit purchases and wardrobe changes before a timer tick can cancel them.
-    const previous = lastSnapshotRef.current;
-    lastSnapshotRef.current = snapshot;
     if (previous && (previous.wallet !== snapshot.wallet || previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.textbook !== snapshot.textbook || previous.activePetId !== snapshot.activePetId)) {
       persist();
       return;
@@ -624,7 +626,7 @@ export default function App() {
     </aside>}
     <main className="main-area">
       {page !== 'home' && !activity && !care && !dialogue && <div className={'page-world-scene scene-' + page} aria-hidden="true"><IslandSceneCanvas className="page-world-canvas" variant={page === 'learn' ? 'learn' : page === 'shop' ? 'shop' : page === 'wardrobe' ? 'wardrobe' : page === 'collection' ? 'plaza' : 'room'} /></div>}
-      {onboarding && page === 'learn' && <div className="book-guest-nav">
+      {onboarding && (page === 'learn' || page === 'collection') && <div className="book-guest-nav">
         <button onClick={() => setPage('home')}>← 返回首页</button>
         <span className="coin-pill" aria-label={snapshot.wallet.coins + ' 金币'}>
           <img src={assetUrl('coin')} alt="" />{snapshot.wallet.coins}
@@ -649,11 +651,12 @@ export default function App() {
       {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} settings={snapshot.settings}
         onChange={equip} onSpeak={play}
         onShop={() => { setShopCategory('dress'); setPage('shop'); }} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
-      {page === 'collection' && currentBook && <BookCollection book={currentBook} review={snapshot.textbook.mode === 'review'} play={play} onLearn={() => setPage('learn')} />}
+      {page === 'collection' && currentBook && <BookCollection book={currentBook} review={snapshot.textbook.mode === 'review'}
+        hints={snapshot.settings.chineseHints !== false} play={play} onLearn={() => setPage('learn')} />}
       {page === 'collection' && !currentBook && <CollectionPage progress={snapshot.progress} filter={collectionFilter} setFilter={setCollectionFilter} onSpeak={(word) => play(word)} />}
-      {page === 'parentGate' && <ParentGate answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => parentAnswer === '7' && setParentUnlocked(true)} unlocked={parentUnlocked} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
-      {page === 'parents' && parentUnlocked && <ParentPage onTextbook={saveTextbook} snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
-      {page === 'parents' && !parentUnlocked && <ParentGate answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => parentAnswer === '7' && setParentUnlocked(true)} unlocked={false} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
+      {page === 'parentGate' && <ParentGate guest={Boolean(onboarding)} answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => setParentUnlocked(true)} unlocked={parentUnlocked} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
+      {page === 'parents' && parentUnlocked && <ParentPage guest={Boolean(onboarding)} onTextbook={saveTextbook} snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
+      {page === 'parents' && !parentUnlocked && <ParentGate guest={Boolean(onboarding)} answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => setParentUnlocked(true)} unlocked={false} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
     </main>
     {!onboarding && <nav className="mobile-nav" aria-label="主导航">
       {NAV_ITEMS.map(([id, label, icon]) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><Icon name={icon} size={21} /><span>{label}</span></button>)}

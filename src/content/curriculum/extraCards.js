@@ -196,6 +196,38 @@ kind|友善的|💗|愿意关心别人，看到别人有困难会伸出援手|Be
 morningHi|早上好|🌅|早晨第一次见面时说的问候语|Good morning, Pip!|皮皮，早上好！|good morning
 afternoonHi|下午好|🌇|过了中午，下午见面时说的问候语|Good afternoon, Coco!|可可，下午好！|good afternoon
 eveningHi|晚上好|🌃|天黑后刚见面时说的问候语|Good evening, Mum!|妈妈，晚上好！|good evening
+cheek|脸颊|😊|笑起来时，嘴角两边鼓鼓的地方|Touch your cheek.|摸摸你的脸颊。
+chin|下巴|🙂|嘴巴下面，脸的最下端|Lift your chin.|抬起下巴。
+eyebrow|眉毛|🤨|眼睛上方像小弯月的一排毛|Raise one eyebrow.|挑起一边眉毛。
+tongue|舌头|👅|藏在嘴里，能尝出酸甜的部位|Stick out your tongue.|伸出你的舌头。
+corn|玉米|🌽|金黄色的颗粒在棒子上排成一行行|I like corn.|我喜欢吃玉米。
+cucumber|黄瓜|🥒|长长的，绿皮，切成片吃起来脆脆的|Cut the cucumber into slices.|把黄瓜切成片。
+pumpkin|南瓜|🎃|橙色的大瓜，表面有一道道沟|This pumpkin is big.|这个南瓜很大。
+peas|豌豆|🫛|打开豆荚，里面是一排绿色的小圆豆|I eat peas with rice.|我吃豌豆配米饭。
+pillow|枕头|🛏️|睡觉时垫在头下，软软的|My pillow is soft.|我的枕头软软的。
+blanket|毯子|🧶|天冷时盖在身上，帮你保暖|Here is a warm blanket.|这里有一条暖和的毯子。
+mirror|镜子|🪞|对着它笑一笑，能看见自己的笑脸|I see myself in the mirror.|我在镜子里看到自己。
+rug|小地毯|🟫|铺在地板上，脚踩上去软软的|The rug is on the floor.|小地毯铺在地板上。
+zebra|斑马|🦓|长得像马，身上有黑白相间的条纹|The zebra has stripes.|斑马身上有条纹。
+frog|青蛙|🐸|后腿长，能跳进水里，叫起来呱呱响|A frog can jump.|青蛙会跳。
+snake|蛇|🐍|身体细长，没有脚也会在地上爬|The snake is long.|这条蛇很长。
+penguin|企鹅|🐧|黑背白肚皮的鸟，不会飞却很会游泳|The penguin can swim.|企鹅会游泳。
+blocks|积木|🧱|一块块叠起来，能搭成小房子|I can build with blocks.|我会用积木搭东西。
+yoYo|悠悠球|🪀|系着绳子，放下去又能转回手里|My yo-yo goes up and down.|我的悠悠球上下转动。|yo-yo
+drum|鼓|🥁|用小鼓槌敲一敲，发出咚咚声|I can play the drum.|我会打鼓。
+puzzle|拼图|🧩|把形状能对上的小片拼成一幅图|Let's do a puzzle.|我们一起玩拼图吧。
+watermelon|西瓜|🍉|外皮有绿条纹，切开常见红瓤和黑籽|I like watermelon.|我喜欢吃西瓜。
+strawberry|草莓|🍓|红红的果子戴着绿帽，表面有许多小点|This strawberry is sweet.|这颗草莓很甜。
+pineapple|菠萝|🍍|头顶尖尖的绿叶，金黄色的外皮像格子|A pineapple has spiky leaves.|菠萝的叶子尖尖的。
+cherry|樱桃|🍒|小小的圆果子，顶端连着一根细长的果梗|I see a red cherry.|我看到一颗红樱桃。
+rectangle|长方形|▭|像一扇横放的门，两条长边和两条短边围在一起|Draw a rectangle.|画一个长方形。
+oval|椭圆形|⬭|像一个被拉长的圆，没有尖角|I can draw an oval.|我会画椭圆形。
+line|线|╱|让笔尖从一头划到另一头，留下长长的一道|Draw a straight line.|画一条直线。
+dot|点|•|用笔尖在纸上轻轻点一下，留下小圆点|Make a dot.|点一个点。
+shirt|衬衫|👔|穿在上身，有衣领和一排纽扣|I put on my shirt.|我穿上衬衫。
+shoes|鞋子|👟|出门时穿在脚上，鞋底保护脚掌，两只是一双|These are my shoes.|这是我的鞋子。
+socks|袜子|🧦|先把它们套在脚上，再穿鞋，一双有两只|My socks are yellow.|我的袜子是黄色的。
+hat|帽子|👒|戴在头上，有帽檐的还能遮阳|Put on your hat.|戴上你的帽子。
 `.trim().split('\n')) {
   const [id, zh, symbol, clue, sentence, translation, en = id] = row.split('|');
   if (extraCards[id] || !translation) throw new Error('请检查补充词卡 ' + id);

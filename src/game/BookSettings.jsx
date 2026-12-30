@@ -23,23 +23,23 @@ function BookSources({ book }) {
   </details>;
 }
 
-function StudyRecord({ book, index, errors }) {
+export function StudyRecord({ book, index, errors, inline = false }) {
   const lesson = book.lessons[index];
   return <section className="study-record">
-    <strong>第 {index + 1} 课 · {lesson.opening?.title || lesson.title}</strong>
-    {errors.map(({ type, title, prompt, count, wrongAt, hinted, corrected, pending, card, choice }) => {
+    {!inline && <strong>第 {index + 1} 课 · {lesson.opening?.title || lesson.title}</strong>}
+    {errors.map(({ groupId, type, title, prompt, count, wrongAt, hinted, corrected, pending, card, choice }) => {
       const reverse = type === 'ask' || type === 'example';
-      return <details key={title + type + card.id}>
+      return <details key={JSON.stringify([groupId, type, card.id || card.en])}>
         <summary>{questionNames[type]} · {reverse ? card.sentence : card.en}
           <small>{pending ? '待复习' : '已复习'} · {count} 次再试</small>
         </summary>
         <small>{title} · {new Date(wrongAt).toLocaleDateString('zh-CN')} · {hinted ? '使用提示' : '独立尝试'}{corrected && ' · 已改对'}</small>
         <p>题目　{prompt}</p>
         {[[card, '正确项'], [choice, '上次选了']].map(([word, label]) =>
-          <div key={word.id}>
+          <div key={label}>
             <b>{label}　{reverse ? word.sentence : word.en} · {reverse ? word.translation : word.zh}</b>
-            <p>{word.clue}。</p>
-            <p>{reverse ? word.en : word.sentence}　{reverse ? word.zh : word.translation}</p>
+            {word.clue && <p>{word.clue}。</p>}
+            {word.sentence && <p>{reverse ? word.en : word.sentence}　{reverse ? word.zh : word.translation}</p>}
           </div>)}
       </details>;
     })}

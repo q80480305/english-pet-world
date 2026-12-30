@@ -2,6 +2,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ParentGate, ParentPage } from './Parents.jsx';
+import { initialCourse, library } from '../content/curriculum/library.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -30,6 +31,48 @@ describe('parent space', () => {
     expect(container.textContent).not.toMatch(/等待家长|导入教材|核验前/);
     expect(container.querySelectorAll('.preschool-order > div')).toHaveLength(4);
     expect(container.querySelector('[aria-pressed="true"]')?.textContent).toContain('普通');
+  });
+
+  it('browses locked lessons in another edition without changing the selected course or progress', async () => {
+    const onTextbook = vi.fn();
+    const textbook = { ...initialCourse(), mode: 'review' };
+    const id = library[1].textbookId;
+    const second = library[1].lessons[0];
+    const item = second.words[0];
+    textbook.publicProgress = {
+      [textbook.activeId]: { completed: 1, location: 1 },
+      [id]: { completed: 1, location: 0, missedTargets: { 0: [item.en] } },
+    };
+    const before = JSON.stringify(textbook);
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    const find = selector => container.querySelector(selector);
+    const click = async selector => act(async () => { find(selector).click(); });
+    await act(async () => { root.render(<ParentPage snapshot={{ textbook, progress: {} }} onTextbook={onTextbook} />); });
+    expect(find('.lr-current').textContent).toContain('仅复习');
+    expect(find('.lr-metrics [data-level=learned]')).toBeTruthy();
+    await click('.lr-browse');
+    expect(container.querySelectorAll('.lr-volume')).toHaveLength(10);
+    await click('.lr-review-only input');
+    expect(container.querySelectorAll('.lr-volume')).toHaveLength(1);
+    expect(find('.lr-volume').dataset.course).toBe(id);
+    await click('.lr-volume');
+    expect(find('.lr-tools select').value).toBe('review');
+    await click('.lr-lesson > summary');
+    await act(async () => { find('.lr-lesson').dispatchEvent(new Event('toggle')); });
+    expect(find('.lr-item').textContent).toContain(item.en);
+    expect(find('.lr-item').textContent).toContain('待复习');
+    await click('.lr-count button');
+    expect(container.querySelectorAll('.lr-lesson')).toHaveLength(library[1].lessons.length);
+    await click('.lr-lesson:last-child > summary');
+    await act(async () => { find('.lr-lesson:last-child').dispatchEvent(new Event('toggle')); });
+    expect(find('.lr-lesson:last-child').textContent).toContain(library[1].lessons.at(-1).sets.at(-1).words[0].sentence);
+    expect(find('.lr-lesson:last-child').textContent).toContain('尚未开放');
+    await click('.lr-home');
+    expect(find('.book-settings select').value).toBe(textbook.activeId);
+    expect(onTextbook).not.toHaveBeenCalled();
+    expect(JSON.stringify(textbook)).toBe(before);
   });
 
   it('keeps reset available in parent settings and passes actions through their callbacks', async () => {

@@ -7,6 +7,7 @@ const FALLBACK_BACKUP_KEY = 'english-pet-world:recovery-backup';
 
 let databasePromise;
 let pendingWrite = Promise.resolve();
+let submittedWrite;
 let queuedGameSave;
 let recoveryRequired = false;
 let health = {
@@ -274,7 +275,7 @@ export async function loadGame() {
   return record.data;
 }
 
-export function saveGame(snapshot, { keepLatest = false } = {}) {
+export function saveGame(snapshot, { keepLatest = false, flush = false } = {}) {
   let data;
   try {
     data = normalizeSnapshot(snapshot);
@@ -285,6 +286,7 @@ export function saveGame(snapshot, { keepLatest = false } = {}) {
   // committing, keep only the latest pending state. Never replace a write in flight.
   if (keepLatest && queuedGameSave) {
     queuedGameSave.data = data;
+    if (flush) queuedGameSave.flush?.();
     return queuedGameSave.result;
   }
   const job = { data };
@@ -298,8 +300,11 @@ export function saveGame(snapshot, { keepLatest = false } = {}) {
     const savedAt = new Date().toISOString();
     const record = { schemaVersion: SAVE_SCHEMA_VERSION, savedAt, data: job.data };
     try {
-      if (database) await writeRecord(database, record);
-      else localStore().setItem(FALLBACK_KEY, JSON.stringify(record));
+      if (database) {
+        const transaction = writeRecord(database, record);
+        submittedWrite = finished;
+        await transaction;
+      } else localStore().setItem(FALLBACK_KEY, JSON.stringify(record));
       updateHealth({ status: 'ready', message: '', savedAt });
       return { backend: health.backend, savedAt };
     } catch (error) {
@@ -308,9 +313,22 @@ export function saveGame(snapshot, { keepLatest = false } = {}) {
       throw failure;
     }
   };
-  const result = pendingWrite.then(save);
+  // IndexedDB serializes writes to the same store. Once the preceding write
+  // has been submitted, a course change can be committed before a reload
+  // without waiting for its completion callback. Never jump a queued reset.
+  const previous = pendingWrite;
+  let ready = previous;
+  if (keepLatest && previous === submittedWrite) {
+    ready = new Promise(resolve => {
+      job.flush = resolve;
+      previous.then(resolve);
+    });
+    if (flush) job.flush();
+  }
+  const result = ready.then(save);
   job.result = result;
-  pendingWrite = result.catch(() => undefined);
+  const finished = Promise.allSettled([previous, result]).then(() => undefined);
+  pendingWrite = finished;
   return result;
 }
 

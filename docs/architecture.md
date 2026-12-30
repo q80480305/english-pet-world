@@ -10,6 +10,8 @@ React、Vite、Phaser 与 CSS。场景使用 Phaser，宠物和穿戴层用 DOM 
 - src/content/demoCurriculum.js 保存演示词汇、32 题、4 节课和照护微任务，并提供结构校验。
 - src/content/curriculum/library.js 依据 topics.js 和 cards.js 构建 8 个独立课程包，保留可核实的目录序页、来源及书目字段。books.js 提供开课、错项与复习规则，并保留旧版已确认课程的读取能力。
 - src/game/BookSettings.jsx 提供家长选书、目录、来源和开课范围，Books.jsx 与 bookPractice.js 管理顺序学习、复习和音画匹配。
+- src/content/curriculum/learningReport.js 从各册自己的记录生成只读的分课报告。src/game/ParentLearning.jsx 按册浏览、搜索和筛选，浏览状态只保留在组件中。切换学生所用课程仍由 BookSettings 处理。
+- src/game/BookCollection.jsx 仅展示当前开放主课和已学内容，按课归集练过的补充词卡。图卡索引在 studyIcons.js，原创词卡插图存放于 public/assets/study/original/。
 - src/game/petSystem.js 管理六维需求、活跃游玩衰减、照护恢复、装扮穿脱及宠物记录迁移。
 - src/game/dialogueSystem.js 管理台词节点、触发优先级、会话上限、冷却和稍后回应。
 - src/game/progressSystem.js 管理答题记录、错题、复习等级、词汇掌握和单课奖励幂等。
@@ -23,7 +25,9 @@ React、Vite、Phaser 与 CSS。场景使用 Phaser，宠物和穿戴层用 DOM 
 
 教材目录随应用构建，存档在 textbook.publicProgress 中按 textbookId 保存完成数、开放上限、错题课次和错项目标。practice 按课次序号和分组 ID 保存完成标记、待复习目标与每题最近一次误选记录，主课讲解使用 main 键。studyProgress.js 从本册数据重新关联图卡，旧存档缺少 practice 时从空记录开始。旧设备已有的 textbook.books 继续可用。未选教材时默认人教 PEP 三上。公开课程的首通进度和钱包在同一快照内写入。
 
-应用通过 saveGame 的 keepLatest 选项提交完整快照。正在提交的写入会完成，随后写入排队期间的最新快照。重置会划分写入边界。其他调用者默认逐个写入。
+每组 practice 下的 answers 以词卡 ID 或本机课程目标为键，记录答对次数、辅助次数、独立答对的题型和最近答对时间。错次和最近误选时间由 errors 汇总。答题证据与金币记录分开，复习时可更新报告。缺少逐题记录的旧存档不会自动升级为已掌握。家长报告、教材和词卡长页的场景画布固定在可视范围内，展开课程不会把整页高度用作纹理尺寸。
+
+应用通过 saveGame 的 keepLatest 选项提交完整快照。连续答题时合并排队中的快照，保留最新一份。切换教材或学习模式时启用 flush，若上一笔写入已提交给 IndexedDB，即可把最新选择交给同一存储区按序写入，避免立即刷新时丢失选择。重置会划分写入边界。其他调用者默认逐个写入。
 
 ## 开发命令
 

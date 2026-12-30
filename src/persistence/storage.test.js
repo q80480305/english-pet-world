@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { exportSave, getStorageHealth, loadGame, resetGameStorage, saveGame, storageVersions } from './storage.js';
 
 const SAVE_KEY = 'english-pet-world:save:v1';
@@ -79,5 +79,52 @@ describe('versioned local saves', () => {
     expect(fresh).not.toBe(old);
     await Promise.all([old, clear, fresh]);
     expect((await loadGame()).wallet.coins).toBe(0);
+  });
+
+  it('submits the latest course before a slow IndexedDB callback without jumping a reset', async () => {
+    const writes = [];
+    const transactions = [];
+    const database = {
+      close() {},
+      transaction() {
+        const transaction = {
+          objectStore: () => ({
+            put: record => writes.push(record.data.textbook.activeId),
+            delete: () => writes.push('reset'),
+          }),
+        };
+        transactions.push(transaction);
+        return transaction;
+      },
+    };
+    vi.stubGlobal('indexedDB', {
+      open() {
+        const request = { result: database };
+        queueMicrotask(() => request.onsuccess());
+        return request;
+      },
+    });
+    const select = (activeId, flush = true) => saveGame({ textbook: { activeId } }, { keepLatest: true, flush });
+    try {
+      const first = select('upper');
+      await vi.waitFor(() => expect(writes).toEqual(['upper']));
+      const pending = select('upper', false);
+      expect(select('lower')).toBe(pending);
+      await vi.waitFor(() => expect(writes).toEqual(['upper', 'lower']));
+      const reset = resetGameStorage({ confirmed: true });
+      const fresh = select('fresh');
+      transactions[0].oncomplete();
+      await first;
+      expect(writes).toEqual(['upper', 'lower']);
+      transactions[1].oncomplete();
+      await vi.waitFor(() => expect(writes).toEqual(['upper', 'lower', 'reset']));
+      transactions[2].oncomplete();
+      await vi.waitFor(() => expect(writes).toEqual(['upper', 'lower', 'reset', 'fresh']));
+      transactions[3].oncomplete();
+      await Promise.all([pending, reset, fresh]);
+    } finally {
+      database.onversionchange?.();
+      vi.unstubAllGlobals();
+    }
   });
 });

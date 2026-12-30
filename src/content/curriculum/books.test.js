@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, it, expect } from 'vitest';
 import { activeBook, allowed, recordMiss, reviewTargets, finishReview, confirmBook, fields, prepareBook } from './books.js';
 

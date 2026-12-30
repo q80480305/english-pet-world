@@ -1,7 +1,7 @@
 import { grantCoins } from './progressSystem.js';
 import { saveBook } from '../content/curriculum/library.js';
 import { activeBook } from '../content/curriculum/books.js';
-import { canStudy, finishStudy, markCorrected, pendingCount, pendingTargets } from '../content/curriculum/studyProgress.js';
+import { canStudy, finishStudy, mainCards, markCorrected, pendingCount, pendingTargets, recordStudyAnswer } from '../content/curriculum/studyProgress.js';
 
 function shuffled(values) {
   const result = [...values];
@@ -16,7 +16,7 @@ export function createPractice(book, index, retry, mistakesOnly = false, setId, 
   if (!canStudy(book, index, setId, retry) || (mistakesOnly && !retry)) return null;
   const lesson = book.lessons[index];
   const set = lesson.sets?.find(item => item.id === setId);
-  const cards = set ? set.words : [...new Set(lesson.targets)].map(en => lesson.words.find(w => w.en === en) || { en, zh: en });
+  const cards = set ? set.words : mainCards(lesson);
   const targets = mistakesOnly ? pendingTargets(book, index, set) : cards.map(w => w.en);
   if (!targets.length) return null;
   const rounds = [];
@@ -73,7 +73,7 @@ export function scoreBookAnswer(snapshot, session, now = Date.now()) {
   if (textbook.mode === 'review' && (!retry || index >= book.completed)) return null;
 
   const finished = step === rounds.length - 1;
-  const corrected = markCorrected(book, session);
+  const corrected = recordStudyAnswer(markCorrected(book, session), session, now);
   const updated = finished ? completePractice(corrected, session) : corrected;
   const lesson = book.lessons[index];
   const key = ['book', book.textbookId, lesson.lessonId || index];

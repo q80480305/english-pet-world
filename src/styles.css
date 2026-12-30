@@ -193,6 +193,10 @@ button:disabled { cursor: default; }
 .app-shell:not(.app-page-home) > .main-area { position: relative; min-height: 100vh; isolation: isolate; }
 .app-shell:not(.app-page-home) .topbar { position: sticky; top: 0; z-index: 5; height: 68px; padding: 0 clamp(16px, 4vw, 60px); background: linear-gradient(180deg,rgba(235,249,255,.96),rgba(255,250,238,.88)); border: 0; box-shadow: 0 4px 18px rgba(24,88,122,.1); }
 .page-world-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+/* Expanding a lesson or report can make the document taller than the GPU's
+   texture limit. Only the visible backdrop needs a Phaser drawing surface. */
+.page-world-scene.scene-parents,
+.main-area:has(> .book-page) > .page-world-scene { position: fixed; }
 .page-world-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .page-world-scene .island-scene-canvas, .activity-world-scene .island-scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .page-world-scene canvas, .activity-world-scene canvas { display: block; width: 100%; height: 100%; }

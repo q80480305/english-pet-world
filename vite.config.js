@@ -11,5 +11,7 @@ export default defineConfig(({ command, isPreview }) => ({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    // Keep concurrent DOM initializations bounded on shared machines.
+    maxWorkers: 2,
   },
 }));

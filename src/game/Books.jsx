@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { activeBook, allowed, reviewTargets } from '../content/curriculum/books.js';
-import { markCorrected, recordStudyMiss, studyStatus } from '../content/curriculum/studyProgress.js';
+import { mainCards, markCorrected, recordStudyMiss, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
 import { Explanation, ModelCard, StudyMenu } from './StudyCards.jsx';
 import { bookModeName, chooseCourse, courseTitle, library, saveBook, series } from '../content/curriculum/library.js';
@@ -20,7 +20,7 @@ function DialoguePreview({ scene, play, hints, active }) {
   </section>;
 }
 
-function CourseMap({ book, review, start, message, onEndReview, state, save, play, onBooks, guest, hints, returned }) {
+function CourseMap({ book, review, start, message, onEndReview, state, save, play, onBooks, hints, returned }) {
   const next = book.lessons[book.completed];
   const limited = next && book.completed > book.location;
   return <div className="page book-page">
@@ -30,8 +30,8 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
           <h1>{book.metadata.title}</h1></div>
         <strong>{book.completed} / {book.lessons.length} 课</strong>
       </header>
-      {!review && <div className="book-switch">
-        <label>切换教材
+      {(!review || onBooks) && <div className="book-switch">
+        {!review && <label>切换教材
           <select value={book.textbookId} onChange={e => save(chooseCourse(state, e.target.value))}>
             {!book.metadata.sources && <option value={book.textbookId}>{book.metadata.title}</option>}
             {series.map(item => <optgroup key={item.id} label={item.name + ' · ' + item.editor}>
@@ -39,8 +39,8 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
                 <option key={volume.textbookId} value={volume.textbookId}>{item.name} · {volume.metadata.bookLevel}</option>)}
             </optgroup>)}
           </select>
-        </label>
-        {!guest && <button onClick={() => onBooks('collection')}>本册词卡</button>}
+        </label>}
+        {onBooks && <button onClick={() => onBooks('collection')}>本册词卡</button>}
       </div>}
       {message && <div role="status" className="book-success">{message}</div>}
       {onEndReview && <button className="book-action" onClick={onEndReview}>回到本册目录</button>}
@@ -56,7 +56,7 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
         <p>词卡练习 · {next.title}</p>
         <div className="course-cards">
           {next.words.map(word => <button key={word.en} onClick={() => play(word.en)} aria-label={'听 ' + word.en}>
-            <Art word={word} /><strong lang="en">{word.en}</strong><span>{word.zh}</span>
+            <Art word={word} /><strong lang="en">{word.en}</strong>{hints && <span>{word.zh}</span>}
           </button>)}
         </div>
         {next.patterns[0] && <button className="book-repeat" onClick={() => play(next.patterns[0])}>🔊 {next.patterns[0]}</button>}
@@ -173,7 +173,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   }
   if (!session) return <CourseMap hints={hints} state={state} returned={returned}
     save={next => { setMessage(''); setReturned(null); onStop?.(); save(next); }}
-    play={play} guest={!pet} onBooks={onExtension}
+    play={play} onBooks={onExtension}
     onEndReview={reviewOnly && state.mode !== 'review' ? onEndReview : undefined}
     book={book} review={review} start={start} message={message} />;
   const { index, retry, step, rounds } = session;
@@ -200,7 +200,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   const confirm = match || card.dialogue;
   const previous = retry && isTeaching && Object.values(studyStatus(book, index, session.setId).errors || {})
     .filter(detail => detail?.target === target).sort((a, b) => b.wrongAt - a.wrongAt)[0];
-  const previousChoice = previous && (set || lesson).words.find(w => w.en === previous.answer);
+  const previousChoice = previous && (set?.words || mainCards(lesson)).find(w => w.en === previous.answer);
   const comparison = wrongChoice || previousChoice;
   const comparisonType = wrongChoice ? type : previous?.type;
   const promptOptions = type === 'clue' ? { lang: 'zh-CN' } : undefined;
@@ -218,7 +218,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     if (!isTeaching && answer !== target) {
       const choice = choices.find(w => w.en === answer);
       if (!choice) return;
-      save(saveBook(state, recordStudyMiss(book, session, answer, pictureHint || Boolean(wrongChoice))));
+      save(saveBook(state, recordStudyMiss(book, session, answer, visual || Boolean(wrongChoice))));
       setWrongChoice(choice);
       if (retry && !session.missedAgain.includes(target)) {
         setSession({ ...session, missedAgain: [...session.missedAgain, target] });
@@ -228,7 +228,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
       speak(prompt, promptOptions);
       return;
     }
-    const feedback = isTeaching ? '' : onCorrect?.(session);
+    const feedback = isTeaching ? '' : onCorrect?.({ ...session, assisted: visual || Boolean(wrongChoice) });
     const finished = step + 1 === rounds.length;
     if (!onCorrect && !isTeaching) {
       const corrected = markCorrected(book, session);

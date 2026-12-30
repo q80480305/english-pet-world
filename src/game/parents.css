@@ -105,6 +105,8 @@
 .parent-math-question input { width: 66px; height: 51px; border: 2px solid #caddc3; border-radius: 14px; background: #fff; color: #47775a; font: inherit; text-align: center; }
 .parent-gate-submit { min-height: 47px; padding: 0 25px; border: 2px solid white; border-radius: 14px; background: linear-gradient(#ffc66b, #f29b46); box-shadow: 0 4px 0 #c37736; color: #fff; font: inherit; font-size: 12px; font-weight: 950; cursor: pointer; }
 .parent-gate-submit span { margin-left: 10px; }
+.parent-gate-card p[role="alert"] { margin: 0 0 14px; color: #934729; font-size: 14px; }
+.parent-math-question input[aria-invalid="true"] { border-color: #b45935; }
 
 @media (max-width: 900px) {
   .parent-overview { grid-template-columns: repeat(3, minmax(0, 1fr)); }

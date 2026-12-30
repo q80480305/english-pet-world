@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { activeBook, allowed, recordMiss, reviewTargets } from './books.js';
 import { chooseCourse, defaultVolumeId, initialCourse, compileLessons, library, publicBook, saveBook, selectBook, sourceLabel } from './library.js';

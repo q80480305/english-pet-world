@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { activeBook } from './books.js';
@@ -8,6 +9,33 @@ import { completePractice, createPractice, scoreBookAnswer } from '../../game/bo
 import { createInitialProgress } from '../../game/progressSystem.js';
 
 describe('supplemental textbook practice', () => {
+  it('pairs the 32 new picture cards with usage practice in all eight volumes', () => {
+    const added = new Set();
+    let groups = 0;
+    for (const volume of library) {
+      const before = groups;
+      for (const lesson of volume.lessons) {
+        for (const set of lesson.sets.filter(s => s.kind === 'words')) {
+          if (!studyIcons[set.words[0].id]?.[0].startsWith('original/')) continue;
+          const usage = lesson.sets.find(s => s.id === set.id.replace(/^words-/, 'use-'));
+          expect(usage.words).toEqual(set.words);
+          expect(lesson.unitId).not.toBe('R');
+          for (const word of set.words) {
+            added.add(word.id);
+            expect(studyIcons[word.id]).toEqual(['original/' + word.id + '.svg']);
+            expect(word.sentence.toLowerCase()).toContain(word.en);
+            const sentence = word.sentence.toLowerCase().split(/[^a-z-]/);
+            expect(set.words.filter(w => sentence.includes(w.en))).toEqual([word]);
+          }
+          groups += 2;
+        }
+      }
+      expect(groups).toBeGreaterThan(before);
+    }
+    expect(added.size).toBe(32);
+    expect(groups).toBe(30);
+  });
+
   it('keeps the public U1 greeting preview represented in the Cantonese-Shanghai upper volume', () => {
     const volume = library.find(item => item.textbookId === 'gd_gdshanghai_primary:3s_2024');
     const lesson = volume.lessons.find(item => item.lessonId.endsWith(':U1:1'));
@@ -127,5 +155,30 @@ describe('supplemental textbook practice', () => {
     const snapshot = { textbook, progress: createInitialProgress(), wallet: { coins: 0 } };
     const first = scoreBookAnswer(snapshot, { ...normal, step }).snapshot;
     expect(scoreBookAnswer(first, { ...english, step: nextStep }).snapshot.wallet.coins).toBe(1);
+  });
+
+  it('waits for interrupted main-lesson errors before paying the shared review bonus', () => {
+    const initial = initialCourse();
+    const group = 'words-cheek-chin-eyebrow-tongue';
+    const book = { ...activeBook(initial), mistakes: [0], missedTargets: { 0: ['ear'] },
+      practice: { 0: { [group]: { done: true, missed: ['chin'] } } } };
+    let saved = { textbook: saveBook(initial, book), progress: createInitialProgress(), wallet: { coins: 0 } };
+    function finish(run) {
+      for (let step = run.targets.length; step < run.rounds.length; step++) {
+        saved = scoreBookAnswer(saved, { ...run, step }).snapshot;
+      }
+    }
+    expect(pendingCount(book, 0)).toBe(2);
+    expect(createPractice(book, 0, true, true)).toBeNull();
+    finish(createPractice(book, 0, true, true, group));
+    expect(pendingCount(activeBook(saved.textbook), 0)).toBe(1);
+    expect(saved.wallet.coins).toBe(0);
+    finish(createPractice(activeBook(saved.textbook), 0, false));
+    expect(saved.wallet.coins).toBe(16);
+    finish(createPractice(activeBook(saved.textbook), 0, true, true));
+    expect(pendingCount(activeBook(saved.textbook), 0)).toBe(0);
+    expect(saved.wallet.coins).toBe(18);
+    finish(createPractice(activeBook(saved.textbook), 0, true, false, group));
+    expect(saved.wallet.coins).toBe(18);
   });
 });
