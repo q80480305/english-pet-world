@@ -1,5 +1,43 @@
 const ACTIVE_STAGES = new Set(['teaching', 'question', 'paused']);
 
+function placeKey(session) {
+  return session.reviewVocabularyId ? 'review' : session.lessonId;
+}
+
+// Keep the existing currentSession for automatic reload. Other lessons and
+// the short vocabulary review can be resumed independently from the list.
+export function lessonPlaces(progress) {
+  const places = { ...progress.lessonPlaces };
+  const current = progress.currentSession;
+  if (current) {
+    // Older reviews embedded the interrupted lesson in the review itself.
+    const previous = current.returnSession;
+    if (previous?.lessonId && !previous.reviewVocabularyId) places[previous.lessonId] = previous;
+    places[placeKey(current)] = current;
+  }
+  return places;
+}
+
+export function saveLessonSession(progress, session, { finished = false } = {}) {
+  const places = lessonPlaces(progress);
+  if (finished && progress.currentSession) delete places[placeKey(progress.currentSession)];
+  if (session) delete places[placeKey(session)];
+  return {
+    ...progress, lessonPlaces: places,
+    currentSession: session, currentLessonId: session?.lessonId || null,
+  };
+}
+
+export function latestLessonSession(progress) {
+  return progress.currentSession || Object.values(lessonPlaces(progress))
+    .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+}
+
+export function answeredCount(session) {
+  const stage = session?.stage === 'paused' ? session.stageBeforePause : session?.stage;
+  return stage === 'question' ? session.questionIndex + Number(Boolean(session.answered)) : 0;
+}
+
 function boundedIndex(value, length) {
   if (!Number.isFinite(value) || length <= 0) return 0;
   return Math.max(0, Math.min(length - 1, Math.floor(value)));
@@ -19,7 +57,7 @@ export function createLessonSession(activity, now = Date.now()) {
     feedback: typeof activity.feedback === 'string' ? activity.feedback : '',
     ...(Array.isArray(activity.questionIds) ? { questionIds: [...activity.questionIds] } : {}),
     ...(typeof activity.reviewVocabularyId === 'string' ? { reviewVocabularyId: activity.reviewVocabularyId } : {}),
-    ...(activity.returnSession && typeof activity.returnSession === 'object' ? { returnSession: { ...activity.returnSession } } : {}),
+    ...(activity.returnLessonId ? { returnLessonId: activity.returnLessonId } : {}),
     stageBeforePause: ACTIVE_STAGES.has(activity.stageBeforePause) ? activity.stageBeforePause : null,
     updatedAt: now,
   };
@@ -50,7 +88,8 @@ export function resumeLessonSession(session, lesson, questionCount, validQuestio
     feedback: typeof session.feedback === 'string' ? session.feedback : '',
     ...(questionIds ? { questionIds } : {}),
     ...(typeof session.reviewVocabularyId === 'string' ? { reviewVocabularyId: session.reviewVocabularyId } : {}),
-    ...(session.returnSession && typeof session.returnSession === 'object' ? { returnSession: { ...session.returnSession } } : {}),
+    ...(session.returnLessonId || session.returnSession?.lessonId
+      ? { returnLessonId: session.returnLessonId || session.returnSession.lessonId } : {}),
     ...(session.stage === 'paused' ? { stageBeforePause } : {}),
   };
 }

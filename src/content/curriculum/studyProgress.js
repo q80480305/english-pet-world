@@ -60,6 +60,43 @@ function saveStatus(book, index, setId = 'main', status) {
   return { ...book, practice: { ...book.practice, [index]: lesson } };
 }
 
+// The English-only variant of a clue occupies the same slot in a practice.
+export function roundKey(round) {
+  return (round.type === 'example' ? 'clue' : round.type) + ':' + (round.card.id || round.target);
+}
+
+// Keep only references to this edition's cards. Review never replaces the
+// original completion, and a short error review has its own place marker.
+export function savePlace(book, session, step = session.step, now = Date.now()) {
+  const { index, setId, retry, rounds, mistakesOnly, missedAgain } = session;
+  if (session.textbookId !== book.textbookId || !canStudy(book, index, setId, retry) || !rounds[step]) return book;
+  const status = studyStatus(book, index, setId);
+  const place = {
+    step, retry: Boolean(retry), updatedAt: now,
+    order: rounds.map(roundKey),
+    options: rounds.map(r => r.choices.map(w => w.id || w.en)),
+    missedAgain, hint: step === session.step && Boolean(session.hint),
+    wrong: step === session.step ? session.wrong : undefined,
+  };
+  return saveStatus(book, index, setId, {
+    ...status, [mistakesOnly ? 'correctionPlace' : 'place']: place,
+  });
+}
+
+export function questionProgress(book, index, set) {
+  const lesson = book.lessons[index];
+  const status = studyStatus(book, index, set?.id);
+  const done = set ? Boolean(status.done) : index < book.completed;
+  const cards = set ? set.words.length : new Set(lesson.targets).size;
+  const total = cards * (set || lesson.focus ? 2 : 1);
+  const place = status.place;
+  const resumable = place?.retry === done && place.order?.length === cards + total &&
+    Number.isInteger(place.step) && place.step >= 0 && place.step < cards + total;
+  const answered = resumable ? Math.max(0, place.step - cards) : 0;
+  return { done, resumable, answered, completed: done ? total : answered, total,
+    label: done ? '已完成' : resumable ? '进行中' : '未完成' };
+}
+
 // Keep evidence in the same edition / lesson / group as the exercise, never in
 // the coin ledger. A hint or correction still counts as practice.
 export function recordStudyAnswer(book, session, now) {
@@ -119,10 +156,14 @@ export function markCorrected(book, session) {
 
 export function finishStudy(book, session) {
   const { index, setId, retry, targets, missedAgain } = session;
+  const status = { ...studyStatus(book, index, setId) };
+  if (!session.mistakesOnly) delete status.place;
+  // A full review can change which targets are eligible for a short retry.
+  delete status.correctionPlace;
+  book = saveStatus(book, index, setId, status);
   if (!setId) {
     return retry ? finishReview(book, index, targets, missedAgain) : { ...book, completed: index + 1 };
   }
-  const status = studyStatus(book, index, setId);
   const missed = Array.isArray(status.missed)
     ? status.missed.filter(target => !retry || !targets.includes(target) || missedAgain.includes(target)) : [];
   return saveStatus(book, index, setId, { ...status, done: true, missed });

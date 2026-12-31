@@ -2,11 +2,14 @@ import { assetUrl } from '../assets/manifest.js';
 import { PetPortrait } from './PetPortrait.jsx';
 import { getEquippedCosmetic, PET_COSMETICS } from './petSystem.js';
 
-export function WardrobePage({ pet, pets, inventory, onChange, onSwitchPet, onShop, onSpeak, settings }) {
+export function WardrobePage({ pet, pets, inventory, onChange, onSwitchPet, onShop, onTry, onSpeak, settings }) {
   const owned = PET_COSMETICS.filter((item) => inventory.includes(item.id));
   const equipped = getEquippedCosmetic(pet);
   const prompt = 'Which hat should I wear?';
-  const preview = <PetPortrait pet={pet} state="happy" className="wardrobe-pet" />;
+  const preview = <span key={pet.id + '-' + equipped?.id} className={equipped ? 'outfit-arrival' : 'outfit-rest'}>
+    <PetPortrait pet={pet} state="happy" className="wardrobe-pet" />
+    {equipped && <span aria-hidden="true" className="outfit-sparkles"><i>✦</i><i>♥</i><i>♥</i><i>✦</i></span>}
+  </span>;
 
   const tryOn = (event) => {
     event.preventDefault();
@@ -56,6 +59,7 @@ export function WardrobePage({ pet, pets, inventory, onChange, onSwitchPet, onSh
             <div className="empty-wardrobe">
               <img src={assetUrl('icon.wardrobe')} alt="" />
               <strong>还没有帽子</strong>
+              <button className="wardrobe-action" onClick={onTry}>免费试戴</button>
               <button className="wardrobe-action" onClick={onShop}>去商店</button>
             </div>
           )}

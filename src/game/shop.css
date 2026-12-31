@@ -1,0 +1,33 @@
+.app-shell.app-page-shop .shop-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 7px;
+  overflow: visible;
+}
+.app-shell.app-page-shop .shop-tabs button { flex: 1 0 auto; white-space: nowrap; }
+.app-page-shop .shop-item-art { position: relative; padding: 0; border: none; cursor: pointer; }
+.app-page-shop .shop-item-art img { object-fit: contain; transition: transform .25s ease; }
+.app-page-shop .shop-item-art:active img:first-child { transform: scale(.89) rotate(8deg); }
+.app-page-shop .shop-item-art img.item-voice {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 27px;
+  height: 27px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #ffffffd9;
+}
+.app-page-shop .shop-item-copy { display: flex; flex-direction: column; align-items: center; width: 100%; text-align: center; }
+.app-page-shop .shop-item-copy > span { font-size: 13px; line-height: 1.35; }
+.app-page-shop .shop-item-copy p { margin-bottom: auto; }
+.app-page-shop .shop-item-copy button { width: 100%; justify-content: center; }
+.app-page-shop .shop-item-copy .product-use:enabled { background: #d9f8dc; color: #176142; border: 1px solid #8dd5a8; box-shadow: 0 3px 0 #79bd9b; }
+@media (max-width: 680px) {
+  .app-shell.app-page-shop .shop-tabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; padding: 6px; }
+  .app-shell.app-page-shop .shop-tabs button { padding: 6px 2px; min-height: 44px; font-size: 14px; }
+  .app-shell.app-page-shop .shop-item-copy button { padding: 7px 3px; font-size: 14px; min-height: 44px; }
+  .app-page-shop .shop-item-copy p { overflow-wrap: anywhere; }
+  .app-page-shop .shop-item-copy > span { letter-spacing: 0; }
+}

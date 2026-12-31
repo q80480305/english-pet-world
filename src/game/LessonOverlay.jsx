@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { IslandSceneCanvas } from './IslandSceneCanvas.jsx';
 import { PetPortrait } from './PetPortrait.jsx';
+import { answeredCount } from './lessonSession.js';
 import './lessonStage.css';
 
 const questionTypeLabel = {
@@ -18,13 +19,16 @@ function SoundIcon() {
 function LessonHeader({ activity, lesson, questionCount, onClose, onPause, onToggleMute, muted, questionMode }) {
   const total = questionMode ? questionCount : lesson.teachingWords.length;
   const cursor = questionMode ? activity.questionIndex + 1 : activity.wordIndex + 1;
+  const completed = answeredCount(activity);
   return (
     <header className="lesson-top">
       <button className="overlay-close" onClick={onClose} aria-label="退出课堂">×</button>
       <div className="lesson-header-center lesson-progress-label">
         <span className="lesson-breadcrumb">{lesson.titleZh}</span>
-        <strong>{questionMode ? '一起挑战' : '先认识新朋友'}</strong>
-        <span className="lesson-count-pill">{cursor}<i>/</i>{total}</span>
+        {questionMode ? <strong className="lesson-answer-count" aria-live="polite">
+          <span>已完成 {completed} 题</span><span>未完成 {total - completed} 题</span>
+        </strong> : <strong>先认识新朋友</strong>}
+        <span className="lesson-count-pill" aria-label={'第 ' + cursor + ' 项，共 ' + total + ' 项'}>{cursor}<i>/</i>{total}</span>
       </div>
       <div className="lesson-tools">
         {questionMode && <button className="audio-round" onClick={onToggleMute} aria-label={muted ? '打开声音' : '静音'}><SoundIcon /></button>}
@@ -157,7 +161,7 @@ export function LessonOverlay({ activity, lesson, question, questionCount, setti
       <div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="learn" /></div>
       <section className={'lesson-overlay ' + (questionMode ? 'question-overlay' : 'teaching-overlay')}>
         <LessonHeader activity={activity} lesson={lesson} questionCount={questionCount} onClose={onClose} onPause={onPause} onToggleMute={onToggleMute} muted={settings.muted} questionMode={questionMode} />
-        <div className="lesson-progress-rail"><i style={{ width: Math.round(((questionMode ? activity.questionIndex + 1 : activity.wordIndex + 1) / Math.max(questionMode ? questionCount : lesson.teachingWords.length, 1)) * 100) + '%' }} /></div>
+        <div className="lesson-progress-rail"><i style={{ width: Math.round(((questionMode ? answeredCount(activity) : activity.wordIndex + 1) / Math.max(questionMode ? questionCount : lesson.teachingWords.length, 1)) * 100) + '%' }} /></div>
         {!questionMode ? (
           <main className="teaching-stage lesson-stage-layout">
             <PetSidekick pet={pet} state={speaking ? 'happy' : 'idle'} english={word?.en || ''} chinese={settings.chineseHints ? word?.zh : ''} onPlay={() => playWithDifficulty(word?.en)} />

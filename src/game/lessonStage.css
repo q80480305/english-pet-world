@@ -101,6 +101,15 @@
 }
 
 .lesson-count-pill i { margin: 0 4px; color: #a4c4a8; font-style: normal; }
+.lesson-answer-count { display: flex; gap: 10px; line-height: 1.25; white-space: nowrap; }
+.lesson-header-center .lesson-answer-count > span:first-child { color: #176f58; }
+.lesson-header-center .lesson-answer-count > span:last-child { color: #3d6083; }
+@media (max-width: 700px) {
+  .lesson-answer-count { flex-direction: column; gap: 0; }
+}
+@media (max-width: 450px) {
+  .lesson-backdrop .question-overlay .lesson-header-center .lesson-breadcrumb { display: none; }
+}
 
 .lesson-tools {
   justify-self: end;

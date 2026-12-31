@@ -1,10 +1,12 @@
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { demoCurriculum, getLessonQuestions } from './content/demoCurriculum.js';
+import { careActivities, demoCurriculum, getLessonQuestions } from './content/demoCurriculum.js';
 import App from './App.jsx';
 import { defaultVolumeId, initialCourse, chooseCourse } from './content/curriculum/library.js';
 import { createPet } from './game/petSystem.js';
+import { createLessonSession } from './game/lessonSession.js';
+import { SHOP_ITEMS } from './game/shopCatalog.js';
 import { loadGame, resetGameStorage, saveGame } from './persistence/storage.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -58,6 +60,101 @@ describe('game entry and lesson loop', () => {
     await waitForElement(container, '.welcome-screen');
   }
 
+  async function restartWithSave(save, selector) {
+    await act(async () => { root.unmount(); });
+    if (save) await saveGame(save);
+    root = createRoot(container);
+    await act(async () => { root.render(<App />); });
+    await waitForElement(container, selector);
+  }
+
+  function preschoolSave(index, questionIndex, extra = {}) {
+    const pet = createPet('puppy');
+    const lessonId = demoCurriculum.lessons[index].id;
+    const completed = demoCurriculum.lessons.slice(0, index).map(l => l.id);
+    return {
+      pets: [pet], activePetId: pet.id, settings: { muted: true },
+      textbook: chooseCourse(initialCourse(), 'preschool'),
+      progress: {
+        completedLessonIds: completed, claimedLessonRewards: completed, currentLessonId: lessonId,
+        currentSession: createLessonSession({ kind: 'lesson', stage: 'question', lessonId, questionIndex }),
+        ...extra,
+      },
+    };
+  }
+
+  it('keeps each preschool lesson in place when replaying another one and reloading', async () => {
+    await restartWithSave(preschoolSave(1, 3), '.question-overlay');
+    const rows = () => container.querySelectorAll('.lesson-row');
+    const directory = async () => {
+      await click(container.querySelector('[aria-label="退出课堂"]'));
+      await click(container.querySelector('.world-action-study'));
+    };
+    await directory();
+    expect(rows()[1].textContent).toContain('进行中 · 3 / 8 题');
+    await click(rows()[0].querySelector('button'));
+    await click(container.querySelector('.lesson-next-button'));
+    await restartWithSave(null, '.teaching-overlay');
+    await directory();
+    expect(rows()[0].textContent).toContain('已完成 · 8 / 8 题');
+    expect(rows()[1].textContent).toContain('进行中 · 3 / 8 题');
+    await click(rows()[1].querySelector('button'));
+    expect(container.querySelector('.lesson-count-pill').textContent).toBe('4/8');
+    await directory();
+    await click(rows()[0].querySelector('button'));
+    expect(container.querySelector('.lesson-count-pill').textContent).toContain('2/');
+  });
+
+  it('records preschool completion before leaving the last correct answer, with one reward', async () => {
+    const lesson = demoCurriculum.lessons[0];
+    const last = getLessonQuestions(lesson.id).at(-1);
+    await restartWithSave(preschoolSave(0, 7), '.question-overlay');
+    await click(container.querySelector('[data-option-id="' + last.correctOptionId + '"]'));
+    const saved = await loadGame();
+    expect(saved.progress.completedLessonIds).toContain(lesson.id);
+    expect(saved.progress.currentSession).toBeNull();
+    expect(saved.wallet.coins).toBe(lesson.rewardCoins + last.rewardCoins);
+    await click(buttonWithText(container, '看看奖励'));
+    expect(container.querySelector('.reward-coins strong').textContent).toBe('+' + lesson.rewardCoins);
+    expect((await loadGame()).wallet.coins).toBe(saved.wallet.coins);
+    await restartWithSave(null, '.home-page');
+    await click(container.querySelector('.world-action-study'));
+    expect(container.querySelector('.lesson-row').textContent).toContain('已完成 · 8 / 8 题');
+    expect(container.querySelectorAll('.lesson-row button')[1].disabled).toBe(false);
+  });
+
+  it('keeps vocabulary review separate from the original unfinished preschool lesson', async () => {
+    const lesson = demoCurriculum.lessons[0];
+    const questions = getLessonQuestions(lesson.id).filter(q => q.vocabularyIds.includes('book'));
+    const save = preschoolSave(0, 4, { reviewQueue: [{ vocabularyId: 'book', nextReviewAt: 0 }] });
+    await restartWithSave(save, '.question-overlay');
+    async function directory() {
+      await click(container.querySelector('[aria-label="退出课堂"]'));
+      await click(container.querySelector('.world-action-study'));
+      expect(container.querySelector('.course-meter progress').value).toBe(4);
+      expect(container.querySelector('.lesson-row').textContent).toContain('进行中 · 4 / 8 题');
+    }
+    await directory();
+    await click(container.querySelector('.review-banner'));
+    await click(container.querySelector('[data-option-id="' + questions[0].correctOptionId + '"]'));
+    await click(container.querySelector('.lesson-next-button'));
+    await restartWithSave(null, '.question-overlay');
+    await directory();
+    expect(container.querySelector('.review-banner').textContent).toContain('已复习 1 / 2 题');
+    await click(container.querySelector('.lesson-row button'));
+    expect(container.querySelector('.lesson-count-pill').textContent).toBe('5/8');
+    await directory();
+    await click(container.querySelector('.review-banner'));
+    expect(container.querySelector('.lesson-count-pill').textContent).toBe('2/2');
+    await click(container.querySelector('[data-option-id="' + questions[1].correctOptionId + '"]'));
+    await click(container.querySelector('.lesson-next-button'));
+    expect(container.querySelector('.lesson-count-pill').textContent).toBe('5/8');
+    const saved = await loadGame();
+    expect(saved.progress.lessonPlaces).toEqual({});
+    expect(saved.progress.completedLessonIds).toEqual([]);
+    expect(saved.progress.currentSession.questionIndex).toBe(4);
+  });
+
   it('opens real textbook content without a pet, parent data or an uploaded book', async () => {
     await click(container.querySelector('.welcome-books'));
     expect(container.querySelector('.book-switch select').value).toBe(defaultVolumeId);
@@ -70,6 +167,32 @@ describe('game entry and lesson loop', () => {
     await click(container.querySelector('.scene-practice .book-action'));
     expect(container.querySelector('.book-stage').textContent).toContain('ear');
     expect(container.textContent).not.toContain('我的小教室');
+  });
+
+  it('continues the most recently opened group, including its first card, across reloads', async () => {
+    const find = selector => container.querySelector(selector);
+    await click(find('.welcome-books'));
+    await click(find('.book-feature .book-action'));
+    await click(find('.scene-practice .book-action'));
+    await click(find('.book-stage .book-action'));
+    const second = find('.book-model strong').textContent;
+    await click(find('.book-exit'));
+    await click(find('.study-menu summary'));
+    const group = [...container.querySelectorAll('.study-start')].find(el => el.textContent.includes('对话接龙'));
+    await click(group);
+    const first = find('.study-dialogue').textContent;
+    await restartWithSave(null, '.welcome-screen');
+    await click(find('.welcome-books'));
+    expect(find('.course-continue').textContent).toContain('对话接龙');
+    await click(find('.course-continue'));
+    expect(find('.study-dialogue').textContent).toBe(first);
+    await click(find('.book-exit'));
+    await click(find('.book-feature .book-action'));
+    expect(find('.book-model strong').textContent).toBe(second);
+    await click(find('.book-exit'));
+    expect(find('.course-continue').textContent).toContain('主课');
+    expect(find('.course-meter progress').value).toBe(0);
+    expect(find('.coin-pill').textContent).toBe('0');
   });
 
   it('gives guests the same saved cards while respecting review-only scope', async () => {
@@ -262,6 +385,92 @@ describe('game entry and lesson loop', () => {
     await waitForElement(container, '.parent-gate-page');
     expect(container.querySelector('[aria-label="加法答案"]')).toBeTruthy();
     expect(container.querySelector('.adopt-panel')).toBeNull();
+  });
+
+  async function enterCare(careId) {
+    const item = careActivities.find(c => c.id === careId);
+    for (const _ of item.teachIds) await click(container.querySelector('.care-scene-main-button'));
+    await click(container.querySelectorAll('.care-scene-option')[item.options.indexOf(item.correctAssetKey)]);
+    expect(container.querySelector('.companion-controls .care-scene-main-button').disabled).toBe(true);
+  }
+
+  it('links owned toys to repeatable play and saves just the chosen tool and one care reward', async () => {
+    const pet = createPet('cat');
+    await restartWithSave({
+      pets: [pet], activePetId: pet.id, settings: { muted: true },
+      wallet: { coins: 0, earnedTotal: 0, spentTotal: 0 },
+      inventory: { items: ['plane', 'rocket', 'bowl-leaf'] },
+    }, '.home-page');
+    const find = selector => container.querySelector(selector);
+    await click(find('.world-action-shop'));
+    expect(container.querySelectorAll('.shop-item')).toHaveLength(28);
+    expect([...container.querySelectorAll('.shop-item')].map(card => card.dataset.product))
+      .toEqual(SHOP_ITEMS.map(product => product.id));
+    await click(buttonWithText(find('.shop-tabs'), '已拥有'));
+    expect(container.querySelectorAll('.shop-item')).toHaveLength(4);
+    await click(find('[data-product="rocket"] .product-use'));
+    await enterCare('play');
+    expect(find('.companion-speech').textContent).toContain('Catch the rocket!');
+    expect(container.querySelectorAll('.companion-tray button')).toHaveLength(3);
+    const launch = find('.companion-launch');
+    const finish = find('.companion-controls .care-scene-main-button');
+    await click(launch);
+    expect(find('.companion-performer.active')).toBeTruthy();
+    expect(finish.disabled).toBe(false);
+    await click(buttonWithText(find('.companion-tray'), '纸飞机'));
+    expect(finish.disabled).toBe(true);
+    await click(find('.companion-target'));
+    await click(launch);
+    expect((await loadGame()).wallet.coins).toBe(0);
+    await click(finish);
+    const saved = await loadGame();
+    expect(saved.wallet.coins).toBe(3);
+    expect(saved.inventory.preferred.play).toBe('plane');
+    await restartWithSave(null, '.home-page');
+    await click(find('.world-action-play'));
+    await enterCare('play');
+    expect(find('.companion-tray [aria-pressed=true]').textContent).toContain('纸飞机');
+    await click(find('.companion-launch'));
+    await click(find('.companion-controls .care-scene-main-button'));
+    expect((await loadGame()).wallet.coins).toBe(3);
+  });
+
+  it('keeps free try-ons temporary, saves an owned hat per pet, and cancels unfinished feeding', async () => {
+    const pet = createPet('puppy');
+    const friend = createPet('bird');
+    await restartWithSave({
+      pets: [pet, friend], activePetId: pet.id, settings: { muted: true },
+      wallet: { coins: 0, earnedTotal: 0, spentTotal: 0 },
+      inventory: { items: ['hat-crown', 'bowl-star'] },
+    }, '.home-page');
+    const find = selector => container.querySelector(selector);
+    await click(find('.world-action-care'));
+    await enterCare('hunger');
+    await click(buttonWithText(find('.companion-tray'), '星星食盆'));
+    await click(find('.companion-launch'));
+    expect(find('.companion-bowl').getAttribute('alt')).toBe('星星食盆');
+    expect(container.querySelectorAll('.companion-bites i')).toHaveLength(3);
+    await click(find('.care-scene-close'));
+    expect((await loadGame()).wallet.coins).toBe(0);
+    await click(find('.world-action-shop'));
+    await click(find('[data-product="hat-crown"] .product-use'));
+    await enterCare('dressUp');
+    await click(find('.companion-launch'));
+    expect(find('.companion-pet [data-cosmetic-id="hat-crown"]')).toBeTruthy();
+    await click(find('.companion-controls .care-scene-main-button'));
+    await click(find('.care-dressUp'));
+    await enterCare('dressUp');
+    await click(buttonWithText(find('.companion-tray'), '蓝色帽子'));
+    await click(find('.companion-target'));
+    expect(find('.companion-heading').textContent).toContain('试戴成功');
+    expect(find('.companion-pet [data-cosmetic-id="hat-blue"]')).toBeTruthy();
+    await click(find('.companion-controls .care-scene-main-button'));
+    const saved = await loadGame();
+    expect(saved.pets[0].equippedCosmetics).toEqual(['hat-crown']);
+    expect(saved.pets[1].equippedCosmetics).toEqual([]);
+    expect(saved.inventory.items).toEqual(['hat-crown', 'bowl-star']);
+    expect(saved.inventory.preferred.hunger).toBeUndefined();
+    expect(saved.wallet.coins).toBe(3);
   });
 
   it('shows only purchased hats and keeps the selected hat on the pet preview', async () => {

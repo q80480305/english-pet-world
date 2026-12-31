@@ -1,7 +1,7 @@
 import { grantCoins } from './progressSystem.js';
-import { saveBook } from '../content/curriculum/library.js';
+import { library, saveBook } from '../content/curriculum/library.js';
 import { activeBook } from '../content/curriculum/books.js';
-import { canStudy, finishStudy, mainCards, markCorrected, pendingCount, pendingTargets, recordStudyAnswer } from '../content/curriculum/studyProgress.js';
+import { canStudy, finishStudy, mainCards, markCorrected, pendingCount, pendingTargets, recordStudyAnswer, roundKey, savePlace, studyStatus } from '../content/curriculum/studyProgress.js';
 
 function shuffled(values) {
   const result = [...values];
@@ -50,7 +50,82 @@ export function createPractice(book, index, retry, mistakesOnly = false, setId, 
       if (targets.includes(lesson.focus)) add('pet', lesson.focus, lesson.patterns[0]);
     }
   }
-  return { textbookId: book.textbookId, index, setId, retry, targets, rounds, step: 0, missedAgain: [] };
+  const session = { textbookId: book.textbookId, index, setId, retry, mistakesOnly, targets, rounds, step: 0, missedAgain: [] };
+  const status = studyStatus(book, index, setId);
+  const place = mistakesOnly ? status.correctionPlace : status.place;
+  if (place?.retry !== Boolean(retry) || !Number.isInteger(place.step) || !rounds[place.step] ||
+      !Array.isArray(place.order) || place.order.length !== rounds.length) return session;
+  const byKey = new Map(rounds.map(r => [roundKey(r), r]));
+  const byCard = new Map(cards.map(w => [w.id || w.en, w]));
+  const restored = [];
+  for (const [i, key] of place.order.entries()) {
+    const round = byKey.get(key);
+    if (!round || (i < targets.length) !== (round.type === 'teach')) return session;
+    byKey.delete(key);
+    const ids = place.options?.[i];
+    if (Array.isArray(ids) && ids.length === round.choices.length && new Set(ids).size === ids.length) {
+      const choices = ids.map(id => byCard.get(id));
+      if (choices.every(Boolean) && choices.includes(round.card)) round.choices = choices;
+    }
+    restored.push(round);
+  }
+  const current = restored[place.step];
+  const wrong = current.choices.find(w => w.en === place.wrong && w !== current.card);
+  return { ...session, resumed: true, step: place.step, rounds: restored, hint: Boolean(place.hint),
+    wrong: wrong?.en, missedAgain: targets.filter(t => place.missedAgain?.includes?.(t)) };
+}
+
+function rewardKey(book, index, setId, round) {
+  const lesson = book.lessons[index];
+  return setId
+    ? JSON.stringify(['study', lesson.lessonId, setId, round.type === 'example' ? 'clue' : round.type, round.card.id])
+    : JSON.stringify(['book', book.textbookId, lesson.lessonId || index, round.type, round.target]);
+}
+
+// Previous releases recorded each paid question but not the shuffled order.
+// Recover the unanswered subset once, leaving completed groups and coins alone.
+export function recoverBookPlaces(state, rewarded = []) {
+  if (!Array.isArray(rewarded) || !rewarded.length) return state;
+  const paid = new Set(rewarded);
+  // Early versions didn't create a publicProgress entry until lesson one
+  // was finished. A reward can be the only evidence that a book was opened.
+  const paidBooks = new Set();
+  for (const key of paid) {
+    if (typeof key !== 'string' || !key.startsWith('["book",')) continue;
+    try { paidBooks.add(JSON.parse(key)[1]); } catch { /* Ignore incomplete legacy keys. */ }
+  }
+  const activeId = state.activeId;
+  let next = state;
+  for (const { textbookId } of [...library, ...(state.books || [])]) {
+    if (!paidBooks.has(textbookId) && !state.publicProgress?.[textbookId] &&
+        !state.books?.some(b => b.textbookId === textbookId)) continue;
+    let book = activeBook({ ...next, activeId: textbookId });
+    if (!book) continue;
+    const original = book;
+    for (let i = 0; i <= book.completed && i < book.lessons.length; i++) {
+      const lesson = book.lessons[i];
+      for (const id of [undefined, ...(lesson.sets || []).map(s => s.id)]) {
+        const status = studyStatus(book, i, id);
+        if (status.place || status.done || (!id && i < book.completed)) continue;
+        // Do not expose a lesson beyond a parent's limit. Its data is kept
+        // here so the place will be available when the range is widened.
+        const available = { ...book, location: Math.max(i, book.location) };
+        const run = createPractice(available, i, false, false, id);
+        if (!run) continue;
+        const answered = [], remaining = [];
+        for (const round of run.rounds) {
+          if (round.type === 'teach') continue;
+          (paid.has(rewardKey(book, i, id, round)) ? answered : remaining).push(round);
+        }
+        if (!answered.length || !remaining.length) continue;
+        run.rounds = [...run.rounds.slice(0, run.targets.length), ...answered, ...remaining];
+        const last = Math.max(0, ...Object.values(status.answers || {}).map(a => a.lastAt || 0));
+        book = { ...savePlace(available, run, run.targets.length + answered.length, last), location: book.location };
+      }
+    }
+    if (book !== original) next = saveBook({ ...next, activeId: textbookId }, book);
+  }
+  return next === state ? state : { ...next, activeId };
 }
 
 function validSession(book, session) {
@@ -74,12 +149,10 @@ export function scoreBookAnswer(snapshot, session, now = Date.now()) {
 
   const finished = step === rounds.length - 1;
   const corrected = recordStudyAnswer(markCorrected(book, session), session, now);
-  const updated = finished ? completePractice(corrected, session) : corrected;
+  const updated = finished ? completePractice(corrected, session) : savePlace(corrected, session, step + 1, now);
   const lesson = book.lessons[index];
   const key = ['book', book.textbookId, lesson.lessonId || index];
-  const questionId = setId
-    ? JSON.stringify(['study', lesson.lessonId, setId, round.type === 'example' ? 'clue' : round.type, round.card.id])
-    : JSON.stringify([...key, round.type, round.target]);
+  const questionId = rewardKey(book, index, setId, round);
   const reviewId = JSON.stringify([...key, 'mistakes']);
   const newAnswer = !retry && !progress.rewardedQuestionIds.includes(questionId);
   const clearedMistakes = retry && finished && pendingCount(book, index) > 0 && pendingCount(updated, index) === 0;

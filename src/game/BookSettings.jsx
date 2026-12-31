@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { activeBook, reviewTargets } from '../content/curriculum/books.js';
-import { lessonErrors, pendingCount, questionNames, studyStatus } from '../content/curriculum/studyProgress.js';
+import { lessonErrors, pendingCount, questionNames, questionProgress } from '../content/curriculum/studyProgress.js';
 import { assetUrl } from '../assets/manifest.js';
 import { bookModeName, chooseCourse, library, saveBook, series, sourceLabel } from '../content/curriculum/library.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
@@ -57,15 +57,17 @@ function Directory({ book, update }) {
         {book.lessons.map((lesson, i) => <option value={i} key={i}>{i + 1} · {lesson.unitId} {lesson.section} {lesson.opening?.title || lesson.title}{i === book.lessons.length - 1 ? '（全册）' : ''}</option>)}
       </select>
     </label>
-    <p className="book-note">{!next ? '本册已完成，可随时复习。' : limited ? '已到设定位置。向后调整范围可以继续学新课。' :
+    <p className="book-note">{!next ? '本册主课已完成，可继续分组练习或复习。' : limited ? '已到设定位置。向后调整范围可以继续学新课。' :
       '下一课 · ' + (next.opening?.title || next.title) + '。按顺序解锁，调整范围不会跳课。'}</p>
     {book.lessons.map((lesson, i) => {
       const learned = i < book.completed;
+      const main = questionProgress(book, i);
       const missed = reviewTargets(book, i);
       const pending = pendingCount(book, i);
       return <details key={lesson.lessonId + i} className="book-item">
         <summary><span>{i + 1}. {lesson.unitId} {lesson.section} · {lesson.opening?.title || lesson.title}</span>
           <small>{learned ? pending ? '已学 · 待复习' : '已学 · 可复习' : i === book.completed && !limited ? '当前课' : '未学'}</small></summary>
+        <p>主课{main.label} · {main.completed} / {main.total} 题</p>
         <p>{lesson.unitTitle} · {sourceLabel(lesson)}</p>
         {lesson.opening && <p>词卡练习 · {lesson.title}<br />情景听说<br />{lesson.opening.lines.map(l => l.en).join(' / ')}</p>}
         <p>{lesson.newVocabularyIds?.length === 0 ? '复习' : '词卡'}　{lesson.words.map(w => w.en + ' ' + w.zh).join('、')}</p>
@@ -73,12 +75,15 @@ function Directory({ book, update }) {
         {lesson.phonics.length > 0 && <p>语音　{lesson.phonics.join('、')}</p>}
         <p>{[lesson.listeningTask, lesson.interactionTask, lesson.petTask].join(' → ')}</p>
         {missed.length > 0 && <p>再练一练　{missed.join('、')}</p>}
-        {lesson.sets?.map(set => <details className="study-syllabus" key={set.id}>
-          <summary>{studyStatus(book, i, set.id).done ? '✓ ' : ''}{set.title} · {set.words.length * 2} 题</summary>
-          {set.words.map(word => <p key={word.id}>
-            <b>{word.en}　{word.zh}</b><br />{word.sentence}　{word.translation}
-          </p>)}
-        </details>)}
+        {lesson.sets?.map(set => {
+          const group = questionProgress(book, i, set);
+          return <details className="study-syllabus" key={set.id}>
+            <summary>{group.done ? '✓ ' : ''}{set.title} · {group.label} {group.completed} / {group.total} 题</summary>
+            {set.words.map(word => <p key={word.id}>
+              <b>{word.en}　{word.zh}</b><br />{word.sentence}　{word.translation}
+            </p>)}
+          </details>;
+        })}
       </details>;
     })}
   </div>;

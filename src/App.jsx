@@ -1,4 +1,4 @@
-import { scoreBookAnswer } from './game/bookPractice.js';
+import { recoverBookPlaces, scoreBookAnswer } from './game/bookPractice.js';
 import { BookCollection } from './game/BookCollection.jsx';
 import { BookPlayer } from './game/Books.jsx';
 import { bookModeName, chooseCourse, courseTitle, defaultVolumeId, initialCourse } from './content/curriculum/library.js';
@@ -16,19 +16,14 @@ import { LessonOverlay } from './game/LessonOverlay.jsx';
 import { AudioProvider } from './audio/audioProvider.js';
 import { careActivities, demoCurriculum, getLessonQuestions } from './content/demoCurriculum.js';
 import { PetDialogueDirector } from './game/dialogueSystem.js';
-import { createPet, getPetNeedSummary, getPetMood, satisfyPetNeed, tickPetNeeds, choosePetCosmetic, removePetCosmetic, triggerDressUpInterest, PET_COSMETICS, PET_SPECIES } from './game/petSystem.js';
+import { createPet, getPetNeedSummary, getPetMood, satisfyPetNeed, tickPetNeeds, choosePetCosmetic, removePetCosmetic, triggerDressUpInterest, PET_SPECIES } from './game/petSystem.js';
 import { CARE_REWARD_COOLDOWN_MS, beginLearningSession, completeLesson, createInitialProgress, enqueueReviewVocabulary, findRelatedRetryQuestion, getDueReviewIds, getLearningSummary, grantCoins, markVocabularyIntroduced, recordAnswer } from './game/progressSystem.js';
-import { createLessonSession, resumeLessonSession } from './game/lessonSession.js';
+import { answeredCount, createLessonSession, latestLessonSession, lessonPlaces, resumeLessonSession, saveLessonSession } from './game/lessonSession.js';
 import { exportSave, getStorageHealth, loadGame, resetGameStorage, saveGame } from './persistence/storage.js';
 
-const SHOP_ITEMS = [
-  ...PET_COSMETICS,
-  { id: 'ball-rainbow', name: 'Rainbow ball', zh: '彩虹球', category: 'toy', price: 25, assetKey: 'ball', emoji: '🏀' },
-  { id: 'bed-cloud', name: 'Cloud bed', zh: '云朵小床', category: 'room', price: 45, assetKey: 'bed', emoji: '🛏️' },
-  { id: 'turtle', name: 'Turtle', zh: '乌龟伙伴', category: 'pet', price: 100, petSpecies: 'turtle', emoji: '🐢' },
-  { id: 'rabbit', name: 'Rabbit', zh: '兔子伙伴', category: 'pet', price: 100, petSpecies: 'rabbit', emoji: '🐰' },
-  { id: 'bird', name: 'Bird', zh: '小鸟伙伴', category: 'pet', price: 120, petSpecies: 'bird', emoji: '🐦' },
-];
+import { CARE_CATEGORIES, careProducts, carePrompt, ownsProduct } from './game/shopCatalog.js';
+import { ShopPage } from './game/ShopPage.jsx';
+
 const NAV_ITEMS = [['home', '宠物屋', 'home'], ['learn', '学英语', 'learn'], ['shop', '小商店', 'shop'], ['wardrobe', '衣柜', 'wardrobe'], ['collection', '词卡', 'collection']];
 
 function localDateKey(date = new Date()) {
@@ -44,6 +39,21 @@ function initialSnapshot() {
     progress: createInitialProgress(), dialogueState: null,
     textbook: initialCourse({ books: [], publicProgress: {} }),
     firstVisitPending: true, lastActiveAt: Date.now(),
+  };
+}
+
+function restorePreschool(session) {
+  const lesson = demoCurriculum.lessons.find(item => item.id === session?.lessonId);
+  if (!lesson) return null;
+  const bank = getLessonQuestions(lesson.id);
+  return resumeLessonSession(session, lesson, bank.length, bank.map(q => q.id));
+}
+
+function finishPreschool(snapshot, lesson, now) {
+  const { progress, rewardCoins } = completeLesson(snapshot.progress, lesson, now);
+  return {
+    ...snapshot, progress: saveLessonSession(progress, null, { finished: true }),
+    wallet: grantCoins(snapshot.wallet, rewardCoins, now).wallet,
   };
 }
 
@@ -114,19 +124,11 @@ export default function App() {
           ...(stored.settings || {}),
           difficulty: ['beginner', 'normal', 'advanced'].includes(stored.settings?.difficulty) ? stored.settings.difficulty : 'normal',
         },
-        textbook: initialCourse(stored.textbook),
+        textbook: recoverBookPlaces(initialCourse(stored.textbook), stored.progress?.rewardedQuestionIds),
         dailySeconds: stored.dailySeconds || {},
         progress: { ...createInitialProgress(), ...(stored.progress || {}) },
       } : defaults;
-      setSnapshot(next);
-      const savedLesson = demoCurriculum.lessons.find((item) => item.id === next.progress.currentLessonId);
-      const savedQuestions = savedLesson ? getLessonQuestions(savedLesson.id) : [];
-      const resumedActivity = resumeLessonSession(
-        next.progress.currentSession,
-        savedLesson,
-        next.progress.currentSession?.questionIds?.length || savedQuestions.length,
-        savedQuestions.map((item) => item.id),
-      );
+      const resumedActivity = restorePreschool(next.progress.currentSession);
       if (window.location.hash === '#/textbooks') {
         if (!usesBook(next.textbook) || next.textbook.mode === 'extension') {
           next.textbook = chooseCourse(next.textbook, activeBook(next.textbook)?.textbookId || defaultVolumeId);
@@ -136,8 +138,9 @@ export default function App() {
       } else if (resumedActivity && !usesBook(next.textbook)) {
         setActivity(resumedActivity);
         setPage('learn');
-        next.progress.currentSession = createLessonSession(resumedActivity);
+        next.progress = saveLessonSession(next.progress, createLessonSession(resumedActivity));
       }
+      setSnapshot(next);
       setOnboarding(next.activePetId ? null : 'welcome');
       directorRef.current = new PetDialogueDirector({ state: next.dialogueState || null, settings: next.settings });
       directorRef.current.resetSession({ preserveHistory: true });
@@ -167,14 +170,15 @@ export default function App() {
     if (!loaded || !snapshot || !saveAllowed) return undefined;
     const previous = lastSnapshotRef.current;
     lastSnapshotRef.current = snapshot;
-    const courseChanged = previous?.textbook?.activeId !== snapshot.textbook?.activeId ||
-      previous?.textbook?.mode !== snapshot.textbook?.mode;
+    const flush = previous?.textbook !== snapshot.textbook ||
+      previous?.progress.currentSession !== snapshot.progress.currentSession ||
+      previous?.inventory !== snapshot.inventory || previous?.activePetId !== snapshot.activePetId;
     const persist = () => {
-      saveGame(snapshot, { keepLatest: true, flush: courseChanged }).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
+      saveGame(snapshot, { keepLatest: true, flush }).then(() => { setStorageHealth(getStorageHealth()); setSaveMessage(''); })
         .catch((error) => { setStorageHealth(getStorageHealth()); setSaveMessage(error.message); });
     };
     // Commit purchases and wardrobe changes before a timer tick can cancel them.
-    if (previous && (previous.wallet !== snapshot.wallet || previous.pets !== snapshot.pets || previous.inventory !== snapshot.inventory || previous.textbook !== snapshot.textbook || previous.activePetId !== snapshot.activePetId)) {
+    if (previous && (flush || previous.wallet !== snapshot.wallet || previous.pets !== snapshot.pets)) {
       persist();
       return;
     }
@@ -249,18 +253,11 @@ export default function App() {
   const setLessonActivity = (nextActivity) => {
     const resolved = typeof nextActivity === 'function' ? nextActivity(activity) : nextActivity;
     setActivity(resolved);
-    updateSnapshot((current) => {
-      if (!current) return current;
-      const session = createLessonSession(resolved);
-      return {
-        ...current,
-        progress: {
-          ...current.progress,
-          currentLessonId: session?.lessonId || null,
-          currentSession: session,
-        },
-      };
-    });
+    // The last correct answer is already saved. Pausing its feedback screen
+    // must not recreate an unfinished lesson.
+    if (resolved?.earned !== undefined) return;
+    const session = createLessonSession(resolved);
+    updateSnapshot(current => ({ ...current, progress: saveLessonSession(current.progress, session) }));
   };
   const play = useCallback(async (text, options = {}) => {
     if (!text) return;
@@ -321,40 +318,41 @@ export default function App() {
     } else openDialogue({ id: 'learning-invitation', trigger: 'learning_milestone', fallbackText: "Let's learn a new word!", options: [{ id: 'learn', fallbackText: 'Learn together', action: 'start_lesson' }, { id: 'review', fallbackText: 'Review a word', action: 'start_review' }, { id: 'later', fallbackText: 'Later', action: 'later' }], relatedVocabularyIds: [] });
   };
 
+  const continueLesson = saved => {
+    const resumed = restorePreschool(saved);
+    if (!resumed) return false;
+    if (resumed.stage === 'paused') resumed.stage = resumed.stageBeforePause;
+    setLessonActivity(resumed);
+    setPage('learn');
+    const selectedLesson = demoCurriculum.lessons.find(item => item.id === resumed.lessonId);
+    const bank = getLessonQuestions(resumed.lessonId);
+    const id = resumed.questionIds?.[resumed.questionIndex];
+    const current = id ? bank.find(q => q.id === id) : bank[resumed.questionIndex];
+    play(resumed.stage === 'teaching' ? selectedLesson.teachingWords[resumed.wordIndex]?.en
+      : resumed.answered ? resumed.feedback : current?.prompt.en);
+    return true;
+  };
   const startLesson = (lessonId) => {
     const selectedLesson = demoCurriculum.lessons.find((item) => item.id === lessonId);
     if (!selectedLesson) return;
+    if (continueLesson(lessonPlaces(snapshot.progress)[lessonId])) return;
     const nextActivity = { kind: 'lesson', lessonId, stage: 'teaching', wordIndex: 0, questionIndex: 0, hinted: false, answered: false, feedback: '' };
     setActivity(nextActivity);
     updateSnapshot((current) => {
       const progress = markVocabularyIntroduced(beginLearningSession(current.progress), [selectedLesson.teachingWords[0]?.id].filter(Boolean));
-      return { ...current, progress: { ...progress, currentLessonId: lessonId, currentSession: createLessonSession(nextActivity) } };
+      return { ...current, progress: saveLessonSession(progress, createLessonSession(nextActivity)) };
     });
     setPage('learn');
     play(selectedLesson.teachingWords[0]?.en);
   };
-  const resumeLesson = () => {
-    const lessonId = snapshot.progress.currentLessonId;
-    if (!lessonId) return;
-    const selectedLesson = demoCurriculum.lessons.find((item) => item.id === lessonId);
-    if (!selectedLesson) return;
-    const selectedQuestions = getLessonQuestions(lessonId);
-    const savedActivity = resumeLessonSession(snapshot.progress.currentSession, selectedLesson, snapshot.progress.currentSession?.questionIds?.length || selectedQuestions.length, selectedQuestions.map((item) => item.id));
-    if (savedActivity) {
-      setLessonActivity(savedActivity);
-      setPage('learn');
-      play(savedActivity.stage === 'teaching'
-        ? selectedLesson.teachingWords[savedActivity.wordIndex]?.en
-        : getLessonQuestions(lessonId)[savedActivity.questionIndex]?.prompt.en);
-      return;
-    }
-    startLesson(lessonId);
-  };
+  const resumeLesson = () => continueLesson(latestLessonSession(snapshot.progress));
   const startReview = () => {
+    const places = lessonPlaces(snapshot.progress);
+    if (continueLesson(places.review)) return;
     const vocabularyId = getDueReviewIds(snapshot.progress)[0];
     if (!vocabularyId) return;
     const eligibleQuestions = demoCurriculum.questions.filter((item) => item.vocabularyIds?.includes(vocabularyId))
-      .filter((item) => snapshot.progress.completedLessonIds.includes(item.lessonId) || item.lessonId === snapshot.progress.currentLessonId);
+      .filter((item) => snapshot.progress.completedLessonIds.includes(item.lessonId) || places[item.lessonId]);
     const firstQuestion = eligibleQuestions[0];
     if (!firstQuestion) {
       notify('这个词的课堂练习暂时还没有可用题目。');
@@ -362,9 +360,7 @@ export default function App() {
     }
     const selectedLesson = demoCurriculum.lessons.find((item) => item.id === firstQuestion.lessonId);
     const questionIds = eligibleQuestions.filter((item) => item.lessonId === selectedLesson.id).map((item) => item.id);
-    const returnSession = activity?.kind === 'lesson' && !activity.reviewVocabularyId
-      ? createLessonSession(activity)
-      : snapshot.progress.currentSession;
+    const returnLessonId = latestLessonSession(snapshot.progress)?.lessonId;
     const reviewActivity = {
       kind: 'lesson',
       lessonId: selectedLesson.id,
@@ -376,16 +372,12 @@ export default function App() {
       feedback: '',
       questionIds,
       reviewVocabularyId: vocabularyId,
-      ...(returnSession ? { returnSession } : {}),
+      returnLessonId,
     };
     setActivity(reviewActivity);
     updateSnapshot((current) => ({
       ...current,
-      progress: {
-        ...beginLearningSession(current.progress),
-        currentLessonId: selectedLesson.id,
-        currentSession: createLessonSession(reviewActivity),
-      },
+      progress: saveLessonSession(beginLearningSession(current.progress), createLessonSession(reviewActivity)),
     }));
     setPage('learn');
     play(firstQuestion.prompt.en);
@@ -397,19 +389,23 @@ export default function App() {
   const answerQuestion = (optionId) => {
     if (!question || activity.answered) return;
     const correct = optionId === question.correctOptionId;
+    const finalAnswer = correct && !activity.reviewVocabularyId && activity.questionIndex === questions.length - 1;
+    const now = Date.now();
     const reward = correct && !snapshot.progress.rewardedQuestionIds.includes(question.id)
       ? grantCoins(snapshot.wallet, question.rewardCoins || 1) : null;
     updateSnapshot((current) => {
-      const progress = recordAnswer(current.progress, question, { correct, hinted: activity.hinted, selectedOption: question.options.find((option) => option.id === optionId), now: Date.now() });
+      const progress = recordAnswer(current.progress, question, { correct, hinted: activity.hinted, selectedOption: question.options.find((option) => option.id === optionId), now });
       const baseReward = correct && !current.progress.rewardedQuestionIds.includes(question.id) ? question.rewardCoins || 1 : 0;
-      const coinGrant = baseReward ? grantCoins(current.wallet, baseReward) : null;
+      const coinGrant = baseReward ? grantCoins(current.wallet, baseReward, now) : null;
       if (coinGrant?.earned) progress.rewardedQuestionIds.push(question.id);
-      return { ...current, progress, wallet: coinGrant?.wallet || current.wallet };
+      const answered = { ...current, progress, wallet: coinGrant?.wallet || current.wallet };
+      return finalAnswer ? finishPreschool(answered, lesson, now) : answered;
     });
     if (correct) {
       if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: question.action?.animationKey === 'sleep' ? 'sleep' : question.action?.animationKey === 'jump' ? 'play' : 'happy', lastInteractionAt: Date.now() }));
       const feedback = question.responseEn || 'Great job! You found it!';
       setLessonActivity((current) => ({ ...current, answered: true, feedback,
+        ...(finalAnswer ? { earned: snapshot.progress.claimedLessonRewards.includes(lesson.id) ? 0 : lesson.rewardCoins } : {}),
         coinFeedback: reward?.earned ? '+' + reward.earned + ' 金币' : '本题已领过金币',
       }));
       play(feedback);
@@ -419,6 +415,9 @@ export default function App() {
       setLessonActivity((current) => {
         if (!retryQuestion) return { ...current, hinted: true, feedback };
         const currentQuestionIds = current.questionIds || getLessonQuestions(current.lessonId).map((item) => item.id);
+        if (currentQuestionIds.slice(0, current.questionIndex + 1).includes(retryQuestion.id)) {
+          return { ...current, hinted: true, feedback };
+        }
         if (currentQuestionIds[current.questionIndex + 1] === retryQuestion.id) return { ...current, hinted: true, feedback };
         const nextQuestionIds = currentQuestionIds.filter((id) => id !== retryQuestion.id);
         nextQuestionIds.splice(Math.min(current.questionIndex + 1, nextQuestionIds.length), 0, retryQuestion.id);
@@ -436,30 +435,24 @@ export default function App() {
       return;
     }
     if (activity.reviewVocabularyId) {
-      const savedSession = activity.returnSession;
-      const returnLesson = demoCurriculum.lessons.find((item) => item.id === savedSession?.lessonId);
-      const returnQuestions = returnLesson ? getLessonQuestions(returnLesson.id) : [];
-      const restoredActivity = resumeLessonSession(savedSession, returnLesson, savedSession?.questionIds?.length || returnQuestions.length, returnQuestions.map((item) => item.id));
+      const savedSession = lessonPlaces(snapshot.progress)[activity.returnLessonId];
+      const restoredActivity = restorePreschool(savedSession);
       updateSnapshot((current) => ({
         ...current,
-        progress: {
-          ...current.progress,
-          currentLessonId: restoredActivity?.lessonId || null,
-          currentSession: restoredActivity ? createLessonSession(restoredActivity) : null,
-        },
+        progress: saveLessonSession(current.progress, createLessonSession(restoredActivity), { finished: true }),
       }));
       setActivity(restoredActivity);
       setPage('learn');
-      notify('复习完成，我们回到刚才的小课堂。');
+      notify(restoredActivity ? '复习完成，我们回到刚才的小课堂。' : '复习完成！');
       play('Great review!');
       return;
     }
-    const result = completeLesson(snapshot.progress, lesson);
-    const lessonGrant = grantCoins(snapshot.wallet, result.rewardCoins);
-    updateSnapshot((current) => ({ ...current, progress: { ...result.progress, currentLessonId: null, currentSession: null }, wallet: grantCoins(current.wallet, result.rewardCoins).wallet }));
-    setActivity({ kind: 'lesson', lessonId: lesson.id, stage: 'reward', earned: lessonGrant.earned });
+    // Legacy saves could be sitting on the final feedback before completion.
+    const earned = activity.earned ?? (snapshot.progress.claimedLessonRewards.includes(lesson.id) ? 0 : lesson.rewardCoins);
+    if (activity.earned === undefined) updateSnapshot(current => finishPreschool(current, lesson, Date.now()));
+    setActivity({ kind: 'lesson', lessonId: lesson.id, stage: 'reward', earned });
     if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: 'celebrate', affection: Math.min(100, pet.affection + 5) }));
-    play(lessonGrant.earned ? 'Great learning! You earned coins!' : 'Great learning!');
+    play(earned ? 'Great learning! You earned coins!' : 'Great learning!');
   };
   const endActivity = () => {
     const finished = activity?.stage === 'reward';
@@ -490,10 +483,12 @@ export default function App() {
     play(nextWord.en);
   };
 
-  const startCare = (careId) => {
+  const startCare = (careId, productId) => {
     const item = careActivities.find((entry) => entry.id === careId);
     if (!item || !activePet) return;
-    setCare({ item, stage: 'teaching', wordIndex: 0, answered: false, hinted: false });
+    const preferred = careId === 'dressUp' ? activePet.equippedCosmetics?.at(-1) : snapshot.inventory.preferred?.[careId];
+    setCare({ item, stage: 'teaching', wordIndex: 0, answered: false, hinted: false,
+      productId: productId || preferred });
     setPage('home');
     play(item.line);
   };
@@ -510,17 +505,31 @@ export default function App() {
       progress: enqueueReviewVocabulary(current.progress, care.item.relatedVocabularyIds, Date.now()),
     }));
     setCare((current) => ({ ...current, stage: 'action', answered: true }));
-    if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: care.item.action === 'sleep' ? 'sleep' : care.item.action === 'groom' ? 'wash' : care.item.action === 'feed' ? 'eat' : 'play' }));
-    play(care.item.actionPrompt);
+    const tool = careProducts(care.item.id, snapshot.inventory.items).find(t => t.id === care.productId);
+    play(carePrompt(care.item, tool));
   };
-  const finishCare = () => {
-    if (!care || !activePet) return;
-    updatePet(activePet.id, (pet) => satisfyPetNeed(pet, care.item.needType));
+  const finishCare = (product) => {
+    if (care?.stage !== 'action' || !care.answered || !activePet) return;
+    const owned = product && snapshot.inventory.items.includes(product.id) &&
+      CARE_CATEGORIES[product.category]?.careId === care.item.id;
     const now = Date.now();
     const lastRewardAt = snapshot.progress.careRewardAt?.[care.item.id] || 0;
     const canEarnCoins = now - lastRewardAt >= CARE_REWARD_COOLDOWN_MS;
     const careGrant = canEarnCoins ? grantCoins(snapshot.wallet, 3, now) : null;
-    updateSnapshot((current) => ({ ...current, progress: canEarnCoins ? { ...current.progress, careRewardAt: { ...(current.progress.careRewardAt || {}), [care.item.id]: now } } : current.progress, wallet: careGrant?.wallet || current.wallet }));
+    updateSnapshot(current => {
+      const pets = current.pets.map(pet => {
+        if (pet.id !== activePet.id) return pet;
+        const cared = satisfyPetNeed(pet, care.item.needType, now);
+        if (owned && product.category === 'dress') cared.equippedCosmetics = [product.id];
+        return cared;
+      });
+      const preferred = { ...current.inventory.preferred, [care.item.id]: owned ? product.id : null };
+      const progress = current.progress;
+      const eligible = now - (progress.careRewardAt?.[care.item.id] || 0) >= CARE_REWARD_COOLDOWN_MS;
+      return { ...current, pets, inventory: { ...current.inventory, preferred },
+        progress: eligible ? { ...progress, careRewardAt: { ...progress.careRewardAt, [care.item.id]: now } } : progress,
+        wallet: eligible ? grantCoins(current.wallet, 3, now).wallet : current.wallet };
+    });
     const response = care.item.response;
     setCare(null);
     notify((careGrant?.earned ? '+' + careGrant.earned + ' 金币 · ' : '') + response);
@@ -546,6 +555,7 @@ export default function App() {
     }
     if (option.action === 'start_lesson') {
       if (usesBook(snapshot.textbook)) { setPage('learn'); return; }
+      if (resumeLesson()) return;
       const target = demoCurriculum.lessons.find((item) => !snapshot.progress.completedLessonIds.includes(item.id)) || demoCurriculum.lessons[0];
       startLesson(target.id);
     }
@@ -553,12 +563,12 @@ export default function App() {
 
   const purchase = (item) => {
     if (purchaseLockRef.current) return;
-    const alreadyOwned = snapshot.inventory.items.includes(item.id) || (item.category === 'pet' && snapshot.pets.some((pet) => pet.species === item.petSpecies));
+    const alreadyOwned = ownsProduct(item, snapshot.inventory.items, snapshot.pets);
     if (alreadyOwned) { notify('这个物品已经在宠物屋啦。'); return; }
     if (snapshot.wallet.coins < item.price) { notify('金币还不够，完成一节小课可以得到金币。'); return; }
     purchaseLockRef.current = true;
     updateSnapshot((current) => {
-      const nowOwned = current.inventory.items.includes(item.id) || (item.category === 'pet' && current.pets.some((pet) => pet.species === item.petSpecies));
+      const nowOwned = ownsProduct(item, current.inventory.items, current.pets);
       if (nowOwned || current.wallet.coins < item.price) return current;
       const wallet = { ...current.wallet, coins: current.wallet.coins - item.price, spentTotal: current.wallet.spentTotal + item.price };
       if (item.category === 'pet') { const pet = createPet(item.petSpecies); return { ...current, wallet, pets: [...current.pets, pet], activePetId: pet.id }; }
@@ -569,6 +579,16 @@ export default function App() {
     });
     window.setTimeout(() => { purchaseLockRef.current = false; }, 0);
     notify(item.zh + ' 已加入收藏！');
+  };
+  const useProduct = (item) => {
+    if (!ownsProduct(item, snapshot.inventory.items, snapshot.pets)) return;
+    if (item.category === 'pet') {
+      const pet = snapshot.pets.find(p => p.species === item.petSpecies);
+      updateSnapshot({ activePetId: pet.id });
+      setPage('home');
+      return;
+    }
+    startCare(CARE_CATEGORIES[item.category].careId, item.id);
   };
   const equip = (item) => {
     if (!activePet || (item && !snapshot.inventory.items.includes(item.id))) return;
@@ -645,11 +665,12 @@ export default function App() {
         </div>
       </header>}
       {page === 'home' && <HomePage textbook={snapshot.textbook} pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onBooks={openTextbooks} onGo={setPage} onParent={openParent} onSpeak={play} />}
-      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer onCorrect={answerBookQuestion} reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
+      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer voiceUnavailable={audioRef.current?.isAvailable() === false} onCorrect={answerBookQuestion} reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
       {page === 'learn' && !usesBook(snapshot.textbook) && <LearnPage onBooks={openTextbooks} progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
-      {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} />}
+      {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets}
+        activePet={activePet} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} onUse={useProduct} onSpeak={play} />}
       {page === 'wardrobe' && <WardrobePage pet={activePet} pets={snapshot.pets} inventory={snapshot.inventory.items} settings={snapshot.settings}
-        onChange={equip} onSpeak={play}
+        onChange={equip} onSpeak={play} onTry={() => startCare('dressUp')}
         onShop={() => { setShopCategory('dress'); setPage('shop'); }} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
       {page === 'collection' && currentBook && <BookCollection book={currentBook} review={snapshot.textbook.mode === 'review'}
         hints={snapshot.settings.chineseHints !== false} play={play} onLearn={() => setPage('learn')} />}
@@ -663,7 +684,7 @@ export default function App() {
       <button className={page === 'parents' || page === 'parentGate' ? 'active' : ''} onClick={openParent}><Icon name="parents" size={21} /><span>家长</span></button>
     </nav>}
       {activity && <LessonOverlay activity={activity} lesson={lesson} question={question} questionCount={questions.length} settings={snapshot.settings} pet={activePet} onPlay={play} onBeginQuestions={beginQuestions} onAnswer={answerQuestion} onNext={nextQuestion} onClose={endActivity} onPause={pauseActivity} onResume={resumeActivity} onTeachNext={teachNextWord} onHint={() => { setLessonActivity((current) => ({ ...current, hinted: true })); play(question?.prompt.en, { rate: snapshot.settings.difficulty === 'beginner' ? 0.68 : 0.84 }); }} onToggleMute={() => toggleSetting('muted', !snapshot.settings.muted)} speaking={isSpeaking} />}
-    {care && <CareOverlay care={care} pet={activePet} settings={snapshot.settings} onPlay={play} onClose={() => setCare(null)} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.prompt)} />}
+    {care && <CareOverlay care={care} inventory={snapshot.inventory.items} pet={activePet} settings={snapshot.settings} onPlay={play} onClose={() => { stopVoice(); setCare(null); }} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.prompt)} />}
     {dialogue && <DialogueOverlay node={dialogue} pet={activePet} muted={snapshot.settings.muted} onPlay={play} onChoose={handleDialogue} onClose={() => { setDialogue(null); audioRef.current?.stop(); }} />}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;
@@ -793,7 +814,7 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
           <section className="learn-card">
             <div className="learn-card-top"><div className="learn-icon"><Icon name="learn" size={20} /></div><span>LET’S LEARN</span><div className="progress-mini">{book ? book.completed + "/" + book.lessons.length : usesBook(textbook) ? heading : progress.completedLessonIds.length + "/" + demoCurriculum.lessons.length}</div></div>
             <h2>{book ? book.metadata.title + ' · ' + book.metadata.bookLevel : heading}</h2>
-            <p>{book ? upcoming ? courseTitle(upcoming) : '本册已完成 · 复习' : usesBook(textbook) ? '独立练习' : next.titleZh + ' · 约 5 分钟'}</p>
+            <p>{book ? upcoming ? courseTitle(upcoming) : '主课已完成 · 练习与复习' : usesBook(textbook) ? '独立练习' : next.titleZh + ' · 约 5 分钟'}</p>
             <button className="learn-cta" onClick={() => onGo('learn')}>{book ? '进入教材课堂' : '开始小课堂'} <span>→</span></button>
             {!book && <button className="home-book-link" onClick={onBooks}>打开新教材课堂 →</button>}
             <div className="learn-dots">{!usesBook(textbook) && demoCurriculum.lessons.map((item, index) => <span key={item.id} className={progress.completedLessonIds.includes(item.id) ? 'done' : index === progress.completedLessonIds.length ? 'current' : ''} />)}</div>
@@ -824,12 +845,64 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
 }
 function LearnPage({ onBooks, progress, onStartLesson, onResumeLesson, onReview }) {
   const due = getDueReviewIds(progress);
-  return <div className="page learning-page"><button className="book-action to-textbooks" onClick={onBooks}>新教材课堂 · 四套教材八册 →</button><div className="page-heading"><div><div className="eyebrow">A SMALL STEP EVERY DAY <span /></div><h1>英语小课堂</h1><p>先听一听、看一看，再和小伙伴一起答题。</p></div><div className="learning-progress-badge"><strong>{progress.completedLessonIds.length}</strong><span>/ 4 课完成</span></div></div>{progress.currentLessonId && <button className="resume-lesson-button" onClick={onResumeLesson}>继续上次的小课堂 →</button>}<div className="curriculum-warning"><span>🌱</span><div><strong>学前听说预备 · 原创启蒙</strong><p>听声音，找图片，和小伙伴一起开口说。</p></div><span className="demo-pill">启蒙</span></div>{due.length > 0 && <button className="review-banner" onClick={onReview}><span>🔁</span><div><strong>有几个旧词想和你再见面</strong><small>{due.length} 个词可以轻松复习</small></div><b>开始复习 →</b></button>}<div className="unit-heading"><div><span>UNIT 01</span><h2>Hello, Little World!</h2><p>你好，小小世界</p></div><div className="unit-sprout">🌿</div></div><div className="lesson-list">{demoCurriculum.lessons.map((item, index) => { const done = progress.completedLessonIds.includes(item.id); const locked = !done && index > progress.completedLessonIds.length; return <article key={item.id} className={'lesson-row ' + (done ? 'complete ' : '') + (locked ? 'locked' : '')}><div className="lesson-number">{done ? '✓' : String(index + 1).padStart(2, '0')}</div><div className="lesson-art"><img src={assetUrl(item.assetKey)} alt="" /></div><div className="lesson-copy"><span>LESSON {String(index + 1).padStart(2, '0')} · {item.estimatedMinutes} 分钟</span><h3>{item.titleZh}</h3><p>{item.title} · {item.newVocabularyIds.length} 个新词</p></div><div className="lesson-word-preview">{item.teachingWords.slice(0, 3).map((word) => <img key={word.id} src={assetUrl(word.assetKey)} title={word.en} alt="" />)}</div><button disabled={locked} onClick={() => onStartLesson(item.id)}>{done ? '再玩一次' : locked ? '继续前一课' : '开始'} <span>→</span></button></article>; })}</div><p className="lesson-footnote">学前练习单独记录 · 家长区可切换教材</p></div>;
-}
-
-function ShopPage({ coins, inventory, pets, category, setCategory, onBuy }) {
-  const tabs = [['all', '全部'], ['dress', '装扮'], ['toy', '玩具'], ['room', '房间'], ['pet', '新伙伴']];
-  return <div className="page shop-page"><div className="page-heading"><div><div className="eyebrow">A LITTLE SOMETHING FOR YOUR FRIEND <span /></div><h1>小小商店</h1><p>用学习得到的金币，为宠物屋挑一件喜欢的东西。</p></div><div className="shop-balance"><img src={assetUrl('coin')} alt="" /><strong>{coins}</strong><span>金币</span></div></div><div className="shop-tabs">{tabs.map(([id, label]) => <button key={id} className={category === id ? 'active' : ''} onClick={() => setCategory(id)}>{label}</button>)}</div><div className="shop-grid">{SHOP_ITEMS.filter((item) => category === 'all' || item.category === category).map((item, index) => { const owned = inventory.includes(item.id) || item.category === 'pet' && pets.some((pet) => pet.species === item.petSpecies); return <article key={item.id} className={'shop-item shop-item-' + (index % 4)}><div className="shop-item-art">{item.category === 'pet' ? <PetImage pet={{ species: item.petSpecies }} state="happy" /> : <img src={assetUrl(item.assetKey)} alt="" />}<span className="item-shine">✦</span></div><div className="shop-item-copy"><span>{item.category === 'pet' ? 'NEW FRIEND' : item.category.toUpperCase()}</span><h3>{item.zh}</h3><p>{item.name}</p><button disabled={owned} onClick={() => onBuy(item)}>{owned ? '已经拥有' : <><img src={assetUrl('coin')} alt="" />{item.price} · 选一个</>}</button></div></article>; })}</div><div className="shop-note"><span>🌼</span><p>基础食物、清洁和玩具可以免费使用。金币来自学习与照护小任务。</p></div></div>;
+  const places = lessonPlaces(progress);
+  const latest = latestLessonSession(progress);
+  const lessons = demoCurriculum.lessons;
+  const total = lessons.reduce((n, lesson) => n + lesson.questionIds.length, 0);
+  const answered = lessons.reduce((n, lesson) => n + (progress.completedLessonIds.includes(lesson.id)
+    ? lesson.questionIds.length : answeredCount(places[lesson.id])), 0);
+  return <div className="page learning-page">
+    <button className="book-action to-textbooks" onClick={onBooks}>新教材课堂 · 四套教材八册 →</button>
+    <div className="page-heading">
+      <div><div className="eyebrow">A SMALL STEP EVERY DAY <span /></div>
+        <h1>英语小课堂</h1><p>先听一听、看一看，再和小伙伴一起答题。</p>
+      </div>
+      <div className="learning-progress-badge">
+        <strong>{progress.completedLessonIds.length}</strong><span>/ {lessons.length} 课完成</span>
+      </div>
+    </div>
+    <section className="course-meter" aria-label="启蒙课进度">
+      <div><strong>已完成 {answered} / {total} 题</strong><span>未完成 {total - answered} 题</span></div>
+      <progress value={answered} max={total} aria-label="启蒙课已完成题数" />
+      {latest && !latest.reviewVocabularyId && <button className="course-continue" onClick={onResumeLesson}>
+        <span>继续上次的小课堂 · {lessons.find(l => l.id === latest.lessonId)?.titleZh}</span><b>继续 →</b>
+      </button>}
+    </section>
+    <div className="curriculum-warning"><span>🌱</span><div><strong>学前听说预备 · 原创启蒙</strong>
+      <p>听声音，找图片，和小伙伴一起开口说。</p></div><span className="demo-pill">启蒙</span>
+    </div>
+    {(due.length > 0 || places.review) && <button className="review-banner" onClick={onReview}>
+      <span>🔁</span><div><strong>有几个旧词想和你再见面</strong>
+        <small>{places.review ? '已复习 ' + answeredCount(places.review) + ' / ' + places.review.questionIds.length + ' 题'
+          : due.length + ' 个词可以轻松复习'}</small>
+      </div><b>{places.review ? '继续复习' : '开始复习'} →</b>
+    </button>}
+    <div className="unit-heading"><div><span>UNIT 01</span><h2>Hello, Little World!</h2><p>你好，小小世界</p></div><div className="unit-sprout">🌿</div></div>
+    <div className="lesson-list">{lessons.map((item, index) => {
+      const done = progress.completedLessonIds.includes(item.id);
+      const locked = !done && index > progress.completedLessonIds.length;
+      const saved = places[item.id];
+      const count = answeredCount(saved);
+      const length = saved?.questionIds?.length || item.questionIds.length;
+      return <article key={item.id} className={'lesson-row ' + (done ? 'complete ' : '') + (locked ? 'locked' : '')}>
+        <div className="lesson-number">{done ? '✓' : String(index + 1).padStart(2, '0')}</div>
+        <div className="lesson-art"><img src={assetUrl(item.assetKey)} alt="" /></div>
+        <div className="lesson-copy">
+          <span>LESSON {String(index + 1).padStart(2, '0')} · {item.estimatedMinutes} 分钟</span>
+          <h3>{item.titleZh}</h3>
+          <p>{item.title} · {item.newVocabularyIds.length} 个新词</p>
+          <p className="course-status-line">{done ? '已完成' : saved ? '进行中' : '未完成'} · {done ? item.questionIds.length : count} / {item.questionIds.length} 题</p>
+          {saved && done && <p>复习 {count} / {length} 题</p>}
+        </div>
+        <div className="lesson-word-preview">{item.teachingWords.slice(0, 3).map(word =>
+          <img key={word.id} src={assetUrl(word.assetKey)} title={word.en} alt="" />)}</div>
+        <button disabled={locked} onClick={() => onStartLesson(item.id)}>
+          {locked ? '未解锁' : saved ? '继续' : done ? '再玩一次' : '开始'} <span>→</span>
+        </button>
+      </article>;
+    })}</div>
+    <p className="lesson-footnote">学前练习单独记录 · 家长区可切换教材</p>
+  </div>;
 }
 
 function CollectionPage({ progress, filter, setFilter, onSpeak }) {

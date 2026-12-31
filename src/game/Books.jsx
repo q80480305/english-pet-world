@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { activeBook, allowed, reviewTargets } from '../content/curriculum/books.js';
-import { mainCards, markCorrected, recordStudyMiss, studyStatus } from '../content/curriculum/studyProgress.js';
+import { canStudy, mainCards, markCorrected, pendingTargets, questionProgress, recordStudyMiss, savePlace, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
 import { Explanation, ModelCard, StudyMenu } from './StudyCards.jsx';
 import { bookModeName, chooseCourse, courseTitle, library, saveBook, series } from '../content/curriculum/library.js';
@@ -20,9 +20,50 @@ function DialoguePreview({ scene, play, hints, active }) {
   </section>;
 }
 
+function CourseProgress({ book, review, start }) {
+  const groups = [];
+  let latest;
+  for (const [index, lesson] of book.lessons.entries()) {
+    if (review && index >= book.completed) break;
+    for (const set of [undefined, ...(lesson.sets || [])]) {
+      const progress = questionProgress(book, index, set);
+      if (review && !progress.done) continue;
+      groups.push({ ...progress, extra: !!set });
+      if (!canStudy(book, index, set?.id, progress.done)) continue;
+      const status = studyStatus(book, index, set?.id);
+      for (const mistakes of [false, true]) {
+        const place = mistakes ? status.correctionPlace : status.place;
+        if (!place || (latest && latest.time >= place.updatedAt)) continue;
+        if (mistakes ? !progress.done || !pendingTargets(book, index, set).length : !progress.resumable) continue;
+        latest = { time: place.updatedAt, index, set, mistakes, done: progress.done };
+      }
+    }
+  }
+  const total = groups.reduce((n, g) => n + g.total, 0);
+  const answered = groups.reduce((n, g) => n + g.completed, 0);
+  const extra = groups.filter(g => g.extra);
+  if (!total) return null;
+  const percent = Math.floor(100 * answered / total);
+  return <section className="course-meter" aria-label="本册学习进度">
+    <div><strong>{review ? '已学内容' : '本册答题进度'}</strong>
+      <b>{review ? answered + ' 题' : answered > 0 && !percent ? '不到 1%' : percent + '%'}</b>
+    </div>
+    <progress value={answered} max={total} aria-label="本册已完成题数" />
+    {!review && <div><span>已完成 {answered} / {total} 题</span><span>未完成 {total - answered} 题</span></div>}
+    <div><span>主课已完成 {book.completed} / {book.lessons.length} 课</span>
+      {!!extra.length && <span>练习已完成 {extra.filter(g => g.done).length} / {extra.length} 组</span>}</div>
+    {latest && <button className="course-continue"
+      onClick={() => start(latest.index, latest.done, latest.mistakes, latest.set?.id)}>
+      <span>接着上次 · 第 {latest.index + 1} 课 · {latest.mistakes ? '错题复习' : latest.set?.title || '主课'}</span>
+      <b>继续 →</b>
+    </button>}
+  </section>;
+}
+
 function CourseMap({ book, review, start, message, onEndReview, state, save, play, onBooks, hints, returned }) {
   const next = book.lessons[book.completed];
   const limited = next && book.completed > book.location;
+  const current = next && questionProgress(book, book.completed);
   return <div className="page book-page">
     <div className="book-map">
       <header className="book-header">
@@ -43,15 +84,16 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
         {onBooks && <button onClick={() => onBooks('collection')}>本册词卡</button>}
       </div>}
       {message && <div role="status" className="book-success">{message}</div>}
+      <CourseProgress book={book} review={review} start={start} />
       {onEndReview && <button className="book-action" onClick={onEndReview}>回到本册目录</button>}
       {review && !book.completed && <p>学完第一课后，就可以在这里复习。</p>}
       {!review && limited && <p>已经学到家长设置的位置啦。可以选一课再玩一次。</p>}
-      {!review && !next && <p>本册全部完成啦，可以和小伙伴一起复习。</p>}
+      {!review && !next && <p>本册主课已完成！可以继续分组练习，或和小伙伴一起复习。</p>}
       {!review && next && !limited && <section className="book-feature">
         <small>第 {book.completed + 1} 课 {next.section && ' · ' + next.section}</small>
         <h2>{courseTitle(next)}</h2>
         {next.opening && <DialoguePreview key={next.lessonId} scene={next.opening} play={play} hints={hints} />}
-        <button className="book-action" onClick={() => start(book.completed)}>{book.completed ? '继续学习' : '开始第一课'} →</button>
+        <button className="book-action" onClick={() => start(book.completed)}>{current.resumable ? '继续主课' : book.completed ? '继续学习' : '开始第一课'} · {current.answered} / {current.total} 题 →</button>
         <StudyMenu book={book} index={book.completed} start={start} returned={returned === book.completed} />
         <p>词卡练习 · {next.title}</p>
         <div className="course-cards">
@@ -65,16 +107,18 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
       {book.lessons.map((lesson, i) => {
         const done = i < book.completed;
         if (review && !done) return null;
+        const progress = questionProgress(book, i);
         const missed = reviewTargets(book, i);
         const unlocked = allowed(book, i, done);
         return <section key={i} className={'book-unit ' + (done ? 'done' : unlocked ? 'current' : 'locked')}>
           <button className="book-row" disabled={!unlocked} onClick={() => start(i, done)}>
             <span className="book-number">{done ? '✓' : i + 1}</span>
             <span className="book-row-copy"><small>{courseTitle(lesson)} {lesson.section}</small>
-              <strong>{lesson.opening?.title || lesson.title}</strong></span>
-            <span className="book-row-action">{done ? '整课复习' : unlocked ? '开始 →' : '未解锁'}</span>
+              <strong>{lesson.opening?.title || lesson.title}</strong>
+              <small className="course-status-line">主课{progress.label} · {progress.completed} / {progress.total} 题</small></span>
+            <span className="book-row-action">{!unlocked ? '未解锁' : progress.resumable ? done ? '继续复习' : '继续 →' : done ? '整课复习' : '开始 →'}</span>
           </button>
-          {missed.length > 0 && <button className="book-retry" onClick={() => start(i, true, true)}>错题复习 · {missed.length} 项 →</button>}
+          {missed.length > 0 && <button className="book-retry" onClick={() => start(i, true, true)}>{studyStatus(book, i).correctionPlace && '继续'}错题复习 · {missed.length} 项 →</button>}
           {done && <StudyMenu book={book} index={i} start={start} review={review} returned={returned === i} />}
         </section>;
       })}
@@ -95,7 +139,7 @@ const instructions = {
   ask: '听到这句回答，前一句是什么？',
 };
 
-export function BookPlayer({ state, save, onCorrect, play, onExtension, settings = {}, pet, onStop, reviewOnly, onEndReview }) {
+export function BookPlayer({ state, save, onCorrect, play, onExtension, settings = {}, pet, onStop, reviewOnly, onEndReview, voiceUnavailable }) {
   const book = activeBook(state);
   const [session, setSession] = useState(null);
   const [lineIndex, setLineIndex] = useState(-1);
@@ -108,7 +152,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   const voice = useRef(0);
   const review = state.mode === 'review' || reviewOnly;
   const hints = settings.chineseHints !== false;
-  const visual = settings.muted || fallback || pictureHint;
+  const visual = settings.muted || voiceUnavailable || fallback || pictureHint;
   useEffect(() => () => { voice.current++; onStop?.(); }, [onStop]);
   useEffect(() => {
     document.documentElement.scrollTop = 0;
@@ -143,8 +187,8 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   function show(next) {
     setLineIndex(-1);
     setMessage('');
-    setPictureHint(false);
-    setWrongChoice(null);
+    setPictureHint(Boolean(next?.hint));
+    setWrongChoice(next?.rounds[next.step].choices.find(w => w.en === next.wrong) || null);
     setSelected('');
     setSession(next);
     const round = next?.rounds[next.step];
@@ -155,8 +199,8 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     } else {
       voice.current++;
       onStop?.();
-      if (round && hints && next.rounds[next.step - 1]?.type !== 'match') {
-        play('点一点喇叭，选出图片的声音。', { lang: 'zh-CN' });
+      if (round && hints && (next.resumed || next.rounds[next.step - 1]?.type !== 'match')) {
+        speak('点一点喇叭，选出图片的声音。', { lang: 'zh-CN' });
       }
     }
   }
@@ -166,7 +210,10 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     if (!next) return;
     setReturned(setId ? index : null);
     const opening = book.lessons[index].opening;
-    if (!opening || mistakesOnly || setId) return show(next);
+    if (!opening || mistakesOnly || setId || next.resumed) {
+      save(saveBook(state, savePlace(book, next)));
+      return show(next);
+    }
     setMessage('');
     setSession({ ...next, opening: true });
     readDialogue(opening);
@@ -192,10 +239,15 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
       <button className="book-repeat" onClick={() => readDialogue(lesson.opening)}>
         <img src={assetUrl('icon.speaker')} alt="" /> 再听对话
       </button>
-      <button className="book-action" onClick={() => show({ ...session, opening: false })}>练习词卡 →</button>
+      <button className="book-action" onClick={() => {
+        save(saveBook(state, savePlace(book, session)));
+        show({ ...session, opening: false });
+      }}>练习词卡 →</button>
     </section>
   </div>;
   const isTeaching = type === 'teach';
+  const questionCount = rounds.length - session.targets.length;
+  const completed = Math.max(0, step - session.targets.length);
   const match = type === 'match' || type === 'example';
   const confirm = match || card.dialogue;
   const previous = retry && isTeaching && Object.values(studyStatus(book, index, session.setId).errors || {})
@@ -218,11 +270,12 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     if (!isTeaching && answer !== target) {
       const choice = choices.find(w => w.en === answer);
       if (!choice) return;
-      save(saveBook(state, recordStudyMiss(book, session, answer, visual || Boolean(wrongChoice))));
+      const updated = recordStudyMiss(book, session, answer, visual || Boolean(wrongChoice));
+      const attempt = { ...session, wrong: answer, hint: pictureHint };
+      if (retry && !session.missedAgain.includes(target)) attempt.missedAgain = [...session.missedAgain, target];
+      save(saveBook(state, savePlace(updated, attempt)));
+      setSession(attempt);
       setWrongChoice(choice);
-      if (retry && !session.missedAgain.includes(target)) {
-        setSession({ ...session, missedAgain: [...session.missedAgain, target] });
-      }
       setMessage('再听一次，看看有什么不同');
       setSelected('');
       speak(prompt, promptOptions);
@@ -230,17 +283,17 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     }
     const feedback = isTeaching ? '' : onCorrect?.({ ...session, assisted: visual || Boolean(wrongChoice) });
     const finished = step + 1 === rounds.length;
-    if (!onCorrect && !isTeaching) {
-      const corrected = markCorrected(book, session);
-      if (finished || corrected !== book) save(saveBook(state, finished ? completePractice(corrected, session) : corrected));
+    if (isTeaching || !onCorrect) {
+      const corrected = isTeaching ? book : markCorrected(book, session);
+      save(saveBook(state, finished ? completePractice(corrected, session) : savePlace(corrected, session, step + 1)));
     }
     if (finished) {
       show(null);
       const result = retry ? '复习完成！' : set ? '本组完成！' : '本课完成！';
-      setMessage(result + (feedback || ''));
+      setMessage(result + ' 已完成 ' + questionCount + ' / ' + questionCount + ' 题　' + (feedback || ''));
       return;
     }
-    show({ ...session, step: step + 1 });
+    show({ ...session, step: step + 1, wrong: undefined, hint: false, resumed: false });
     if (feedback) setMessage(feedback);
   }
 
@@ -255,9 +308,14 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
         <div><small>{courseTitle(lesson)} {lesson.section}</small>
           <strong>{retry ? '复习 · ' : ''}{set ? set.title.split(' · ')[0] : lesson.title}</strong>
         </div>
-        <small>{step + 1} / {rounds.length}</small>
+        <small>{isTeaching ? '词卡 ' + (step + 1) + ' / ' + session.targets.length : '第 ' + (completed + 1) + ' 题'}</small>
       </header>
-      <progress aria-label="本课进度" value={step + 1} max={rounds.length} />
+      <div className="question-meter">
+        <small>已完成 {completed} / {questionCount} 题 · 未完成 {questionCount - completed} 题</small>
+        <ol aria-label="答题进度">{Array.from({ length: questionCount }, (_, n) =>
+          <li key={n} className={n < completed ? 'answered' : ''} aria-current={!isTeaching && n === completed ? 'step' : undefined}
+            aria-label={'第 ' + (n + 1) + ' 题' + (n < completed ? '已完成' : '未完成')}>{n < completed ? '✓' : n + 1}</li>)}</ol>
+      </div>
       {!isTeaching && <div role="status" className="book-feedback">{message || (retry ? '复习中' : '每题首次答对 +1 金币')}</div>}
       {type === 'pet' && !wrongChoice && <img className="book-buddy" alt="小伙伴" src={assetUrl('pet.' + (pet?.species || 'puppy') + '.happy')} />}
       <h2>{showPicture ? '找出相同的图卡' : instruction}</h2>
@@ -293,7 +351,10 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
       {!isTeaching && confirm && <button className="book-action" disabled={!selected} onClick={() => advance(selected)}>
         ✓ {card.dialogue ? '选这句话' : visual ? '选这张图' : '选这个声音'}
       </button>}
-      {!visual && !isTeaching && <button className="book-hint" onClick={() => setPictureHint(true)}>
+      {!visual && !isTeaching && <button className="book-hint" onClick={() => {
+        setPictureHint(true);
+        save(saveBook(state, savePlace(book, { ...session, hint: true })));
+      }}>
         {card.dialogue ? '看接话提示' : '💡 看图提示'}
       </button>}
     </section>

@@ -1,3 +1,6 @@
+import { PET_COSMETICS } from './shopCatalog.js';
+export { PET_COSMETICS };
+
 const MAX_NEED_VALUE = 100;
 const MIN_NEED_VALUE = 0;
 const ACTIVE_TICK_MS = 6 * 60 * 1000;
@@ -50,12 +53,6 @@ export const PET_SPECIES = Object.freeze({
     preferredActivity: 'dressUp', soundKey: 'pet.bird.chirp', animationKey: 'bird',
   }),
 });
-
-// The shop, wardrobe, care activities and portrait use the same item IDs and art.
-export const PET_COSMETICS = [
-  { id: 'hat-blue', name: 'Blue hat', zh: '蓝色帽子', category: 'dress', price: 20, assetKey: 'blue-hat' },
-  { id: 'hat-red', name: 'Red hat', zh: '红色帽子', category: 'dress', price: 20, assetKey: 'red-hat' },
-];
 
 export function getEquippedCosmetic(pet) {
   const id = pet?.equippedCosmetics?.at(-1);

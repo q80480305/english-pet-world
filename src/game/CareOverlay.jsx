@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { CareInteraction } from './CareInteraction.jsx';
 import { assetUrl } from '../assets/manifest.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
 import { IslandSceneCanvas } from './IslandSceneCanvas.jsx';
-import { PET_COSMETICS } from './petSystem.js';
 import { PetPortrait } from './PetPortrait.jsx';
 import './careScene.css';
 
@@ -89,61 +88,22 @@ function QuestionStage({ care, pet, item, onClose, onPlay, onRepeat, onAnswer, s
   </div>;
 }
 
-function ActionStage({ care, pet, item, onClose, onPlay, onFinish, settings, onPlace }) {
-  const copy = ACTION_COPY[item.action] || ACTION_COPY.happy;
-  const [selected, setSelected] = useState(false);
-  const [placed, setPlaced] = useState(false);
-  useEffect(() => { setSelected(false); setPlaced(false); }, [item.id, care.stage]);
-  const trial = placed && item.action === 'dress'
-    ? PET_COSMETICS.find((entry) => entry.assetKey === item.correctAssetKey)
-    : null;
-  const previewPet = trial ? { ...pet, equippedCosmetics: [trial.id] } : pet;
-  const placeItem = () => {
-    if (!selected || placed) return;
-    setPlaced(true);
-    onPlace?.({ itemId: item.id, assetKey: item.correctAssetKey, action: item.action });
-  };
-  const handleDrop = (event) => {
-    event.preventDefault();
-    if (event.dataTransfer.getData('text/plain') !== item.correctAssetKey) return;
-    setSelected(true);
-    if (!placed) {
-      setPlaced(true);
-      onPlace?.({ itemId: item.id, assetKey: item.correctAssetKey, action: item.action });
-    }
-  };
-  return <div className={'care-scene-root care-scene-' + copy.color}>
-    <SceneBackdrop action={item.action} />
-    <StageHeader title={copy.title} onClose={onClose} step="一起完成照护" />
-    <main className="care-scene-layout care-scene-action-layout">
-      <PetArea pet={previewPet} state={placed ? copy.petState : 'happy'} line={placed ? item.response : item.actionPrompt} zh={settings.chineseHints ? (placed ? (trial ? '试戴成功！' : '做得真棒！') : '把物品放到小伙伴身边。') : ''} onRepeat={() => onPlay(placed ? item.response : item.actionPrompt)} muted={settings.muted} />
-      <section className="care-scene-action-panel" aria-label="完成照护互动">
-        <div className="care-scene-panel-heading"><span className="care-scene-mini-icon">{copy.emoji}</span><div><span className="care-scene-eyebrow">LET’S DO IT</span><h1>{placed ? 'Great job!' : item.actionPrompt}</h1><p>{settings.chineseHints ? (placed ? '小伙伴很开心。' : '点一下物品，再点目标位置。') : (placed ? 'Your pet is happy!' : 'Tap an item, then tap the target.')}</p></div></div>
-        <div className="care-scene-action-playfield">
-          <button type="button" className={'care-scene-action-item' + (selected ? ' is-selected' : '')} draggable onClick={() => setSelected(true)} onDragStart={(event) => { event.dataTransfer.setData('text/plain', item.correctAssetKey); setSelected(true); }} aria-label={'选择 ' + (demoCurriculum.vocabulary[item.correctAssetKey]?.en || item.en)}>
-            <span className="care-scene-action-pedestal"><img src={assetUrl(item.correctAssetKey)} alt="" /></span><strong>{demoCurriculum.vocabulary[item.correctAssetKey]?.en || item.en}</strong><small>{selected ? '已拿起来' : '点我'}</small>
-          </button>
-          <span className="care-scene-action-arrow" aria-hidden="true">➜</span>
-          <button type="button" className={'care-scene-target' + (placed ? ' is-placed' : '')} onClick={placeItem} onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} aria-label={placed ? '照护互动已完成' : '放到' + copy.target}>
-            <span className="care-scene-target-orbit">{placed ? '✓' : copy.emoji}</span><strong>{placed ? '完成啦！' : copy.target}</strong><small>{placed ? 'Lovely!' : selected ? '点这里' : '目标位置'}</small>
-          </button>
-        </div>
-        <div className={'care-scene-success-line' + (placed ? ' is-visible' : '')} aria-live="polite">{placed ? '✦ ' + item.response : ' '}</div>
-        <button className="care-scene-main-button" type="button" disabled={!placed} onClick={onFinish}>{placed ? '完成照护' : '先完成互动'}<span>→</span></button>
-        {!placed && <button type="button" className="care-scene-speak-action" onClick={() => onPlay(item.actionPrompt)}><img src={assetUrl('icon.speaker')} alt="" />再听一次</button>}
-      </section>
-    </main>
-  </div>;
-}
-
-export function CareOverlay({ care, pet, settings = {}, onPlay = () => {}, onClose = () => {}, onAnswer = () => {}, onContinueTeaching = () => {}, onFinish = () => {}, onRepeat = () => {}, onPlace }) {
+export function CareOverlay({ care, pet, inventory = [], settings = {}, onPlay = () => {}, onClose = () => {}, onAnswer = () => {}, onContinueTeaching = () => {}, onFinish = () => {}, onRepeat = () => {}, onPlace }) {
   const item = care?.item;
   if (!item) return null;
   const word = demoCurriculum.vocabulary[item.teachIds?.[care.wordIndex]] || demoCurriculum.vocabulary[item.assetKey] || { en: item.en, zh: item.zh || item.en, assetKey: item.assetKey };
   const safeSettings = { chineseHints: settings.chineseHints !== false, muted: Boolean(settings.muted) };
   if (care.stage === 'teaching') return <TeachingStage care={care} pet={pet} word={word} item={item} onClose={onClose} onPlay={onPlay} onContinueTeaching={onContinueTeaching} settings={safeSettings} />;
   if (care.stage === 'question') return <QuestionStage care={care} pet={pet} item={item} onClose={onClose} onPlay={onPlay} onRepeat={onRepeat} onAnswer={onAnswer} settings={safeSettings} />;
-  if (care.stage === 'action') return <ActionStage care={care} pet={pet} item={item} onClose={onClose} onPlay={onPlay} onFinish={onFinish} onPlace={onPlace} settings={safeSettings} />;
+  if (care.stage === 'action') {
+    const copy = ACTION_COPY[item.action] || ACTION_COPY.happy;
+    return <div className={'care-scene-root care-interactive care-scene-' + copy.color}>
+      <SceneBackdrop action={item.action} />
+      <StageHeader title={copy.title} onClose={onClose} step="一起完成照护" />
+      <CareInteraction key={item.id} care={care} pet={pet} inventory={inventory} settings={safeSettings}
+        onPlay={onPlay} onFinish={onFinish} onPlace={onPlace} />
+    </div>;
+  }
   return null;
 }
 

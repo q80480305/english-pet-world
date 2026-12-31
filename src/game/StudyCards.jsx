@@ -1,5 +1,5 @@
 import { assetUrl } from '../assets/manifest.js';
-import { pendingTargets, studyStatus } from '../content/curriculum/studyProgress.js';
+import { pendingTargets, questionProgress, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
 
 export function StudyMenu({ book, index, start, review, returned }) {
@@ -13,20 +13,22 @@ export function StudyMenu({ book, index, start, review, returned }) {
   return <details className="study-menu" open={returned || mistakes > 0}>
     <summary>
       <span>{review ? '分组复习' : '更多练习'} · {count} 题</span>
-      <small>{mistakes ? '待复习 ' + mistakes + ' 项' : done + ' / ' + sets.length + ' 组'}</small>
+      <small>已完成 {done} / {sets.length} 组{mistakes > 0 && ' · 待复习 ' + mistakes + ' 项'}</small>
     </summary>
     {sets.map(set => {
       const status = studyStatus(book, index, set.id);
+      const progress = questionProgress(book, index, set);
       const missed = pendingTargets(book, index, set);
       const [title, subject] = set.title.split(' · ');
       return <div key={set.id} className="study-entry">
         <button className="study-start" onClick={() => start(index, Boolean(status.done), false, set.id)}>
           <Art word={set.words[0]} />
-          <span><strong>{title} · {set.words.length * 2} 题</strong><small>{subject}</small></span>
-          <b>{status.done ? '✓ 再练' : '开始 →'}</b>
+          <span><strong>{title}</strong><small>{subject}</small>
+            <small className="course-status-line">{progress.label} · {progress.completed} / {progress.total} 题</small></span>
+          <b>{progress.resumable ? status.done ? '继续复习' : '继续 →' : status.done ? '✓ 再练' : '开始 →'}</b>
         </button>
         {status.done && missed.length > 0 && <button className="book-retry" onClick={() => start(index, true, true, set.id)}>
-          错题复习 · {missed.length} 项 →
+          {status.correctionPlace && '继续'}错题复习 · {missed.length} 项 →
         </button>}
       </div>;
     })}

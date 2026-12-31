@@ -165,3 +165,35 @@
   .wardrobe-bubble:has(img) { padding: 6px 4px; }
   .wardrobe-bubble img { position: static; width: 24px; margin: auto; }
 }
+
+.outfit-arrival, .outfit-rest { display: block; width: 100%; height: 100%; position: relative; }
+.outfit-sparkles { position: absolute; inset: 0; pointer-events: none; color: #ffc430; }
+.wardrobe-items:has(.wardrobe-item:nth-child(3)) {
+  align-content: start;
+  padding: 4px 4px 10px;
+  grid-auto-rows: minmax(170px,1fr);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+}
+.wardrobe-items .wardrobe-item { scroll-snap-align: start; }
+.wardrobe-items .wardrobe-item img { flex: 1; min-height: 0; }
+.wardrobe-items .wardrobe-item strong { font-size: clamp(14px, 2vw, 19px); }
+.wardrobe-items .empty-wardrobe { min-height: 0; }
+.wardrobe-items .empty-wardrobe img { flex-shrink: 1; min-height: 0; }
+@media (max-height: 550px) and (orientation: landscape) {
+  .wardrobe-items:has(.wardrobe-item:nth-child(3)) {
+    grid-auto-columns: 115px;
+    grid-auto-rows: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+  }
+  .empty-wardrobe { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
+  .empty-wardrobe img { display: none; }
+  .empty-wardrobe strong { grid-column: 1/-1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .outfit-arrival { animation: friend-show .8s ease-out; }
+  .outfit-rest { animation: friend-brush .55s ease-out; }
+}
