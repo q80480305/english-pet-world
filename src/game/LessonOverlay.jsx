@@ -47,7 +47,9 @@ function PetSidekick({ pet, state, english, chinese, onPlay }) {
         {chinese && <small>{chinese}</small>}
         <button className="speech-repeat" onClick={() => onPlay(english)} aria-label="播放小伙伴的话"><SoundIcon /></button>
       </div>
-      <div className="lesson-pet-ground"><i /><PetPortrait pet={pet} state={state} className="lesson-pet-art" label={pet?.name || '小伙伴'} /></div>
+      <div className="lesson-pet-ground"><i /><PetPortrait pet={pet} state={state}
+        motion={{ scene: 'lesson', action: ['happy', 'play', 'sleep'].includes(state) ? state : undefined }}
+        className="lesson-pet-art" label={pet?.name || '小伙伴'} /></div>
       <span className="pet-name-tag">{pet?.name || 'Puppy'} <b>♥</b></span>
     </aside>
   );
@@ -140,10 +142,10 @@ export function LessonOverlay({ activity, lesson, question, questionCount, setti
 
   if (!lesson) return null;
   if (activity.stage === 'paused') {
-    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="room" /></div><section className="pause-screen lesson-pause-screen"><PetPortrait pet={pet} state="sleep" className="pause-pet-art" label={pet?.name || '小伙伴'} /><span className="mini-kicker">TAKE YOUR TIME</span><h1>休息一下</h1><p>准备好后，继续刚才的小课堂。</p><button className="primary-button" onClick={onResume}>继续课堂 <span>→</span></button><button className="quiet-button" onClick={onClose}>回宠物屋</button></section></div>;
+    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="room" /></div><section className="pause-screen lesson-pause-screen"><PetPortrait pet={pet} state="sleep" motion={{ scene: 'lesson', action: 'sleep' }} className="pause-pet-art" label={pet?.name || '小伙伴'} /><span className="mini-kicker">TAKE YOUR TIME</span><h1>休息一下</h1><p>准备好后，继续刚才的小课堂。</p><button className="primary-button" onClick={onResume}>继续课堂 <span>→</span></button><button className="quiet-button" onClick={onClose}>回宠物屋</button></section></div>;
   }
   if (activity.stage === 'reward') {
-    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="reward" /></div><section className="reward-screen lesson-reward-screen"><button className="overlay-close" onClick={onClose} aria-label="回到宠物屋">×</button><div className="reward-burst"><span>✦</span><span>✧</span><span>✦</span><PetPortrait pet={pet} state="celebrate" className="reward-pet-art" label={pet?.name || '小伙伴'} /></div><span className="mini-kicker">A LOVELY LITTLE WIN</span><h1>做得真棒！</h1><p>{lesson.titleZh} 完成了</p><div className="reward-coins"><img src={assetUrl('coin')} alt="" /><strong>+{activity.earned}</strong><span>金币</span></div><div className="reward-word-row">{lesson.teachingWords.slice(0, 5).map((word) => <span key={word.id}><img src={assetUrl(word.assetKey)} alt="" />{word.en}</span>)}</div><button className="primary-button" onClick={onClose}>回宠物屋 <span>→</span></button></section></div>;
+    return <div className="overlay-backdrop lesson-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="reward" /></div><section className="reward-screen lesson-reward-screen"><button className="overlay-close" onClick={onClose} aria-label="回到宠物屋">×</button><div className="reward-burst"><span>✦</span><span>✧</span><span>✦</span><PetPortrait pet={pet} state="celebrate" motion={{ scene: 'lesson', action: 'happy' }} className="reward-pet-art" label={pet?.name || '小伙伴'} /></div><span className="mini-kicker">A LOVELY LITTLE WIN</span><h1>做得真棒！</h1><p>{lesson.titleZh} 完成了</p><div className="reward-coins"><img src={assetUrl('coin')} alt="" /><strong>+{activity.earned}</strong><span>金币</span></div><div className="reward-word-row">{lesson.teachingWords.slice(0, 5).map((word) => <span key={word.id}><img src={assetUrl(word.assetKey)} alt="" />{word.en}</span>)}</div><button className="primary-button" onClick={onClose}>回宠物屋 <span>→</span></button></section></div>;
   }
 
   const questionMode = activity.stage === 'question';
@@ -154,7 +156,8 @@ export function LessonOverlay({ activity, lesson, question, questionCount, setti
     return onPlay(text, { ...options, rate: difficulty === 'beginner' ? Math.min(requestedRate, 0.72) : requestedRate });
   };
   const feedbackClass = activity.feedback ? activity.answered ? 'success' : 'gentle' : '';
-  const questionPetState = activity.answered ? 'happy' : activity.hinted ? 'surprised' : 'idle';
+  const correctPose = { sleep: 'sleep', jump: 'play' }[question?.action?.animationKey] || 'happy';
+  const questionPetState = activity.answered ? correctPose : activity.hinted ? 'surprised' : 'idle';
 
   return (
     <div className="overlay-backdrop lesson-backdrop">

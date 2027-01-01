@@ -15,7 +15,8 @@ const ACTION_COPY = {
 };
 
 function Pet({ pet, state, className = '' }) {
-  return <PetPortrait alignBottom pet={pet} state={state || 'idle'} className={className} label={pet?.name || '宠物伙伴'} />;
+  return <PetPortrait alignBottom pet={pet} state={state || 'idle'} className={className}
+    motion={{ scene: 'teaching' }} label={pet?.name || '宠物伙伴'} />;
 }
 
 function SceneBackdrop({ action }) {

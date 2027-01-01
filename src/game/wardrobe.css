@@ -72,6 +72,7 @@
   background: radial-gradient(ellipse, #326c9366, transparent 70%);
 }
 .wardrobe-remove { display: block; cursor: pointer; border: 0; padding: 0; background: transparent; }
+.wardrobe-remove:disabled { opacity: 1; pointer-events: none; }
 .wardrobe-remove, .wardrobe-pet { width: 100%; height: 100%; }
 .wardrobe-name {
   border-radius: 20px; padding: 4px 16px; background: #fff4cd;

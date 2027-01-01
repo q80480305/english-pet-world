@@ -6,9 +6,10 @@ export function WardrobePage({ pet, pets, inventory, onChange, onSwitchPet, onSh
   const owned = PET_COSMETICS.filter((item) => inventory.includes(item.id));
   const equipped = getEquippedCosmetic(pet);
   const prompt = 'Which hat should I wear?';
-  const preview = <span key={pet.id + '-' + equipped?.id} className={equipped ? 'outfit-arrival' : 'outfit-rest'}>
-    <PetPortrait pet={pet} state="happy" className="wardrobe-pet" />
-    {equipped && <span aria-hidden="true" className="outfit-sparkles"><i>✦</i><i>♥</i><i>♥</i><i>✦</i></span>}
+  const preview = <span className={equipped ? 'outfit-arrival' : 'outfit-rest'}>
+    <PetPortrait pet={pet} state="happy" className="wardrobe-pet"
+      motion={{ scene: 'wardrobe', action: equipped ? 'dress' : 'happy', sequence: equipped?.id }} />
+    {equipped && <span key={equipped.id} aria-hidden="true" className="outfit-sparkles"><i>✦</i><i>♥</i><i>♥</i><i>✦</i></span>}
   </span>;
 
   const tryOn = (event) => {
@@ -27,11 +28,11 @@ export function WardrobePage({ pet, pets, inventory, onChange, onSwitchPet, onSh
             {!settings.muted && <img src={assetUrl('icon.speaker')} alt="再听一次" />}
           </button>
           <div className="wardrobe-mirror" onDragOver={(event) => event.preventDefault()} onDrop={tryOn}>
-            {equipped ? (
-              <button className="wardrobe-remove" aria-label={'给' + pet.name + '脱下' + equipped.zh} onClick={() => onChange(null)}>
-                {preview}
-              </button>
-            ) : preview}
+            <button type="button" className="wardrobe-remove" disabled={!equipped}
+              aria-label={equipped ? '给' + pet.name + '脱下' + equipped.zh : pet.name}
+              onClick={() => onChange(null)}>
+              {preview}
+            </button>
           </div>
           <strong className="wardrobe-name">{pet.name}</strong>
         </section>

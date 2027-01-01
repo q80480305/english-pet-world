@@ -728,7 +728,8 @@ function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelected
           </div>
         </div>
         <div className="welcome-art">
-          <PetImage pet={{ species: selectedSpecies }} state="happy" className="welcome-art-pet" />
+          <PetPortrait pet={{ species: selectedSpecies }} state="happy" className="welcome-art-pet"
+            label={PET_SPECIES[selectedSpecies]?.zhName} motion={{ scene: 'welcome', action: 'happy' }} />
           <div className="speech-pop">Hello! <span>👋</span></div>
         </div>
       </div>
@@ -774,6 +775,34 @@ function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelected
   );
 }
 
+function HomePet({ pet }) {
+  const [stroke, setStroke] = useState(null);
+  const [heart, setHeart] = useState(false);
+  useEffect(() => {
+    if (!stroke) return;
+    const timeout = window.setTimeout(() => setHeart(false), 1400);
+    return () => window.clearTimeout(timeout);
+  }, [stroke]);
+
+  function greet(e) {
+    // The pet may be standing to either side of the middle of the island.
+    const feet = e.currentTarget.querySelector('[data-renderer] .pet-contact');
+    const bounds = (feet || e.currentTarget).getBoundingClientRect();
+    const direction = e.detail && e.clientX < bounds.left + bounds.width/2 ? -1 : 1;
+    setStroke(last => ({ direction, sequence: (last?.sequence || 0) + 1 }));
+    setHeart(true);
+  }
+  // A saved care result describes the last interaction. The island pet is
+  // free to wander again, even after the user has put it to bed.
+  return <button type="button" className="home-world-pet" aria-label={'摸摸' + pet.name}
+    title={'摸摸' + pet.name} onClick={greet}>
+    <PetPortrait pet={pet} state={heart ? 'happy' : 'idle'}
+      motion={{ scene: 'home', action: stroke ? 'pet' : undefined, ...stroke }} />
+    {heart && <span key={stroke.sequence} className="pet-stroke" aria-hidden="true">♥</span>}
+    {!heart && <span className="pet-touch-hint" aria-hidden="true">摸摸我</span>}
+  </button>;
+}
+
 function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = true, onSwitchPet, onCare, onLearn, onBooks, onGo, onParent, onSpeak }) {
   const labels = { hunger: ['food', '饥饿'], cleanliness: ['clean', '洁净'], play: ['play', '游玩'], energy: ['energy', '精力'], connection: ['connection', '陪伴'], dressUp: ['dress', '装扮'] };
   const needs = getPetNeedSummary(pet);
@@ -795,8 +824,8 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
           </div>
         </div>
         <div className="home-world-title"><strong>英语萌宠乐园</strong><small>English Pet World</small></div>
-        <div className="home-world-callout"><span>🐾</span><span>{pet?.name}想和你一起玩！</span></div>
-        <PetPortrait pet={pet} state={pet?.animationState} className="home-world-pet" />
+        <div className="home-world-callout"><span>🐾</span><span>点一点，摸摸{pet?.name}</span></div>
+        {showScene && pet && <HomePet key={pet.id} pet={pet} />}
         <button className="home-world-bubble" onClick={() => onSpeak(invitation?.line || "Can we learn together?")}>
           <span>{invitation?.line || 'Can we learn together?'}</span><small>点我听一听　🔊</small>
         </button>
@@ -912,5 +941,14 @@ function CollectionPage({ progress, filter, setFilter, onSpeak }) {
 }
 
 function DialogueOverlay({ node, pet, muted, onPlay, onChoose, onClose }) {
-  return <div className="dialogue-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="home" /></div><section className="dialogue-card"><button className="dialogue-close" onClick={onClose}>×</button><div className="dialogue-pet"><PetPortrait pet={pet} state={node.animationKey?.includes('sleep') ? 'sleep' : node.animationKey?.includes('celebrate') ? 'celebrate' : node.animationKey?.includes('ball') ? 'play' : 'happy'} /><span>✦</span></div><div className="dialogue-copy"><span className="mini-kicker">{node.needType ? 'A LITTLE REQUEST' : 'YOUR PET SAYS'}</span><h2>{node.fallbackText}</h2>{node.zhHint && <p>{node.zhHint}</p>}<button className="dialogue-repeat" onClick={() => onPlay(node.fallbackText, { rate: 0.72 })}><Icon name="speaker" />再听一次 · 慢一点</button></div><div className="dialogue-options">{node.options?.map((option) => <button key={option.id} className={option.action === 'later' ? 'later-option' : ''} onClick={() => onChoose(option)}>{option.action === 'accept' || option.action === 'start_lesson' ? <span className="option-heart">♡</span> : null}{option.fallbackText}<b>→</b></button>)}</div><small className="dialogue-footer">可以一起玩，也可以等一会儿</small>{muted && <span className="muted-hint">声音已静音 · 点图片和按钮继续</span>}</section></div>;
+  const sleepy = node.needType === 'energy' || node.animationKey?.includes('sleep');
+  const state = sleepy ? 'sleep' : node.animationKey === 'celebrate' ? 'celebrate'
+    : node.animationKey === 'show_ball' ? 'play' : 'happy';
+  const action = sleepy ? 'sleep' : state === 'play' ? 'play' : node.animationKey === 'curious' ? undefined : 'happy';
+  return <div className="dialogue-backdrop"><div className="activity-world-scene" aria-hidden="true"><IslandSceneCanvas variant="home" /></div><section className="dialogue-card"><button className="dialogue-close" onClick={onClose}>×</button>
+    <div className="dialogue-pet">
+      <PetPortrait pet={pet} state={state} motion={{ scene: 'dialogue', action, sequence: node.id }} />
+      <span aria-hidden="true">✦</span>
+    </div>
+    <div className="dialogue-copy"><span className="mini-kicker">{node.needType ? 'A LITTLE REQUEST' : 'YOUR PET SAYS'}</span><h2>{node.fallbackText}</h2>{node.zhHint && <p>{node.zhHint}</p>}<button className="dialogue-repeat" onClick={() => onPlay(node.fallbackText, { rate: 0.72 })}><Icon name="speaker" />再听一次 · 慢一点</button></div><div className="dialogue-options">{node.options?.map((option) => <button key={option.id} className={option.action === 'later' ? 'later-option' : ''} onClick={() => onChoose(option)}>{option.action === 'accept' || option.action === 'start_lesson' ? <span className="option-heart">♡</span> : null}{option.fallbackText}<b>→</b></button>)}</div><small className="dialogue-footer">可以一起玩，也可以等一会儿</small>{muted && <span className="muted-hint">声音已静音 · 点图片和按钮继续</span>}</section></div>;
 }

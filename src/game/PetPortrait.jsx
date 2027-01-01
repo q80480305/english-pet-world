@@ -1,6 +1,8 @@
-import { assetUrl, petSpritePose } from '../assets/manifest.js';
+import { useRef } from 'react';
+import { assetUrl, petSpecies, petSpritePose } from '../assets/manifest.js';
 import { PetArtwork } from './PetArtwork.jsx';
 import { getEquippedCosmetic } from './petSystem.js';
+import { PetMotion } from './motion/PetMotion.jsx';
 
 // Brim contact anchors in the shared 256 × 256 portrait frame.
 const HAT_FIT = {
@@ -21,7 +23,8 @@ const SLEEP_FIT = {
   bird: [16, 37, 8],
 };
 
-export function PetPortrait({ pet, state, className = '', label, alignBottom = false }) {
+export function PetPortrait({ pet, state, className = '', label, alignBottom = false, motion }) {
+  const hat = useRef(null);
   const cosmetic = getEquippedCosmetic(pet);
   const species = pet?.species || pet?.id || 'puppy';
   const animation = state || pet?.animationState || 'idle';
@@ -47,11 +50,15 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
     angle = rotation;
   }
 
+  const rest = `translate(${x} ${brimY}) rotate(${angle}) scale(${size / 352}) translate(-186 -276)`;
   return (
     <span className={'pet-portrait ' + className} data-species={species}>
       <PetArtwork species={species} state={animation} className="pet-portrait-image" label={label || pet?.name || '宠物伙伴'} />
+      {motion && petSpecies.includes(species) &&
+        <PetMotion species={species} motion={motion} alignBottom={alignBottom} hat={hat} size={size} />}
       {cosmetic && (
         <svg
+          key={cosmetic.id + (motion?.action === 'dress' ? '-' + motion.sequence : '')}
           className="pet-portrait-accessory"
           viewBox="0 0 256 256"
           preserveAspectRatio={alignBottom ? 'xMidYMax meet' : 'xMidYMid meet'}
@@ -60,7 +67,7 @@ export function PetPortrait({ pet, state, className = '', label, alignBottom = f
           data-asset-key={cosmetic.assetKey}
         >
           {/* Keep the brim's underside tangent to the forehead and preserve the rendered cap proportions. */}
-          <g transform={`translate(${x} ${brimY}) rotate(${angle}) scale(${size / 352}) translate(-186 -276)`}>
+          <g ref={hat} data-rest={rest} transform={rest}>
             <path className="pet-hat-contact-shadow" d="M75 251 Q179 270 298 259 Q204 327 75 251Z" />
             <image href={assetUrl(cosmetic.assetKey)} width="352" height="352" />
           </g>

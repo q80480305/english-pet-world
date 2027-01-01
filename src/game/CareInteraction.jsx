@@ -3,6 +3,7 @@ import { assetUrl } from '../assets/manifest.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
 import { careProducts, carePrompt, PET_COSMETICS } from './shopCatalog.js';
 import { PetPortrait } from './PetPortrait.jsx';
+import { bitePose, propPose, toyLook } from './motion/contact.js';
 
 const actions = {
   feed: ['喂给它吃', '再喂一口', '把食物拖进小碗', 'Pet food'],
@@ -63,6 +64,9 @@ export function CareInteraction({ care, pet, inventory, settings, onPlay, onPlac
   const tray = useRef(null);
   const source = useRef(null);
   const flying = useRef(null);
+  const performer = useRef(null);
+  const bites = useRef(null);
+  const flight = useRef(null);
   const motion = useRef(null);
   const blockClick = useRef(false);
   const [verb, repeat, hint, name] = actions[action];
@@ -94,14 +98,65 @@ export function CareInteraction({ care, pet, inventory, settings, onPlay, onPlac
     return () => observer.disconnect();
   }, [tool.id]);
 
+  function clearFlight() {
+    motion.current?.cancel();
+    motion.current = null;
+    flight.current = null;
+    if (bites.current) {
+      for (const crumb of bites.current.children) crumb.removeAttribute('style');
+    }
+    if (flying.current) {
+      flying.current.style.transform = '';
+      flying.current.style.opacity = '';
+    }
+  }
+
+  function followPet(rig, elapsed, hatSize) {
+    const path = flight.current;
+    if (!rig) { clearFlight(); return; }
+    if (!path || drag.current?.moved) return;
+    // If the model became ready mid-throw, hand off the running fallback
+    // animation at the current time, without launching the toy a second time.
+    motion.current?.cancel();
+    motion.current = null;
+    const pose = propPose(action, tool.id, path.from, rig, elapsed, hatSize);
+    if (action === 'play') path.look = toyLook(rig, pose);
+    const el = flying.current;
+    const dx = (pose.x-path.center[0])*path.percent;
+    const dy = (pose.y-path.center[1])*path.percent;
+    el.style.transform = `translate(${dx}%,${dy}%) rotate(${pose.angle}deg) scale(${pose.scale})`;
+    el.style.opacity = pose.opacity;
+    if (bites.current) Array.from(bites.current.children).forEach((crumb, i) => {
+      const bite = bitePose(i, rig.mouth, elapsed);
+      crumb.style.left = bite.x*100/256 + '%';
+      crumb.style.top = bite.y*100/256 + '%';
+      crumb.style.transform = `translate(-50%,-50%) scale(${bite.scale})`;
+      crumb.style.opacity = bite.opacity;
+    });
+    if (!pose.opacity && (!bites.current || elapsed > 1.78)) clearFlight();
+  }
+
   function perform(point) {
     const el = flying.current;
-    motion.current?.cancel();
-    const from = source.current.getBoundingClientRect();
+    clearFlight();
+    const from = source.current.querySelector('img').getBoundingClientRect();
     const to = el.getBoundingClientRect();
-    const dx = (point?.clientX ?? from.left + from.width / 2) - to.left - to.width / 2;
-    const dy = (point?.clientY ?? from.top + from.height / 2) - to.top - to.height / 2;
-    if (el.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    const x = point?.clientX ?? from.left + from.width / 2;
+    const y = point?.clientY ?? from.top + from.height / 2;
+    const dx = x - to.left - to.width / 2;
+    const dy = y - to.top - to.height / 2;
+    const body = performer.current.getBoundingClientRect();
+    const animate = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (animate && body.width && to.width) {
+      const unit = body.width/256;
+      flight.current = {
+        // Both boxes resize with the studio. Percentages keep the toy on
+        // the paw after the screen rotates during an interaction.
+        percent: unit*100/to.width, from: [(x-body.left)/unit, (y-body.top)/unit],
+        center: [(x-dx-body.left)/unit, (y-dy-body.top)/unit],
+      };
+    }
+    if (animate && el.animate && !performer.current.querySelector('[data-renderer]')) {
       motion.current = el.animate(flightFrames(action, dx, dy, tool.id),
         { duration: action === 'play' ? 1340 : action === 'groom' ? 1200 : 620 });
     }
@@ -123,13 +178,17 @@ export function CareInteraction({ care, pet, inventory, settings, onPlay, onPlac
   function move(e) {
     const d = drag.current;
     if (d?.id !== e.pointerId) return;
-    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
-    d.moved = true;
-    motion.current?.cancel();
+    if (!d.moved) {
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return;
+      clearFlight();
+      d.moved = true;
+      d.origin = flying.current.getBoundingClientRect();
+    }
     const el = flying.current;
-    el.style.transform = '';
-    const r = el.getBoundingClientRect();
+    const r = d.origin;
     el.style.transform = 'translate(' + (e.clientX - r.left - r.width/2) + 'px,' + (e.clientY - r.top - r.height/2) + 'px)';
+    const body = performer.current.getBoundingClientRect();
+    d.look = { x: 2*(e.clientX-body.left)/body.width-1, y: 2*(e.clientY-body.top)/body.height-.8, dragging: true };
     setDragging(true);
     setOver(inside(e));
   }
@@ -153,12 +212,18 @@ export function CareInteraction({ care, pet, inventory, settings, onPlay, onPlac
         aria-label={turn ? repeat : verb} onClick={() => perform()}>
         <span className="companion-shadow" />
         {action === 'sleep' && <img className="companion-bed" src={assetUrl(tool.assetKey)} alt="" />}
-        <span key={turn} className={'companion-performer' + (turn ? ' active' : '')}>
-          <PetPortrait pet={preview} className="companion-pet" state={turn ? action === 'sleep' ? 'sleep' : 'happy' : over ? 'surprised' : 'idle'} />
-          {!!turn && <span className="companion-effects" aria-hidden="true">
+        <span ref={performer} className={'companion-performer' + (turn ? ' active' : '')}>
+          <PetPortrait pet={preview} className="companion-pet"
+            motion={{ scene: 'care', action: turn ? action : undefined, sequence: turn, drag, flight,
+              direction: flight.current?.from[0] < 128 ? -1 : 1, onPose: followPet }}
+            state={turn ? action === 'sleep' ? 'sleep' : 'happy' : over ? 'surprised' : 'idle'} />
+          {!!turn && <span key={turn} className="companion-effects" aria-hidden="true">
             {[0,1,2,3,4].map(i => <i key={i}>{action === 'sleep' ? 'z' : action === 'groom' ? '' : i % 2 ? '♥' : '✦'}</i>)}
           </span>}
-          {!!turn && action === 'feed' && <span className="companion-bites" aria-hidden="true"><i /><i /><i /></span>}
+          {!!turn && action === 'feed' && <span ref={bites} key={'bite-' + turn} className="companion-bites" aria-hidden="true"><i /><i /><i /></span>}
+          {!!turn && action === 'groom' && <span key={'spray-' + turn} className="companion-spray" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i />
+          </span>}
         </span>
         {action === 'feed' && <img className="companion-bowl" src={assetUrl(tool.assetKey)} alt={tool.zh} />}
         <img ref={flying} className={'companion-prop' + (dragging ? ' grabbed' : '')}
@@ -174,7 +239,7 @@ export function CareInteraction({ care, pet, inventory, settings, onPlay, onPlac
         {tools.map(t => <button key={t.id} type="button" aria-pressed={t.id === tool.id}
           onClick={() => {
             if (t.id !== tool.id) {
-              motion.current?.cancel();
+              clearFlight();
               select(t.id);
               setTurn(0);
             }

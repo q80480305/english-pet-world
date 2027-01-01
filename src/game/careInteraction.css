@@ -224,7 +224,30 @@
   background: #eea242;
   border: 2px solid #a2592b;
 }
+.companion-performer:has([data-renderer]) .companion-bites { inset: 0; z-index: 3; pointer-events: none; }
+.companion-performer:has([data-renderer]) .companion-bites i,
+[data-action=dress] .active [data-renderer] .pet-portrait-accessory { animation: none; }
+.companion-spray { position: absolute; inset: 0; pointer-events: none; }
+.companion-spray i {
+  --dx: 570%;
+  --dy: -340%;
+  position: absolute;
+  left: 75%;
+  top: 31%;
+  width: 3%;
+  aspect-ratio: .8;
+  opacity: 0;
+  border-radius: 60% 40% 60% 50%;
+  background: radial-gradient(circle at 30% 25%, #fff 12%, #b1f6ff 26%, #4dbceb);
+  box-shadow: 0 0 0 1px #fff;
+}
+.companion-spray i:nth-child(even) { --dx: -570%; left: 22%; }
+.companion-spray i:nth-child(3), .companion-spray i:nth-child(4) { --dy: -180%; top: 40%; }
+.companion-spray i:nth-child(n+5) { --dy: -500%; }
 @media (prefers-reduced-motion: no-preference) {
+  .companion-spray i { animation: shake-dry .52s 1.46s both; }
+  .companion-spray i:nth-child(n+3) { animation-delay: 1.59s; }
+  .companion-spray i:nth-child(n+5) { animation-delay: 1.72s; }
   .companion-performer:not(.active) { animation: friend-breathe 3.2s ease-in-out infinite; }
   .companion-target.over .companion-performer { animation: none; transform: translateY(-4%) rotate(4deg); }
   [data-action=feed] .companion-performer.active { animation: friend-eat 1.85s ease-in-out both; }
@@ -242,6 +265,11 @@
   .companion-bites i { animation: kibble .42s .55s both; }
   .companion-bites i:nth-child(2) { animation-delay: .92s; }
   .companion-bites i:nth-child(3) { animation-delay: 1.24s; }
+}
+@keyframes shake-dry {
+  0% { opacity: 0; transform: scale(.3); }
+  39% { opacity: 1; transform: translate(var(--dx),var(--dy)) rotate(35deg); }
+  100% { opacity: 0; transform: translate(calc(var(--dx)*1.65),190%) rotate(80deg) scale(.65); }
 }
 @keyframes friend-breathe { 50% { transform: translateY(-1.5%) scale(1.012); } }
 @keyframes friend-eat {
