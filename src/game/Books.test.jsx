@@ -119,13 +119,43 @@ describe('choosing and playing a public course', () => {
     expect(all('.book-info a').every(a => a.rel.includes('noreferrer'))).toBe(true);
     await click(find('.book-unit.current button'));
     expect(find('.scene-practice')).toBeTruthy();
+    expect(find('.book-opening button:enabled')).toBeNull();
+    expect(find('.book-opening').textContent).toContain('看对话');
+    expect(find('.book-stage .book-repeat')).toBeNull();
     await click(find('.scene-practice .book-action'));
+    expect(find('.book-stage h2').textContent).toBe('看一看，试着说');
     for (let i = 0; i < 3; i++) await click(find('.book-stage .book-action'));
     expect(find('.book-stage').textContent).toContain('看图配对');
     expect(find('.book-page a')).toBeNull();
     expect(find('.book-model img')).toBeTruthy();
     await click(find('.book-exit'));
     expect(activeBook(state).completed).toBe(0);
+  });
+
+  it('keeps the two comparisons aligned with the choices through exit and resume, without autoplay in silent mode', async () => {
+    const play = vi.fn();
+    await mount(play, { muted: true });
+    await choose(library[0].textbookId);
+    expect(find('.course-cards button:enabled')).toBeNull();
+    expect(find('.book-feature [alt="听一听"]')).toBeNull();
+    await click(find('.book-feature .book-action'));
+    await click(find('.scene-practice .book-action'));
+    for (const _ of library[0].lessons[0].words) await click(find('.book-stage .book-action'));
+    const label = find('.book-model [aria-label]').getAttribute('aria-label');
+    const wrong = all('.book-choice').find(el => el.getAttribute('aria-label') !== label);
+    await click(wrong);
+    const pair = () => all('.study-explain > div [aria-label]').map(e => e.getAttribute('aria-label'));
+    const order = all('.book-choice').map(e => e.getAttribute('aria-label'));
+    expect(order).toHaveLength(2);
+    expect(pair()).toEqual(order);
+    await click(find('.book-exit'));
+    await click(find('.course-continue'));
+    expect(pair()).toEqual(order);
+    expect(find('.study-other [aria-label]').getAttribute('aria-label')).toBe(wrong.getAttribute('aria-label'));
+    await click(find('.book-choice[aria-label="' + label + '"]'));
+    expect(find('.study-explain')).toBeNull();
+    expect(find('.question-meter small').textContent).toContain('已完成 1 / 8');
+    expect(play).not.toHaveBeenCalled();
   });
 
   it('contrasts the actual mistake with its target, reads the explanation, and restores it in the parent record', async () => {
@@ -139,6 +169,10 @@ describe('choosing and playing a public course', () => {
     const correct = words.find(word => word.sentence === find('.book-sentence').textContent);
     const other = words.find(word => word !== correct);
     await click(find('.book-choice[aria-label="' + other.zh + '"]'));
+    const reason = find('.study-reason [role=status]').textContent;
+    expect(find('.guide-line').textContent).toBe(correct.sentence);
+    expect(find('.guide-line mark').textContent.toLowerCase()).toContain(correct.en);
+    expect(reason).toContain(other.en);
     expect(find('.study-right').textContent).toContain(correct.clue);
     expect(find('.study-other').textContent).toContain(other.sentence);
     expect(all('.book-choice')).toHaveLength(2);
@@ -157,6 +191,39 @@ describe('choosing and playing a public course', () => {
     expect(find('.study-records').textContent).toContain('已改对');
     expect(find('.study-records').textContent).toContain(other.en);
     expect(find('.study-records').textContent).toContain(correct.sentence);
+    expect(find('.study-record-reason').textContent).toBe(reason);
+  });
+
+  it('compares the actual full sentences for a silent English-only example round and resumes it unchanged', async () => {
+    const play = vi.fn(async () => ({ played: false, muted: true }));
+    await mount(play, { muted: true, chineseHints: false });
+    await choose(library[0].textbookId);
+    await click(find('.study-start'));
+    const words = library[0].lessons[0].sets[0].words;
+    for (const _ of words) await click(find('.book-stage .book-action'));
+    for (const _ of words) {
+      const word = words.find(w => w.sentence === find('.book-sentence').textContent);
+      await click(find('.book-choice[aria-label="' + word.zh + '"]'));
+    }
+    const correct = words.find(w => w.zh === find('.book-model [aria-label]').getAttribute('aria-label'));
+    const wrong = words.find(w => w !== correct);
+    const option = w => all('.book-choice').find(el => el.textContent === w.sentence);
+    await click(option(wrong));
+    await click(find('.book-stage .book-action'));
+    expect(find('.study-right .study-read').textContent).toBe(correct.sentence);
+    expect(find('.study-other .study-read').textContent).toBe(wrong.sentence);
+    expect(find('.study-explain button')).toBeNull();
+    expect(find('.study-reason').textContent).not.toMatch(/[一-龥]/);
+    await click(find('.book-exit'));
+    await click(find('.course-continue'));
+    expect(all('.book-choice')).toHaveLength(2);
+    expect(find('.study-other .study-read').textContent).toBe(wrong.sentence);
+    expect(find('.book-stage .book-action').disabled).toBe(true);
+    await click(option(correct));
+    await click(find('.book-stage .book-action'));
+    expect(find('.study-explain')).toBeNull();
+    expect(find('.study-records').textContent).toContain('已改对');
+    expect(play).not.toHaveBeenCalled();
   });
 
   it('keeps Chinese clues off when requested and hides unplayed groups in review mode', async () => {

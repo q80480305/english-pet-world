@@ -1,5 +1,6 @@
 // Seconds on the pet's local clock. Animation never advances needs or rewards.
-export const duration = { feed: 2.55, play: 1.72, dress: 1.92, groom: 2.32, sleep: 2.15, happy: 1.64, pet: 1.85 };
+export const duration = { feed: 2.55, play: 1.72, dress: 1.92, groom: 2.32, sleep: 2.15, happy: 1.64, pet: 1.85,
+  curious: 1.62, nod: 1.18, wave: 1.54 };
 export const firstBite = .8, biteInterval = .36;
 const TAU = 2 * Math.PI;
 const { sin, cos, max, min } = Math;
@@ -199,6 +200,38 @@ function respond(p, species, trait, cue) {
   const slow = species === 'turtle';
   p.tail += w*.45*sin(t*13);
   switch (action) {
+    case 'curious': {
+      // Listen, tip the head toward the question and perk up an ear.
+      const lean = hold(u, .08, .38, .68, .98);
+      p.tilt = .29*direction*lean;
+      p.turn = direction*.2*w;
+      p.neck = (slow ? .22 : .11)*lean;
+      p.pitch = -.16*lean;
+      p.ears = .32*lean;
+      p.flick = .29*pulse(u, .22, .34, .58);
+      p.nose = .36*w*sin(t*16);
+      break;
+    }
+    case 'nod': {
+      const nod = pulse(u, .08, .26, .46) + .7*pulse(u, .48, .63, .82);
+      p.pitch = .39*nod - .13*w;
+      p.neck = .12*w - (slow ? .19 : .1)*nod;
+      p.bend = .1*nod;
+      p.ears = .26*w*sin(t*10);
+      p.blink = max(p.blink, pulse(u, .14, .26, .43));
+      p.mouth = .53*hold(u, .34, .5, .75, 1);
+      p.flap = .38*nod;
+      break;
+    }
+    case 'wave':
+      p.turn = -.23*w;
+      p.tilt = .17*w;
+      p.pitch = -.18*w;
+      p.neck = .14*w;
+      p.reach = (.72 + .27*sin(3*TAU*u))*w;
+      p.flap = (.54 + .45*sin(3*TAU*u))*w;
+      p.mouth = .5*w;
+      break;
     case 'feed': {
       // The first bite follows the food into the bowl. Small jaws nibble faster.
       const down = hold(t, .18, .62, 1.62, 2.04);

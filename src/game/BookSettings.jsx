@@ -4,6 +4,8 @@ import { lessonErrors, pendingCount, questionNames, questionProgress } from '../
 import { assetUrl } from '../assets/manifest.js';
 import { bookModeName, chooseCourse, library, saveBook, series, sourceLabel } from '../content/curriculum/library.js';
 import { demoCurriculum } from '../content/demoCurriculum.js';
+import { studyGuide } from './studyGuide.js';
+import { GuideLine } from './StudyCards.jsx';
 import './books.css';
 
 function BookSources({ book }) {
@@ -28,13 +30,17 @@ export function StudyRecord({ book, index, errors, inline = false }) {
   return <section className="study-record">
     {!inline && <strong>第 {index + 1} 课 · {lesson.opening?.title || lesson.title}</strong>}
     {errors.map(({ groupId, type, title, prompt, count, wrongAt, hinted, corrected, pending, card, choice }) => {
-      const reverse = type === 'ask' || type === 'example';
+      const guide = studyGuide(card, choice, type, prompt);
+      const { reverse } = guide;
       return <details key={JSON.stringify([groupId, type, card.id || card.en])}>
-        <summary>{questionNames[type]} · {reverse ? card.sentence : card.en}
+        <summary>{questionNames[type]} · {guide.target}
           <small>{pending ? '待复习' : '已复习'} · {count} 次再试</small>
         </summary>
         <small>{title} · {new Date(wrongAt).toLocaleDateString('zh-CN')} · {hinted ? '使用提示' : '独立尝试'}{corrected && ' · 已改对'}</small>
-        <p>题目　{prompt}</p>
+        <p className="study-record-reason">
+          {['match', 'example'].includes(type) && <span>题图　{prompt}</span>}
+          <GuideLine guide={guide} />{guide.reason}
+        </p>
         {[[card, '正确项'], [choice, '上次选了']].map(([word, label]) =>
           <div key={label}>
             <b>{label}　{reverse ? word.sentence : word.en} · {reverse ? word.translation : word.zh}</b>

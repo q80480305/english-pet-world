@@ -237,3 +237,13 @@
 @media (min-width: 621px) and (max-width: 900px) and (orientation: landscape) {
   .parent-overview { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+.parent-mistake-list .parent-retry-tip {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: #235876;
+  background: #edf8ff;
+  font-size: 14px;
+  line-height: 1.55;
+}

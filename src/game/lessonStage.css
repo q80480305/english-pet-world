@@ -963,3 +963,32 @@
     transition-duration: .01ms !important;
   }
 }
+
+.lesson-backdrop .scene-object.hint-highlight { outline: 4px solid #ffd454; border-radius: 18px; }
+/* The options must reserve their full height even inside a short, scrollable
+   landscape panel. Otherwise the comparison is painted over the tap targets. */
+.lesson-backdrop .question-main { justify-content: flex-start; }
+.lesson-backdrop .question-main > * { flex: 0 0 auto; }
+.lesson-backdrop .question-body { min-height: 0; }
+.lesson-backdrop .retry-guide + .answer-feedback, .lesson-backdrop .answer-feedback:empty { display: none; }
+.lesson-backdrop .question-bottom > :only-child { margin-left: auto; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .lesson-backdrop .question-main:has(.retry-guide) { padding: 6px; }
+  .lesson-backdrop .retry-guide { margin: 4px 0; padding: 4px 6px; }
+  .lesson-backdrop .retry-reason { font-size: 14px; line-height: 1.3; }
+  .lesson-backdrop .retry-pair { margin-top: 3px; }
+  .lesson-backdrop .retry-pair > * { padding: 3px 6px; gap: 0 4px; min-height: 44px; }
+  .lesson-backdrop .retry-pair b { font-size: 15px; }
+  .lesson-backdrop .question-main:has(.retry-guide) .question-label-row .type-label { display: none; }
+  .lesson-backdrop .question-main:has(.retry-guide) .question-instruction {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .lesson-backdrop .question-main:has(.retry-guide) .question-label-row { grid-column: 2; grid-row: 1 / 3; }
+  .lesson-backdrop .question-main:has(.retry-guide) .question-instruction :is(h1,p) { margin: 0; }
+  .lesson-backdrop .question-main .answer-options { padding-block: 2px; margin: 5px 0; }
+}
+.lesson-backdrop :is(.question-bottom, .retry-guide) { scroll-margin-block-end: 8px; }
+.lesson-backdrop .action-stage .action-pet-art { max-height: 100%; }

@@ -1,3 +1,4 @@
+import { questions } from '../content/demoCurriculum.js';
 import { BookSettings } from './BookSettings.jsx';
 import { ParentLearning } from './ParentLearning.jsx';
 import { useEffect, useState } from 'react';
@@ -12,7 +13,7 @@ const DIFFICULTIES = [
 const QUESTION_LABELS = {
   listen_pick: '听音选图', look_listen: '看图听词', find_it: '场景找一找', match: '声音配对',
   odd_one_out: '找不同', count_choose: '数一数', sentence_builder: '句型理解', sort: '分类练习',
-  story_check: '故事理解',
+  story_check: '故事理解', phonics_sound: '辨认发音', action_game: '动作理解', speak_repeat: '跟读',
 };
 
 function localDateKey(date) {
@@ -93,7 +94,21 @@ export function ParentPage({ guest, snapshot, summary = {}, storageHealth = {}, 
       <section className="parent-card parent-mistakes-card">
         <div className="parent-card-heading"><span className="parent-heading-icon">↻</span><div><h2>学前与拓展练习记录</h2><p>正在练习 {Number(summary.practicing) || 0} 个词 · 已掌握 {Number(summary.mastered) || 0} 个词 · 等着复习 {Number(summary.due) || 0} 个词</p></div></div>
         <div className="parent-skill-list">{Object.entries(skills).length ? Object.entries(skills).map(([type, result]) => <div key={type}><span>{QUESTION_LABELS[type] || type}</span><strong>{Number(result?.correct) || 0} 对 · {Number(result?.incorrect) || 0} 次再试</strong></div>) : <p className="parent-empty-state">完成几道小游戏后，这里会出现练习记录。</p>}</div>
-        <div className="parent-mistake-list">{[...mistakes].slice(-6).reverse().map((mistake, index) => <article key={(mistake.questionId || 'mistake') + '-' + (mistake.wrongAt || index)}><div><strong>{mistake.prompt || mistake.questionId || '练习题'}</strong><small>{QUESTION_LABELS[mistake.type] || mistake.type || '练习'}{mistake.wrongAt ? ' · ' + new Date(mistake.wrongAt).toLocaleDateString('zh-CN') : ''}</small></div><span>选了 {mistake.selectedAnswer || '未记录'} · 目标 {mistake.expectedAnswer || '—'}</span><b className={mistake.resolved ? 'resolved' : ''}>{mistake.resolved ? '已复习' : (Number(mistake.attemptCount) || 1) + ' 次再试'}</b></article>)}{!mistakes.length && <p className="parent-empty-state">还没有错题记录。答错时会保存复习线索，不扣金币。</p>}</div>
+        <div className="parent-mistake-list">
+          {[...mistakes].slice(-6).reverse().map((mistake, index) => {
+            const source = questions.find(q => q.id === mistake.questionId);
+            return <article key={(mistake.questionId || 'mistake') + '-' + (mistake.wrongAt || index)}>
+              <div><strong>{source?.prompt.en || mistake.prompt || mistake.questionId || '练习题'}</strong>
+                <small>{QUESTION_LABELS[mistake.type] || mistake.type || '练习'}{mistake.wrongAt ? ' · ' + new Date(mistake.wrongAt).toLocaleDateString('zh-CN') : ''}</small>
+              </div>
+              <span>选了 {mistake.selectedAnswer || '未记录'} · 目标 {mistake.expectedAnswer || '—'}</span>
+              <b className={mistake.resolved ? 'resolved' : ''}>{mistake.resolved ? '已复习' : (Number(mistake.attemptCount) || 1) + ' 次再试'}</b>
+              {source && <p className="parent-retry-tip">{source.hint.zh}</p>}
+            </article>;
+          })}
+          {!mistakes.length && <p className="parent-empty-state">还没有错题记录。答错时会保存复习线索，不扣金币。</p>}
+        </div>
+
       </section>
     </div>
 

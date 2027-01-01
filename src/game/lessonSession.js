@@ -55,6 +55,8 @@ export function createLessonSession(activity, now = Date.now()) {
     hinted: Boolean(activity.hinted),
     answered: Boolean(activity.answered),
     feedback: typeof activity.feedback === 'string' ? activity.feedback : '',
+    ...(activity.wrongOptionId && !activity.answered ? { wrongOptionId: activity.wrongOptionId } : {}),
+    ...(activity.answered && activity.coinFeedback ? { coinFeedback: activity.coinFeedback } : {}),
     ...(Array.isArray(activity.questionIds) ? { questionIds: [...activity.questionIds] } : {}),
     ...(typeof activity.reviewVocabularyId === 'string' ? { reviewVocabularyId: activity.reviewVocabularyId } : {}),
     ...(activity.returnLessonId ? { returnLessonId: activity.returnLessonId } : {}),
@@ -86,6 +88,8 @@ export function resumeLessonSession(session, lesson, questionCount, validQuestio
     hinted: Boolean(session.hinted),
     answered: Boolean(session.answered),
     feedback: typeof session.feedback === 'string' ? session.feedback : '',
+    ...(!session.answered && typeof session.wrongOptionId === 'string' ? { wrongOptionId: session.wrongOptionId } : {}),
+    ...(session.answered && typeof session.coinFeedback === 'string' ? { coinFeedback: session.coinFeedback } : {}),
     ...(questionIds ? { questionIds } : {}),
     ...(typeof session.reviewVocabularyId === 'string' ? { reviewVocabularyId: session.reviewVocabularyId } : {}),
     ...(session.returnLessonId || session.returnSession?.lessonId

@@ -1,0 +1,36 @@
+.retry-guide {
+  width: 100%;
+  min-width: 0;
+  margin: 8px 0 2px;
+  padding: 7px 10px 10px;
+  border-radius: 18px;
+  color: #204f65;
+  background: #e7f5fc;
+  text-align: left;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  animation: guide-in .2s ease-out;
+}
+.retry-reason { display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 700; }
+.retry-reason button, .retry-pair > * { border: 0; border-radius: 12px; background: white; color: inherit; }
+.retry-reason button { min-height: 44px; min-width: 44px; margin-left: auto; }
+.retry-guide button img { width: 22px; height: 22px; vertical-align: middle; }
+.retry-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; margin-top: 5px; }
+.retry-pair > * {
+  display: flex; flex-wrap: wrap; align-content: center; text-align: left; align-items: center;
+  min-height: 48px; padding: 6px 9px; gap: 1px 6px; font-size: 14px;
+}
+.retry-pair small { flex-basis: 100%; font-size: 12px; font-weight: 700; }
+.retry-pair b { font-size: 17px; }
+.retry-pair img { margin-left: auto; }
+.retry-pair .retry-target { color: #145239; background: #daf5df; box-shadow: inset 0 0 0 2px #71bb8a; }
+.retry-guide button:active { transform: scale(.97); }
+.retry-guide button:focus-visible { outline: 3px solid #246ca4; }
+@keyframes guide-in { from { opacity: .3; transform: translateY(6px); } }
+@media(max-width: 420px) {
+  .retry-guide { padding: 6px; }
+  .retry-reason { font-size: 14px; }
+  .retry-pair > * { padding: 6px; font-size: 13px; }
+  .retry-pair b { font-size: 15px; }
+}
+@media(prefers-reduced-motion: reduce) { .retry-guide { animation: none; } }

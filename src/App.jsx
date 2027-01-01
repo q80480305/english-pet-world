@@ -85,6 +85,7 @@ export default function App() {
   const [shopCategory, setShopCategory] = useState('all');
   const [collectionFilter, setCollectionFilter] = useState('all');
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechFailed, setSpeechFailed] = useState(false);
   const [storageHealth, setStorageHealth] = useState(() => getStorageHealth());
   const audioRef = useRef(null);
   const directorRef = useRef(null);
@@ -165,6 +166,7 @@ export default function App() {
     audioRef.current = new AudioProvider({ getSettings: () => snapshot?.settings || {} });
     return () => audioRef.current?.stop();
   }, [snapshot?.settings]);
+  useEffect(() => { setSpeechFailed(false); }, [page, snapshot?.settings.muted]);
 
   useLayoutEffect(() => {
     if (!loaded || !snapshot || !saveAllowed) return undefined;
@@ -259,12 +261,20 @@ export default function App() {
     const session = createLessonSession(resolved);
     updateSnapshot(current => ({ ...current, progress: saveLessonSession(current.progress, session) }));
   };
+  const speechTurn = useRef(0);
   const play = useCallback(async (text, options = {}) => {
     if (!text) return;
+    const turn = ++speechTurn.current;
     setIsSpeaking(true);
-    const result = await audioRef.current?.speak(text, options);
-    setIsSpeaking(false);
-    return result;
+    try {
+      const result = await audioRef.current?.speak(text, options);
+      if (turn === speechTurn.current && (result?.played || result?.fallback)) {
+        setSpeechFailed(Boolean(result.fallback));
+      }
+      return result;
+    } finally {
+      if (turn === speechTurn.current) setIsSpeaking(false);
+    }
   }, []);
   const stopVoice = useCallback(() => audioRef.current?.stop(), []);
   const saveTextbook = textbook => updateSnapshot({ textbook });
@@ -387,7 +397,7 @@ export default function App() {
     if (questions[0]) play(questions[0].prompt.en);
   };
   const answerQuestion = (optionId) => {
-    if (!question || activity.answered) return;
+    if (!question || activity.answered || !question.options.some(option => option.id === optionId)) return;
     const correct = optionId === question.correctOptionId;
     const finalAnswer = correct && !activity.reviewVocabularyId && activity.questionIndex === questions.length - 1;
     const now = Date.now();
@@ -404,24 +414,25 @@ export default function App() {
     if (correct) {
       if (activePet) updatePet(activePet.id, (pet) => ({ ...pet, animationState: question.action?.animationKey === 'sleep' ? 'sleep' : question.action?.animationKey === 'jump' ? 'play' : 'happy', lastInteractionAt: Date.now() }));
       const feedback = question.responseEn || 'Great job! You found it!';
-      setLessonActivity((current) => ({ ...current, answered: true, feedback,
+      setLessonActivity((current) => ({ ...current, answered: true, feedback, wrongOptionId: undefined,
         ...(finalAnswer ? { earned: snapshot.progress.claimedLessonRewards.includes(lesson.id) ? 0 : lesson.rewardCoins } : {}),
         coinFeedback: reward?.earned ? '+' + reward.earned + ' 金币' : '本题已领过金币',
       }));
       play(feedback);
     } else {
-      const feedback = snapshot.settings.chineseHints ? 'Good try! 再听一次，我们一起找一找。' : "Good try! Listen again. Let's find it together.";
+      const feedback = 'Let’s try together!';
       const retryQuestion = findRelatedRetryQuestion(question, allLessonQuestions);
       setLessonActivity((current) => {
-        if (!retryQuestion) return { ...current, hinted: true, feedback };
+        const retry = { ...current, hinted: true, feedback, wrongOptionId: optionId };
+        if (!retryQuestion) return retry;
         const currentQuestionIds = current.questionIds || getLessonQuestions(current.lessonId).map((item) => item.id);
         if (currentQuestionIds.slice(0, current.questionIndex + 1).includes(retryQuestion.id)) {
-          return { ...current, hinted: true, feedback };
+          return retry;
         }
-        if (currentQuestionIds[current.questionIndex + 1] === retryQuestion.id) return { ...current, hinted: true, feedback };
+        if (currentQuestionIds[current.questionIndex + 1] === retryQuestion.id) return retry;
         const nextQuestionIds = currentQuestionIds.filter((id) => id !== retryQuestion.id);
         nextQuestionIds.splice(Math.min(current.questionIndex + 1, nextQuestionIds.length), 0, retryQuestion.id);
-        return { ...current, questionIds: nextQuestionIds, hinted: true, feedback };
+        return { ...retry, questionIds: nextQuestionIds };
       });
       play(question.hint?.en || 'Good try! Listen again.', { rate: snapshot.settings.difficulty === 'beginner' ? 0.68 : 0.84 });
     }
@@ -430,7 +441,8 @@ export default function App() {
     if (!activity?.answered) return;
     if (activity.questionIndex + 1 < questions.length) {
       const index = activity.questionIndex + 1;
-      setLessonActivity((current) => ({ ...current, questionIndex: index, answered: false, hinted: false, feedback: '' }));
+      setLessonActivity((current) => ({ ...current, questionIndex: index, answered: false, hinted: false,
+        feedback: '', wrongOptionId: undefined, coinFeedback: undefined }));
       play(questions[index].prompt.en);
       return;
     }
@@ -495,9 +507,8 @@ export default function App() {
   const answerCare = (assetKey) => {
     if (!care || care.stage !== 'question') return;
     if (assetKey !== care.item.correctAssetKey) {
-      setCare((current) => ({ ...current, hinted: true }));
-      play('Good try. ' + care.item.correctAssetKey.replace('-', ' ') + '.');
-      notify('Good try! 再听一次吧。');
+      setCare((current) => ({ ...current, hinted: true, wrong: assetKey }));
+      play(care.item.prompt, { rate: .72 });
       return;
     }
     updateSnapshot((current) => ({
@@ -632,6 +643,9 @@ export default function App() {
   };
 
   if (!loaded) return <div className="loading-screen"><div className="loading-orbit"><span>🐾</span></div><p>小伙伴正在准备游戏…</p></div>;
+  const voiceUnavailable = speechFailed || audioRef.current?.isAvailable() === false;
+  // A temporary device failure must never change the family's saved preference.
+  const lessonSettings = voiceUnavailable ? { ...snapshot.settings, muted: true } : snapshot.settings;
   const sceneStyle = { '--island-scene': `url("${import.meta.env.BASE_URL}assets/scenes/island-plaza.svg")` };
   const currentBook = usesBook(snapshot.textbook) && snapshot.textbook.mode !== 'extension' ? activeBook(snapshot.textbook) : null;
   if (onboarding && page === 'home') return <WelcomeScreen book={currentBook} onBooks={openTextbooks} onboarding={onboarding} selectedSpecies={selectedSpecies} setSelectedSpecies={setSelectedSpecies} onStart={() => setOnboarding('petSelect')} onAdopt={finishOnboarding} onParent={openParent} onSpeak={play} sceneStyle={sceneStyle} />;
@@ -664,8 +678,8 @@ export default function App() {
           {page === 'home' && <button className="home-settings" onClick={openParent}><span aria-hidden="true">⚙</span>设置</button>}
         </div>
       </header>}
-      {page === 'home' && <HomePage textbook={snapshot.textbook} pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onBooks={openTextbooks} onGo={setPage} onParent={openParent} onSpeak={play} />}
-      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer voiceUnavailable={audioRef.current?.isAvailable() === false} onCorrect={answerBookQuestion} reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
+      {page === 'home' && <HomePage textbook={snapshot.textbook} pet={activePet} pets={snapshot.pets} wallet={snapshot.wallet} progress={snapshot.progress} summary={summary} showScene={!activity && !care && !dialogue} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} onCare={startCare} onLearn={askPet} onBooks={openTextbooks} onGo={setPage} onParent={openParent} onSpeak={lessonSettings.muted ? null : play} />}
+      {page === 'learn' && usesBook(snapshot.textbook) && <BookPlayer voiceUnavailable={voiceUnavailable} onCorrect={answerBookQuestion} reviewOnly={invitedReview} onEndReview={() => setInvitedReview(false)} state={snapshot.textbook} save={saveTextbook} play={play} onStop={stopVoice} settings={snapshot.settings} pet={activePet} onExtension={setPage} />}
       {page === 'learn' && !usesBook(snapshot.textbook) && <LearnPage onBooks={openTextbooks} progress={snapshot.progress} onStartLesson={startLesson} onResumeLesson={resumeLesson} onReview={startReview} />}
       {page === 'shop' && <ShopPage coins={snapshot.wallet.coins} inventory={snapshot.inventory.items} pets={snapshot.pets}
         activePet={activePet} category={shopCategory} setCategory={setShopCategory} onBuy={purchase} onUse={useProduct} onSpeak={play} />}
@@ -673,7 +687,7 @@ export default function App() {
         onChange={equip} onSpeak={play} onTry={() => startCare('dressUp')}
         onShop={() => { setShopCategory('dress'); setPage('shop'); }} onSwitchPet={(id) => updateSnapshot((current) => ({ ...current, activePetId: id }))} />}
       {page === 'collection' && currentBook && <BookCollection book={currentBook} review={snapshot.textbook.mode === 'review'}
-        hints={snapshot.settings.chineseHints !== false} play={play} onLearn={() => setPage('learn')} />}
+        hints={snapshot.settings.chineseHints !== false} play={lessonSettings.muted ? null : play} onLearn={() => setPage('learn')} />}
       {page === 'collection' && !currentBook && <CollectionPage progress={snapshot.progress} filter={collectionFilter} setFilter={setCollectionFilter} onSpeak={(word) => play(word)} />}
       {page === 'parentGate' && <ParentGate guest={Boolean(onboarding)} answer={parentAnswer} setAnswer={setParentAnswer} onUnlock={() => setParentUnlocked(true)} unlocked={parentUnlocked} onBack={() => setPage('home')} onEnter={() => setPage('parents')} />}
       {page === 'parents' && parentUnlocked && <ParentPage guest={Boolean(onboarding)} onTextbook={saveTextbook} snapshot={snapshot} summary={summary} storageHealth={storageHealth} saveMessage={saveMessage} onSetting={toggleSetting} onExport={exportProgress} onReset={resetProgress} onBack={() => setPage('home')} />}
@@ -683,9 +697,9 @@ export default function App() {
       {NAV_ITEMS.map(([id, label, icon]) => <button key={id} className={page === id ? 'active' : ''} onClick={() => setPage(id)}><Icon name={icon} size={21} /><span>{label}</span></button>)}
       <button className={page === 'parents' || page === 'parentGate' ? 'active' : ''} onClick={openParent}><Icon name="parents" size={21} /><span>家长</span></button>
     </nav>}
-      {activity && <LessonOverlay activity={activity} lesson={lesson} question={question} questionCount={questions.length} settings={snapshot.settings} pet={activePet} onPlay={play} onBeginQuestions={beginQuestions} onAnswer={answerQuestion} onNext={nextQuestion} onClose={endActivity} onPause={pauseActivity} onResume={resumeActivity} onTeachNext={teachNextWord} onHint={() => { setLessonActivity((current) => ({ ...current, hinted: true })); play(question?.prompt.en, { rate: snapshot.settings.difficulty === 'beginner' ? 0.68 : 0.84 }); }} onToggleMute={() => toggleSetting('muted', !snapshot.settings.muted)} speaking={isSpeaking} />}
-    {care && <CareOverlay care={care} inventory={snapshot.inventory.items} pet={activePet} settings={snapshot.settings} onPlay={play} onClose={() => { stopVoice(); setCare(null); }} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.prompt)} />}
-    {dialogue && <DialogueOverlay node={dialogue} pet={activePet} muted={snapshot.settings.muted} onPlay={play} onChoose={handleDialogue} onClose={() => { setDialogue(null); audioRef.current?.stop(); }} />}
+      {activity && <LessonOverlay activity={activity} lesson={lesson} question={question} questionCount={questions.length} settings={lessonSettings} pet={activePet} onPlay={play} onBeginQuestions={beginQuestions} onAnswer={answerQuestion} onNext={nextQuestion} onClose={endActivity} onPause={pauseActivity} onResume={resumeActivity} onTeachNext={teachNextWord} onHint={() => { setLessonActivity((current) => ({ ...current, hinted: true })); play(question?.prompt.en, { rate: snapshot.settings.difficulty === 'beginner' ? 0.68 : 0.84 }); }} onToggleMute={voiceUnavailable ? undefined : () => toggleSetting('muted', !snapshot.settings.muted)} speaking={isSpeaking} />}
+    {care && <CareOverlay care={care} inventory={snapshot.inventory.items} pet={activePet} settings={lessonSettings} onPlay={play} onClose={() => { stopVoice(); setCare(null); }} onAnswer={answerCare} onContinueTeaching={() => { const index = care.wordIndex + 1; if (index >= care.item.teachIds.length) { setCare((current) => ({ ...current, stage: 'question' })); play(care.item.prompt); } else { setCare((current) => ({ ...current, wordIndex: index })); play(demoCurriculum.vocabulary[care.item.teachIds[index]]?.en); } }} onFinish={finishCare} onRepeat={() => play(care.item.prompt)} />}
+    {dialogue && <DialogueOverlay node={dialogue} pet={activePet} muted={lessonSettings.muted} onPlay={play} onChoose={handleDialogue} onClose={() => { setDialogue(null); audioRef.current?.stop(); }} />}
     {toast && <div className="toast" role="status">{toast}</div>}
   </div>;
 }
@@ -702,6 +716,8 @@ function usesBook(state) {
 }
 
 function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelectedSpecies, onStart, onAdopt, onParent, onSpeak, sceneStyle }) {
+  const [greeting, setGreeting] = useState(0);
+  const selected = PET_SPECIES[selectedSpecies];
   if (onboarding === 'welcome') {
     for (const pet of Object.values(PET_SPECIES)) {
       const pose = selectedSpecies === pet.id ? 'happy' : 'idle';
@@ -729,8 +745,8 @@ function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelected
         </div>
         <div className="welcome-art">
           <PetPortrait pet={{ species: selectedSpecies }} state="happy" className="welcome-art-pet"
-            label={PET_SPECIES[selectedSpecies]?.zhName} motion={{ scene: 'welcome', action: 'happy' }} />
-          <div className="speech-pop">Hello! <span>👋</span></div>
+            label={selected.zhName} motion={{ scene: 'welcome', action: 'happy', sequence: greeting }} />
+          <div className="speech-pop">Hello! {onboarding !== 'welcome' && 'I’m ' + selected.name + '!'} <span>👋</span></div>
         </div>
       </div>
       {onboarding === 'welcome' ? (
@@ -740,10 +756,10 @@ function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelected
       ) : (
         <section className="adopt-panel">
           <div className="adopt-heading">
-            <span>01</span>
+            <span aria-hidden="true">♥</span>
             <div>
               <h2>选一位小伙伴</h2>
-              <p>轻轻点一下，听听它的名字</p>
+              <p aria-live="polite">{selected.name} · {selected.personality}</p>
             </div>
           </div>
           <div className="species-grid">
@@ -754,6 +770,7 @@ function WelcomeScreen({ book, onBooks, onboarding, selectedSpecies, setSelected
                 className={'species-card ' + (selectedSpecies === pet.id ? 'selected' : '')}
                 onClick={() => {
                   setSelectedSpecies(pet.id);
+                  setGreeting(n => n + 1);
                   onSpeak(pet.name);
                 }}
               >
@@ -826,8 +843,13 @@ function HomePage({ textbook, pet, pets, wallet, progress, summary, showScene = 
         <div className="home-world-title"><strong>英语萌宠乐园</strong><small>English Pet World</small></div>
         <div className="home-world-callout"><span>🐾</span><span>点一点，摸摸{pet?.name}</span></div>
         {showScene && pet && <HomePet key={pet.id} pet={pet} />}
-        <button className="home-world-bubble" onClick={() => onSpeak(invitation?.line || "Can we learn together?")}>
-          <span>{invitation?.line || 'Can we learn together?'}</span><small>点我听一听　🔊</small>
+        <button className="home-world-bubble" onClick={() => {
+          if (onSpeak) onSpeak(invitation?.line || 'Can we learn together?');
+          else if (invitation) onCare(invitation.id);
+          else onGo('learn');
+        }}>
+          <span>{invitation?.line || 'Can we learn together?'}</span>
+          <small>{onSpeak ? '点我听一听　🔊' : invitation ? '去照顾 →' : '一起学习 →'}</small>
         </button>
         <nav className="home-world-actions" aria-label="快捷活动">
           <button className="world-action-study" onClick={() => onGo('learn')}><Icon name="learn" size={25} /><span>{book ? '教材' : '学习'}</span></button>
@@ -950,5 +972,5 @@ function DialogueOverlay({ node, pet, muted, onPlay, onChoose, onClose }) {
       <PetPortrait pet={pet} state={state} motion={{ scene: 'dialogue', action, sequence: node.id }} />
       <span aria-hidden="true">✦</span>
     </div>
-    <div className="dialogue-copy"><span className="mini-kicker">{node.needType ? 'A LITTLE REQUEST' : 'YOUR PET SAYS'}</span><h2>{node.fallbackText}</h2>{node.zhHint && <p>{node.zhHint}</p>}<button className="dialogue-repeat" onClick={() => onPlay(node.fallbackText, { rate: 0.72 })}><Icon name="speaker" />再听一次 · 慢一点</button></div><div className="dialogue-options">{node.options?.map((option) => <button key={option.id} className={option.action === 'later' ? 'later-option' : ''} onClick={() => onChoose(option)}>{option.action === 'accept' || option.action === 'start_lesson' ? <span className="option-heart">♡</span> : null}{option.fallbackText}<b>→</b></button>)}</div><small className="dialogue-footer">可以一起玩，也可以等一会儿</small>{muted && <span className="muted-hint">声音已静音 · 点图片和按钮继续</span>}</section></div>;
+    <div className="dialogue-copy"><span className="mini-kicker">{node.needType ? 'A LITTLE REQUEST' : 'YOUR PET SAYS'}</span><h2>{node.fallbackText}</h2>{node.zhHint && <p>{node.zhHint}</p>}{!muted && <button className="dialogue-repeat" onClick={() => onPlay(node.fallbackText, { rate: 0.72 })}><Icon name="speaker" />再听一次 · 慢一点</button>}</div><div className="dialogue-options">{node.options?.map((option) => <button key={option.id} className={option.action === 'later' ? 'later-option' : ''} onClick={() => onChoose(option)}>{option.action === 'accept' || option.action === 'start_lesson' ? <span className="option-heart">♡</span> : null}{option.fallbackText}<b>→</b></button>)}</div><small className="dialogue-footer">可以一起玩，也可以等一会儿</small>{muted && <span className="muted-hint">可以点图片和按钮继续</span>}</section></div>;
 }

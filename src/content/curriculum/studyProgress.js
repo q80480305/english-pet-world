@@ -147,10 +147,17 @@ export function recordStudyMiss(book, session, answer, hinted, now = Date.now())
 export function markCorrected(book, session) {
   const { index, setId, step, rounds } = session;
   const status = studyStatus(book, index, setId);
-  const key = rounds[step].id;
-  const detail = status.errors?.[key];
-  if (!detail || detail.corrected) return book;
-  const errors = { ...status.errors, [key]: { ...detail, corrected: true } };
+  if (!status.errors) return book;
+  const round = rounds[step];
+  // A parent can switch hints after a miss. Both variants share a saved
+  // question, but each record must retain its actual prompt and selection.
+  const keys = ['clue', 'example'].includes(round.type)
+    ? [roundKey(round), 'example:' + round.card.id]
+    : [round.id];
+  const pending = keys.filter(key => status.errors[key] && !status.errors[key].corrected);
+  if (!pending.length) return book;
+  const errors = { ...status.errors };
+  for (const key of pending) errors[key] = { ...errors[key], corrected: true };
   return saveStatus(book, index, setId, { ...status, errors });
 }
 

@@ -6,6 +6,18 @@ describe('audio provider', () => {
     vi.unstubAllGlobals();
   });
 
+  it('uses the visual fallback if a device exposes speech but rejects playback', async () => {
+    vi.stubGlobal('SpeechSynthesisUtterance', class {});
+    const fail = () => { throw new Error('Device speech is disabled'); };
+    vi.stubGlobal('speechSynthesis', { cancel: vi.fn(), speak: fail });
+    const provider = new AudioProvider();
+    await expect(provider.speak('Cat')).resolves.toEqual({ played: false, fallback: true });
+    expect(provider.currentUtterance).toBeNull();
+    window.speechSynthesis.cancel = fail;
+    await expect(provider.speak('Dog')).resolves.toEqual({ played: false, fallback: true });
+    expect(() => provider.stop()).not.toThrow();
+  });
+
   it('settles cancelled speech before starting the next utterance', async () => {
     const utterances = [];
     vi.stubGlobal('SpeechSynthesisUtterance', class {

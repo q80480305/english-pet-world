@@ -83,6 +83,55 @@ describe('game entry and lesson loop', () => {
     };
   }
 
+  it('accepts the first tap in a silent sound match, including after restoring the wrong answer', async () => {
+    const lesson = demoCurriculum.lessons[0];
+    const questions = getLessonQuestions(lesson.id);
+    const index = questions.findIndex(q => q.type === 'match');
+    const question = questions[index];
+    const wrong = question.options.find(o => o.id !== question.correctOptionId);
+    const find = selector => container.querySelector(selector);
+    await restartWithSave(preschoolSave(0, index), '.question-overlay');
+    expect(find('.match-source, .prompt-audio, .repeat-prompt')).toBeNull();
+    await click(find('[data-option-id="' + wrong.id + '"]'));
+    expect(find('.retry-picked b').textContent).toBe(wrong.en);
+    await restartWithSave(null, '.question-overlay');
+    await click(find('[data-option-id="' + question.correctOptionId + '"]'));
+    expect(find('.retry-guide')).toBeNull();
+    expect(find('.feedback-stars').textContent).toBe('+1 金币');
+    expect((await loadGame()).progress.mistakes[0].resolved).toBe(true);
+  });
+
+  it('keeps the actual preschool choice on reload, then preserves only the earned reward after correction', async () => {
+    const find = selector => container.querySelector(selector);
+    const question = getLessonQuestions(demoCurriculum.lessons[0].id)[0];
+    const wrong = question.options.find(o => o.id !== question.correctOptionId);
+    const right = question.options.find(o => o.id === question.correctOptionId);
+    await restartWithSave(preschoolSave(0, 0), '.question-overlay');
+    await click(find('.hint-button'));
+    expect(find('.retry-reason').textContent).toContain(question.hint.zh);
+    expect(find('.retry-pair')).toBeNull();
+    expect((await loadGame()).progress.mistakes).toHaveLength(0);
+    await click(find('[data-option-id="' + wrong.id + '"]'));
+    expect((await loadGame()).progress.currentSession.wrongOptionId).toBe(wrong.id);
+    await restartWithSave(null, '.question-overlay');
+    expect(find('.retry-picked b').textContent).toBe(wrong.en);
+    expect(find('.retry-target b').textContent).toBe(right.en);
+    expect(find('.retry-guide button')).toBeNull();
+    expect(find('.lesson-answer-count').textContent).toContain('已完成 0 题');
+    await click(find('[data-option-id="' + right.id + '"]'));
+    const result = await loadGame();
+    expect(result.progress.currentSession.wrongOptionId).toBeUndefined();
+    expect(result.progress.currentSession.coinFeedback).toMatch(/\+\d+ 金币/);
+    await restartWithSave(null, '.question-overlay');
+    expect(find('.retry-guide')).toBeNull();
+    expect(find('.feedback-stars').textContent).toBe(result.progress.currentSession.coinFeedback);
+    expect(find('.lesson-answer-count').textContent).toContain('已完成 1 题');
+    await click(find('.lesson-next-button'));
+    expect(find('.retry-guide')).toBeNull();
+    expect((await loadGame()).progress.currentSession.coinFeedback).toBeUndefined();
+    expect((await loadGame()).wallet.coins).toBe(result.wallet.coins);
+  });
+
   it('keeps each preschool lesson in place when replaying another one and reloading', async () => {
     await restartWithSave(preschoolSave(1, 3), '.question-overlay');
     const rows = () => container.querySelectorAll('.lesson-row');
@@ -387,12 +436,55 @@ describe('game entry and lesson loop', () => {
     expect(container.querySelector('.adopt-panel')).toBeNull();
   });
 
+  it('uses the home invitation to open a lesson or the requested care when speech is muted', async () => {
+    const pet = createPet('cat');
+    const saved = { pets: [pet], activePetId: pet.id, settings: { muted: true }, firstVisitPending: false };
+    const bubble = () => container.querySelector('.home-world-bubble');
+    await restartWithSave(saved, '.home-page');
+    expect(bubble().textContent).toContain('一起学习');
+    await click(bubble());
+    expect(container.querySelector('.book-feature')).toBeTruthy();
+    await restartWithSave({ ...saved, pets: [{ ...pet, needs: { ...pet.needs, hunger: 5 } }] }, '.home-page');
+    expect(bubble().textContent).toContain('去照顾');
+    await click(bubble());
+    expect(container.querySelector('.care-scene-feed')).toBeTruthy();
+    expect(container.querySelector('.care-scene-repeat')).toBeNull();
+  });
+
   async function enterCare(careId) {
     const item = careActivities.find(c => c.id === careId);
     for (const _ of item.teachIds) await click(container.querySelector('.care-scene-main-button'));
     await click(container.querySelectorAll('.care-scene-option')[item.options.indexOf(item.correctAssetKey)]);
     expect(container.querySelector('.companion-controls .care-scene-main-button').disabled).toBe(true);
   }
+
+  it('gives silent care hints and updates the comparison without awarding care for a guess', async () => {
+    const pet = createPet('rabbit');
+    await restartWithSave({ pets: [pet], activePetId: pet.id, settings: { muted: true, chineseHints: false },
+      wallet: { coins: 7, earnedTotal: 7, spentTotal: 0 } }, '.home-page');
+    const find = selector => container.querySelector(selector);
+    const item = careActivities.find(c => c.id === 'hunger');
+    const before = (await loadGame()).wallet.coins;
+    await click(find('.world-action-care'));
+    for (const _ of item.teachIds) await click(find('.care-scene-main-button'));
+    await click(find('.care-scene-play-prompt'));
+    expect(find('.retry-reason').textContent).toContain('pet food');
+    expect(find('.retry-reason').textContent).not.toMatch(/[一-龥]/);
+    expect(find('.retry-picked')).toBeNull();
+    for (const word of ['water', 'book']) {
+      await click(find('.care-scene-option[aria-label="' + word + '"]'));
+      expect(find('.retry-picked b').textContent).toBe(word);
+      expect(find('.retry-target b').textContent).toBe('pet food');
+      expect(find('.retry-guide button')).toBeNull();
+      expect(find('.companion-controls')).toBeNull();
+    }
+    await click(find('.care-scene-option.is-hinted'));
+    expect(find('.retry-guide')).toBeNull();
+    expect(find('.companion-speech').disabled).toBe(true);
+    expect(find('.companion-speech img')).toBeNull();
+    expect(find('.companion-controls .care-scene-main-button').disabled).toBe(true);
+    expect((await loadGame()).wallet.coins).toBe(before);
+  });
 
   it('links owned toys to repeatable play and saves just the chosen tool and one care reward', async () => {
     const pet = createPet('cat');

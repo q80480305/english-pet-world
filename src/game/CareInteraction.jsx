@@ -205,8 +205,8 @@ export function CareInteraction({ care, pet, inventory, settings, onPlay, onPlac
 
   return <main className="companion-layout" aria-label="完成照护互动">
     <div className="companion-studio" data-action={action}>
-      <button className="companion-speech" onClick={() => onPlay(turn ? item.response : prompt)}>
-        {turn ? item.response : prompt} <img src={assetUrl('icon.speaker')} alt="再听一次" />
+      <button className="companion-speech" disabled={settings.muted} onClick={() => onPlay(turn ? item.response : prompt)}>
+        {turn ? item.response : prompt} {!settings.muted && <img src={assetUrl('icon.speaker')} alt="再听一次" />}
       </button>
       <button ref={target} className={'companion-target' + (over ? ' over' : '')}
         aria-label={turn ? repeat : verb} onClick={() => perform()}>

@@ -5,7 +5,8 @@ export class AudioProvider {
   }
 
   isAvailable() {
-    return typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+    return typeof window !== 'undefined' && typeof window.speechSynthesis?.speak === 'function' &&
+      typeof window.SpeechSynthesisUtterance === 'function';
   }
 
   speak(text, { rate, lang = 'en-US' } = {}) {
@@ -13,17 +14,22 @@ export class AudioProvider {
     const settings = this.getSettings();
     if (settings.muted) return Promise.resolve({ played: false, muted: true });
     this.finishCurrent({ played: false, cancelled: true });
-    window.speechSynthesis.cancel();
     return new Promise((resolve) => {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang;
-      utterance.rate = rate || settings.speechRate || 0.88;
-      utterance.volume = settings.volume ?? 0.85;
-      const current = { utterance, resolve };
-      utterance.onend = () => this.finishCurrent({ played: true }, current);
-      utterance.onerror = () => this.finishCurrent({ played: false, fallback: true }, current);
+      const current = { resolve };
       this.currentUtterance = current;
-      window.speechSynthesis.speak(utterance);
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        utterance.rate = rate || settings.speechRate || 0.88;
+        utterance.volume = settings.volume ?? 0.85;
+        current.utterance = utterance;
+        utterance.onend = () => this.finishCurrent({ played: true }, current);
+        utterance.onerror = () => this.finishCurrent({ played: false, fallback: true }, current);
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        this.finishCurrent({ played: false, fallback: true }, current);
+      }
     });
   }
 
@@ -39,6 +45,8 @@ export class AudioProvider {
   playFeedback(text, options) { return this.speak(text, options); }
   stop() {
     this.finishCurrent({ played: false, cancelled: true });
-    if (this.isAvailable()) window.speechSynthesis.cancel();
+    if (this.isAvailable()) {
+      try { window.speechSynthesis.cancel(); } catch { /* Some devices disable speech mid-session. */ }
+    }
   }
 }

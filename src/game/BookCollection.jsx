@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { courseTitle } from '../content/curriculum/library.js';
 import { learnedCards, pendingTargets, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
+import { ReadLine } from './StudyCards.jsx';
 
 export function BookCollection({ book, review, play, onLearn, hints = true }) {
   const [filter, setFilter] = useState('all');
@@ -32,20 +33,20 @@ export function BookCollection({ book, review, play, onLearn, hints = true }) {
         return <section className="book-unit card-unit" key={lesson.lessonId + index}>
           <small>{index === book.completed ? '当前课' : '已学'} · {courseTitle(lesson)} {lesson.section}</small>
           <h2>{lesson.opening?.title || lesson.title}</h2>
-          {filter === 'all' && lesson.opening?.lines.map(({ en }) => <button className="book-repeat" key={en} onClick={() => play(en)}>🔊 {en}</button>)}
+          {filter === 'all' && lesson.opening?.lines.map(({ en }) => <ReadLine key={en} en={en} speak={play} />)}
           {filter === 'all' && lesson.opening && <strong>词卡练习 · {lesson.title}</strong>}
           <div className="course-cards">
-            {shown.map(word => <button key={word.id || word.en} onClick={() => play(word.en)}>
+            {shown.map(word => <button key={word.id || word.en} disabled={!play} onClick={() => play(word.en)}>
               <Art word={word} /><strong lang="en">{word.en}</strong>{hints && <span>{word.zh}</span>}
               {misses.has(word.en) && <small>再练一练</small>}
             </button>)}
           </div>
-          {filter === 'all' && lesson.patterns.map(sentence => <button key={sentence} className="book-repeat" onClick={() => play(sentence)}>🔊 {sentence}</button>)}
+          {filter === 'all' && lesson.patterns.map(sentence => <ReadLine key={sentence} en={sentence} speak={play} />)}
           {filter === 'all' && sets.filter(set => set.kind === 'reply').map(set => <details className="study-menu" key={set.id}>
             <summary>练过的对话</summary>
             {set.words.map(word => <div key={word.id}>
-              <button className="book-repeat" onClick={() => play(word.sentence)}>🔊 {word.sentence}</button>
-              <button className="book-repeat" onClick={() => play(word.en)}>🔊 {word.en}</button>
+              <ReadLine en={word.sentence} speak={play} />
+              <ReadLine en={word.en} speak={play} />
             </div>)}
           </details>)}
         </section>;

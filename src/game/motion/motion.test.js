@@ -15,6 +15,27 @@ function model(species) {
 }
 
 describe.each(petSpecies)('%s companion', species => {
+  it('tilts to listen, nods twice and waves without leaving the lesson card', () => {
+    for (const action of ['curious', 'nod', 'wave']) {
+      const behave = createBehavior(species, false, sample);
+      const frames = Array.from({ length: 101 }, (_, i) => {
+        const elapsed = duration[action] * (i / 100);
+        return behave(elapsed, { action, elapsed });
+      });
+      expect(frames.every(p => p.x === 0 && p.jump === 0)).toBe(true);
+      expect(frames[50].activity).toBe(action);
+      expect(frames.at(-1).activity).toBe('idle');
+      if (action === 'curious') expect(frames[50].tilt).toBeGreaterThan(.2);
+      if (action === 'nod') {
+        expect(frames[26].pitch).toBeGreaterThan(frames[46].pitch + .3);
+        expect(frames[63].pitch).toBeGreaterThan(frames[46].pitch + .2);
+      }
+      if (action === 'wave') {
+        expect(Math.max(...frames.map(p => species === 'bird' ? p.flap : p.reach))).toBeGreaterThan(.9);
+      }
+    }
+  });
+
   it('looks around, blinks, travels in both directions and does its own trick', () => {
     const behave = createBehavior(species, true, sample);
     const frames = Array.from({ length: 700 }, (_, i) => behave(i/30));

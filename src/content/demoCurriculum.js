@@ -71,7 +71,7 @@ function makeQuestion(data) {
     },
     hint: {
       en: data.hintEn || 'Good try! Listen again. ' + data.en,
-      zh: data.hintZh || '再听一遍，我们一起找一找。',
+      zh: data.hintZh || '我们一起找一找。',
       assetKey: data.options.find((item) => item.id === data.correctOptionId)?.assetKey,
     },
     reviewTags: data.skillTags,
@@ -81,16 +81,19 @@ function makeQuestion(data) {
 export const questions = [
   makeQuestion({
     id: 'L1U1-Q001', lessonId: 'L1-U1-L01', type: 'listen_pick',
-    en: 'Book.', zh: '听一听，找出书。', vocabularyIds: ['book'], skillTags: ['listening', 'vocabulary'],
+    hintEn: 'Book has two o’s. Look for pages.', hintZh: 'book 中间有两个 o。找找能一页页翻开的东西。',
+    en: 'Book.', zh: '找一找，哪张图是书？', vocabularyIds: ['book'], skillTags: ['listening', 'vocabulary'],
     options: [choice('book', 'book'), choice('ball', 'ball'), choice('cat', 'cat')], correctOptionId: 'book',
   }),
   makeQuestion({
     id: 'L1U1-Q004', lessonId: 'L1-U1-L01', type: 'listen_pick',
-    en: 'Chair. Is it a chair or a table?', zh: '听一听，在椅子和桌子中找出椅子。', vocabularyIds: ['chair', 'table'], skillTags: ['listening', 'vocabulary'],
+    hintEn: 'Sit on a chair. Put a book on a table.', hintZh: '坐的是 chair，放书的桌子叫 table。找有靠背的座位。',
+    en: 'Chair. Is it a chair or a table?', zh: '椅子和桌子，哪个是椅子？', vocabularyIds: ['chair', 'table'], skillTags: ['listening', 'vocabulary'],
     options: [choice('table', 'table'), choice('chair', 'chair'), choice('book', 'book')], correctOptionId: 'chair',
   }),
   makeQuestion({
     id: 'L1U1-Q005', lessonId: 'L1-U1-L01', type: 'look_listen',
+    hintEn: 'It is a book. Say yes.', hintZh: '图里有书，问题也问是不是书。图和问题相符就回答 Yes。',
     en: 'Is it a book?', zh: '看图，这是书吗？', vocabularyIds: ['book'], skillTags: ['picture-recognition', 'sentence-understanding'],
     scene: { assetKey: 'book', title: 'Look!' },
     options: [choice('yes', 'yes', '是的', { en: 'Yes' }), choice('no', 'no', '不是', { en: 'No' })], correctOptionId: 'yes',
@@ -98,41 +101,47 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q009', lessonId: 'L1-U1-L01', type: 'look_listen',
-    en: 'Cat.', zh: '看一看，听一听，和小猫打招呼。', vocabularyIds: ['cat'], skillTags: ['picture-recognition', 'listening'],
+    hintEn: 'A cat has whiskers and says meow.', hintZh: '找有胡须、会喵喵叫的小动物。cat 读到最后要收住 t 的音。',
+    en: 'Cat.', zh: '找到小猫，和它打个招呼。', vocabularyIds: ['cat'], skillTags: ['picture-recognition', 'listening'],
     scene: { assetKey: 'cat' }, options: [choice('cat', 'cat'), choice('book', 'book')], correctOptionId: 'cat',
   }),
   makeQuestion({
     id: 'L1U1-Q010', lessonId: 'L1-U1-L01', type: 'match',
+    hintEn: 'A ball can roll and bounce.', hintZh: 'ball 是可以滚动、拍起来会弹跳的球。找圆圆的玩具。',
     en: 'Match the ball.', zh: '先点声音卡，再点球。也可以拖到球上。', vocabularyIds: ['ball'], skillTags: ['listening', 'matching'],
     pairSource: { audioText: 'Ball.', assetKey: 'ball', silhouette: true },
     options: [choice('chair', 'chair'), choice('ball', 'ball'), choice('cat', 'cat')], correctOptionId: 'ball',
   }),
   makeQuestion({
     id: 'L1U1-Q011', lessonId: 'L1-U1-L01', type: 'odd_one_out',
+    hintEn: 'A cat is an animal.', hintZh: 'animal 是动物。书和椅子不会自己走，猫会。',
     en: 'Find the animal.', zh: '这几样东西里，谁是动物？', vocabularyIds: ['cat'], skillTags: ['picture-recognition', 'classification'],
     options: [choice('book', 'book'), choice('chair', 'chair'), choice('cat', 'cat')], correctOptionId: 'cat',
-    hintEn: 'A cat is an animal. Cat.',
   }),
   makeQuestion({
     id: 'L1U1-Q012', lessonId: 'L1-U1-L01', type: 'count_choose',
-    en: 'Three balls.', zh: '听一听，找有三个球的图。', vocabularyIds: ['ball'], skillTags: ['listening', 'counting'],
-    options: [choice('two', 'ball', '两个球', { count: 2 }), choice('three', 'ball', '三个球', { count: 3 }), choice('one', 'ball', '一个球', { count: 1 })], correctOptionId: 'three',
+    hintEn: 'One, two, three. Three balls.', hintZh: 'three 是 3，balls 是球。用手指点着数，每个球只数一次。',
+    en: 'Three balls.', zh: '哪张图里有三个球？', vocabularyIds: ['ball'], skillTags: ['listening', 'counting'],
+    options: [choice('two', 'ball', '两个球', { count: 2, en: 'two balls' }), choice('three', 'ball', '三个球', { count: 3, en: 'three balls' }), choice('one', 'ball', '一个球', { count: 1, en: 'one ball' })], correctOptionId: 'three',
   }),
   makeQuestion({
     id: 'L1U1-Q013', lessonId: 'L1-U1-L01', type: 'sort',
+    hintEn: 'Tables and chairs belong in a classroom.', hintZh: '题目问的是分组。桌椅都是教室里用的物品，找 classroom 这一组。',
     en: 'A table and a chair go in the classroom. Find their group.', zh: '桌子和椅子都属于教室物品。找出它们所在的一组。', vocabularyIds: ['table', 'chair'], skillTags: ['vocabulary', 'sorting'],
     sortItem: { assetKey: 'table', label: '桌子' },
-    options: [choice('classroom', 'chair', '教室物品'), choice('toys', 'ball', '玩具'), choice('animals', 'cat', '动物')], correctOptionId: 'classroom',
+    options: [choice('classroom', 'chair', '教室物品', { en: 'classroom' }), choice('toys', 'ball', '玩具', { en: 'toys' }), choice('animals', 'cat', '动物', { en: 'animals' })], correctOptionId: 'classroom',
   }),
 
   makeQuestion({
     id: 'L1U1-Q002', lessonId: 'L1-U1-L02', type: 'find_it',
+    hintEn: 'A teacher helps you learn.', hintZh: 'teacher 是教大家学习的人。找教室里的老师。',
     en: 'Find the teacher.', zh: '在小教室里找老师。', vocabularyIds: ['teacher'], skillTags: ['listening', 'scene-application'],
     scene: { name: 'classroom', objects: ['teacher', 'boy', 'chair'] },
     options: [choice('boy', 'boy'), choice('teacher', 'teacher'), choice('chair', 'chair')], correctOptionId: 'teacher',
   }),
   makeQuestion({
     id: 'L1U1-Q003', lessonId: 'L1-U1-L02', type: 'look_listen',
+    hintEn: 'Look for a trunk and leaves.', hintZh: '看树干和树叶，它们合在一起就是一棵 tree。',
     en: 'What can you see?', zh: '看一看画面里有什么。', vocabularyIds: ['tree'], skillTags: ['picture-recognition', 'sentence-understanding'],
     scene: { assetKey: 'tree', title: 'Look!' },
     options: [choice('table', 'table'), choice('fish', 'fish'), choice('tree', 'tree')], correctOptionId: 'tree',
@@ -140,6 +149,7 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q014', lessonId: 'L1-U1-L02', type: 'story_check',
+    hintEn: 'Now the boy has the book.', hintZh: '注意 now，问的是现在。书先在老师手里，后来到了男孩手里。',
     en: 'The teacher has a book. Now the boy has the book. Who has the book now?', zh: '老师把书给了男孩。现在谁拿着书？', vocabularyIds: ['teacher', 'boy', 'book'], skillTags: ['story', 'listening'],
     story: [
       { assetKey: 'teacher', secondaryAssetKey: 'book', en: 'The teacher has a book.' },
@@ -150,29 +160,33 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q015', lessonId: 'L1-U1-L02', type: 'count_choose',
-    en: 'Two fish.', zh: '听一听，找有两条鱼的图。', vocabularyIds: ['fish'], skillTags: ['listening', 'counting'],
-    options: [choice('one', 'fish', '一条鱼', { count: 1 }), choice('three', 'fish', '三条鱼', { count: 3 }), choice('two', 'fish', '两条鱼', { count: 2 })], correctOptionId: 'two',
+    hintEn: 'One, two. Two fish.', hintZh: 'two 是 2。两条鱼说 two fish，fish 可以不加 s。',
+    en: 'Two fish.', zh: '哪张图里有两条鱼？', vocabularyIds: ['fish'], skillTags: ['listening', 'counting'],
+    options: [choice('one', 'fish', '一条鱼', { count: 1, en: 'one fish' }), choice('three', 'fish', '三条鱼', { count: 3, en: 'three fish' }), choice('two', 'fish', '两条鱼', { count: 2, en: 'two fish' })], correctOptionId: 'two',
   }),
   makeQuestion({
     id: 'L1U1-Q016', lessonId: 'L1-U1-L02', type: 'odd_one_out',
+    hintEn: 'A tree is a plant. It has roots.', hintZh: 'plant 指植物。找会长根、长叶子的那一个。',
     en: 'Which is a plant, not an animal?', zh: '哪个是植物，而不是动物？', vocabularyIds: ['tree', 'fish'], skillTags: ['vocabulary', 'classification'],
     options: [choice('teacher', 'teacher'), choice('tree', 'tree'), choice('fish', 'fish')], correctOptionId: 'tree',
-    hintEn: 'A tree is a plant. A fish is an animal.',
   }),
   makeQuestion({
     id: 'L1U1-Q017', lessonId: 'L1-U1-L02', type: 'match',
+    hintEn: 'Boy starts with B. Find the boy.', hintZh: 'boy 是男孩。双唇先合上，再轻轻分开，试着说 boy。',
     en: 'Boy.', zh: '先点声音卡，再找对应的男孩。', vocabularyIds: ['boy'], skillTags: ['listening', 'matching'],
     pairSource: { audioText: 'Boy.' },
     options: [choice('teacher', 'teacher'), choice('girl', 'girl'), choice('boy', 'boy')], correctOptionId: 'boy',
   }),
   makeQuestion({
     id: 'L1U1-Q018', lessonId: 'L1-U1-L02', type: 'sentence_builder',
-    en: 'I can see a girl.', zh: '听一听，把图片放进句子里。', vocabularyIds: ['girl'], skillTags: ['sentence-understanding', 'vocabulary'],
+    hintEn: 'I can see a girl.', hintZh: 'girl 是女孩。把它放在 a 后面，连起来说 I can see a girl.',
+    en: 'I can see a girl.', zh: '选一张图，把句子补完整。', vocabularyIds: ['girl'], skillTags: ['sentence-understanding', 'vocabulary'],
     sentenceFrame: 'I can see a ___.',
     options: [choice('boy', 'boy'), choice('cat', 'cat'), choice('girl', 'girl')], correctOptionId: 'girl',
   }),
   makeQuestion({
     id: 'L1U1-Q019', lessonId: 'L1-U1-L02', type: 'find_it',
+    hintEn: 'Find the girl in the picture.', hintZh: 'girl 指女孩。把画面里的两个人分清楚，再点女孩。',
     en: 'Find the girl.', zh: '在树旁边找出女孩。', vocabularyIds: ['girl'], skillTags: ['listening', 'scene-application'],
     scene: { name: 'garden', objects: ['tree', 'girl', 'boy'] },
     options: [choice('girl', 'girl'), choice('tree', 'tree'), choice('boy', 'boy')], correctOptionId: 'girl',
@@ -180,40 +194,46 @@ export const questions = [
 
   makeQuestion({
     id: 'L1U1-Q007', lessonId: 'L1-U1-L03', type: 'listen_pick',
-    en: 'Crayon.', zh: '听一听，找蜡笔。', vocabularyIds: ['crayon'], skillTags: ['listening', 'vocabulary'],
+    hintEn: 'A crayon makes colorful marks.', hintZh: 'crayon 可以握在手里画彩色的线。找画画用的东西。',
+    en: 'Crayon.', zh: '找找蜡笔在哪里。', vocabularyIds: ['crayon'], skillTags: ['listening', 'vocabulary'],
     options: [choice('banana', 'banana'), choice('crayon', 'crayon'), choice('shoe', 'shoe')], correctOptionId: 'crayon',
   }),
   makeQuestion({
     id: 'L1U1-Q020', lessonId: 'L1-U1-L03', type: 'sort',
+    hintEn: 'A banana is a fruit. You can peel it.', hintZh: 'fruit 是水果。找可以剥皮吃的香蕉，英文叫 banana。',
     en: 'Find the fruit.', zh: '把水果找出来。', vocabularyIds: ['banana'], skillTags: ['vocabulary', 'sorting'],
     sortCategory: 'fruit',
     options: [choice('shoe', 'shoe'), choice('banana', 'banana'), choice('crayon', 'crayon')], correctOptionId: 'banana',
-    hintEn: 'Banana. A banana is a fruit.',
   }),
   makeQuestion({
     id: 'L1U1-Q021', lessonId: 'L1-U1-L03', type: 'phonics_sound',
-    en: 'S. Sss. Sun.', zh: '听开头的 sss 声音，找太阳。', vocabularyIds: ['sun'], skillTags: ['phonics', 'listening'],
+    hintEn: 'Sun starts with the sound sss.', hintZh: '开头的 /s/ 像轻轻漏气的声音。sun 以 s 开头，book 和 ball 都以 b 开头。',
+    en: 'S. Sss. Sun.', zh: '试着说 sss，再找找太阳。', vocabularyIds: ['sun'], skillTags: ['phonics', 'listening'],
     phoneme: 's', options: [choice('sun', 'sun'), choice('book', 'book'), choice('ball', 'ball')], correctOptionId: 'sun',
   }),
   makeQuestion({
     id: 'L1U1-Q022', lessonId: 'L1-U1-L03', type: 'look_listen',
-    en: 'Shoe.', zh: '看一看、听一听，找鞋子。', vocabularyIds: ['shoe'], skillTags: ['picture-recognition', 'listening'],
+    hintEn: 'You wear a shoe on your foot.', hintZh: 'shoe 是穿在脚上的鞋。开头的 sh 像轻声说“嘘”。',
+    en: 'Shoe.', zh: '看一看，哪张图是鞋子？', vocabularyIds: ['shoe'], skillTags: ['picture-recognition', 'listening'],
     scene: { assetKey: 'shoe' },
     options: [choice('book', 'book'), choice('shoe', 'shoe'), choice('banana', 'banana')], correctOptionId: 'shoe',
   }),
   makeQuestion({
     id: 'L1U1-Q023', lessonId: 'L1-U1-L03', type: 'sentence_builder',
-    en: "It's a crayon.", zh: '小伙伴想画画，把听到的物品放进句子。', vocabularyIds: ['crayon'], skillTags: ['sentence-understanding', 'vocabulary'],
+    hintEn: 'It’s a crayon. You can draw with it.', hintZh: '句子里 a 后面是 crayon。找用来画画的蜡笔，再连起来读整句。',
+    en: "It's a crayon.", zh: '小伙伴想画画，选好画具，补全句子。', vocabularyIds: ['crayon'], skillTags: ['sentence-understanding', 'vocabulary'],
     sentenceFrame: "It's a ___.", options: [choice('book', 'book'), choice('banana', 'banana'), choice('crayon', 'crayon')], correctOptionId: 'crayon',
   }),
   makeQuestion({
     id: 'L1U1-Q024', lessonId: 'L1-U1-L03', type: 'find_it',
+    hintEn: 'A banana is long and curved.', hintZh: 'banana 是弯弯的香蕉。找到能剥皮的水果，直接点它。',
     en: 'Find the banana.', zh: '在野餐垫上找香蕉。', vocabularyIds: ['banana'], skillTags: ['listening', 'scene-application'],
     scene: { name: 'picnic', objects: ['banana', 'book', 'ball'] },
     options: [choice('banana', 'banana'), choice('book', 'book'), choice('ball', 'ball')], correctOptionId: 'banana',
   }),
   makeQuestion({
     id: 'L1U1-Q025', lessonId: 'L1-U1-L03', type: 'story_check',
+    hintEn: 'Look up. The sun is in the sky.', hintZh: 'in the sky 是在天上。故事里抬头看见的是太阳。',
     en: 'Look up. The sun is in the sky. What is in the sky?', zh: '抬头看看，天空中有什么？', vocabularyIds: ['sun'], skillTags: ['story', 'listening'],
     story: [
       { assetKey: 'boy', en: 'Look up.' },
@@ -224,6 +244,7 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q026', lessonId: 'L1-U1-L03', type: 'match',
+    hintEn: 'Shoe begins with the sound sh.', hintZh: '开头的 sh 像轻声说“嘘”。找穿在脚上的鞋。',
     en: 'Shoe.', zh: '把声音和鞋子图片配起来。', vocabularyIds: ['shoe'], skillTags: ['listening', 'matching'],
     pairSource: { audioText: 'Shoe.', assetKey: 'shoe', silhouette: true },
     options: [choice('book', 'book'), choice('banana', 'banana'), choice('shoe', 'shoe')], correctOptionId: 'shoe',
@@ -231,6 +252,7 @@ export const questions = [
 
   makeQuestion({
     id: 'L1U1-Q006', lessonId: 'L1-U1-L04', type: 'sentence_builder',
+    hintEn: 'What’s your name? My name is Milo.', hintZh: 'name 是名字。朋友想知道你叫什么。用 My name is 加上名字来回答。',
     en: "What's your name?", zh: '朋友在问名字，选介绍自己的画面。', vocabularyIds: ['hello'], skillTags: ['sentence-understanding', 'social-language'],
     scene: { name: 'greeting', assetKey: 'hello', en: "What's your name?" },
     options: [choice('name', 'hello', '介绍自己', { en: 'My name is Milo.', animationKey: 'introduce' }), choice('sleep', 'sleep', '晚安', { en: 'Good night.', animationKey: 'sleep' }), choice('jump', 'jump', '跳起来', { en: 'Jump!', animationKey: 'jump' })], correctOptionId: 'name',
@@ -238,24 +260,28 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q008', lessonId: 'L1-U1-L04', type: 'action_game',
-    en: 'Hello!', zh: '听到 hello，朋友会怎么做？', vocabularyIds: ['hello', 'wave'], skillTags: ['listening', 'social-language', 'action'],
+    hintEn: 'Say hello and wave your hand.', hintZh: '见面说 Hello 时，抬起手挥一挥。这个动作叫 wave。',
+    en: 'Hello!', zh: '说 hello 的时候，朋友会怎么做？', vocabularyIds: ['hello', 'wave'], skillTags: ['listening', 'social-language', 'action'],
     options: [choice('sleep', 'sleep'), choice('jump', 'jump'), choice('wave', 'wave')], correctOptionId: 'wave',
     action: { animationKey: 'wave' },
   }),
   makeQuestion({
     id: 'L1U1-Q027', lessonId: 'L1-U1-L04', type: 'action_game',
-    en: 'Jump!', zh: '听一听，选出跳一跳的动作。', vocabularyIds: ['jump'], skillTags: ['listening', 'action'],
+    hintEn: 'Jump up. Your feet leave the ground.', hintZh: 'jump 时脚会离开地面。看看哪个动作是向上跳。',
+    en: 'Jump!', zh: '哪个动作是跳一跳？', vocabularyIds: ['jump'], skillTags: ['listening', 'action'],
     options: [choice('jump', 'jump'), choice('wave', 'wave'), choice('sleep', 'sleep')], correctOptionId: 'jump',
     action: { animationKey: 'jump' },
   }),
   makeQuestion({
     id: 'L1U1-Q028', lessonId: 'L1-U1-L04', type: 'speak_repeat',
+    hintEn: 'Say hello when you meet a friend.', hintZh: '见面时用 hello 打招呼。你可以跟着说，也可以点图。',
     en: 'Hello! You can say hello, or tap hello.', zh: '可以跟着说 hello，也可以点打招呼的朋友。', vocabularyIds: ['hello'], skillTags: ['speaking', 'listening'],
     speech: { text: 'Hello!', isOptional: true, noScoring: true },
     options: [choice('hello', 'hello'), choice('sleep', 'sleep')], correctOptionId: 'hello',
   }),
   makeQuestion({
     id: 'L1U1-Q029', lessonId: 'L1-U1-L04', type: 'story_check',
+    hintEn: 'Your friends are going home. Say goodbye.', hintZh: '朋友要回家了，离开时说 goodbye。找挥手告别的画面。',
     en: 'Our friends go home. Say goodbye.', zh: '朋友们要回家啦，哪张图在说再见？', vocabularyIds: ['goodbye', 'wave'], skillTags: ['story', 'social-language'],
     story: [
       { assetKey: 'book', en: 'Close the book.' },
@@ -266,21 +292,23 @@ export const questions = [
   }),
   makeQuestion({
     id: 'L1U1-Q030', lessonId: 'L1-U1-L04', type: 'action_game',
-    en: 'Sleep.', zh: '听一听，选出睡觉的动作。', vocabularyIds: ['sleep'], skillTags: ['listening', 'action'],
+    hintEn: 'Close your eyes and sleep.', hintZh: 'sleep 是睡觉。找闭上眼睛、安静休息的动作。',
+    en: 'Sleep.', zh: '哪个动作表示睡觉？', vocabularyIds: ['sleep'], skillTags: ['listening', 'action'],
     options: [choice('wave', 'wave'), choice('sleep', 'sleep'), choice('jump', 'jump')], correctOptionId: 'sleep',
     action: { animationKey: 'sleep' },
   }),
   makeQuestion({
     id: 'L1U1-Q031', lessonId: 'L1-U1-L04', type: 'match',
+    hintEn: 'Say goodbye and wave as you leave.', hintZh: 'goodbye 用在分别时。想一想，离开时会怎样挥手道别？',
     en: 'Goodbye.', zh: '把 goodbye 的声音和挥手告别的画面配起来。', vocabularyIds: ['goodbye', 'wave'], skillTags: ['listening', 'matching'],
     pairSource: { audioText: 'Goodbye.' },
     options: [choice('goodbye', 'goodbye'), choice('sleep', 'sleep'), choice('jump', 'jump')], correctOptionId: 'goodbye',
   }),
   makeQuestion({
     id: 'L1U1-Q032', lessonId: 'L1-U1-L04', type: 'odd_one_out',
-    en: 'Which action means moving, not resting?', zh: '哪个动作表示活动，而不是休息？', vocabularyIds: ['jump', 'sleep'], skillTags: ['picture-recognition', 'classification'],
+    hintEn: 'Jump up. Both feet leave the ground.', hintZh: 'feet 是双脚，off the ground 是离开地面。挥手时脚还在地上，跳起来时双脚会离地。',
+    en: 'Which action lifts both feet off the ground?', zh: '哪个动作会让双脚一起离开地面？', vocabularyIds: ['jump', 'sleep'], skillTags: ['picture-recognition', 'classification'],
     options: [choice('jump', 'jump'), choice('wave', 'wave'), choice('sleep', 'sleep')], correctOptionId: 'jump',
-    hintEn: 'Jump means moving. Sleep means resting.',
   }),
 ];
 

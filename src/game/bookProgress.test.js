@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeBook } from '../content/curriculum/books.js';
 import { initialCourse, library, publicBook, saveBook, selectBook } from '../content/curriculum/library.js';
-import { questionProgress, recordStudyMiss, roundKey, savePlace, studyStatus } from '../content/curriculum/studyProgress.js';
+import { lessonErrors, questionProgress, recordStudyMiss, roundKey, savePlace, studyStatus } from '../content/curriculum/studyProgress.js';
 import { createInitialProgress } from './progressSystem.js';
 import { createPractice, recoverBookPlaces, scoreBookAnswer } from './bookPractice.js';
 
@@ -11,6 +11,27 @@ const signature = run => run.rounds.map(round => [roundKey(round), round.choices
 const snapshot = textbook => ({ textbook, progress: createInitialProgress(), wallet: { coins: 0 } });
 
 describe('saved question positions', () => {
+  it.each([true, false])('corrects a resumed clue or example after switching Chinese hints from %s', hints => {
+    const textbook = initialCourse();
+    const book = activeBook(textbook);
+    const run = createPractice(book, 0, false, false, 'use', hints);
+    const type = hints ? 'clue' : 'example';
+    run.step = run.rounds.findIndex(r => r.type === type);
+    const round = run.rounds[run.step];
+    run.wrong = round.choices.find(w => w !== round.card).en;
+    const failed = recordStudyMiss(book, run, run.wrong, false);
+    const reloaded = reload(saveBook(textbook, savePlace(failed, run)));
+    const next = createPractice(activeBook(reloaded), 0, false, false, 'use', !hints);
+    expect(next).toMatchObject({ resumed: true, wrong: run.wrong, step: run.step });
+    expect(next.rounds[next.step].type).toBe(hints ? 'example' : 'clue');
+    expect(signature(next)).toEqual(signature(run));
+    const result = scoreBookAnswer(snapshot(reloaded), { ...next, assisted: true }).snapshot;
+    expect(result.wallet.coins).toBe(1);
+    expect(lessonErrors(activeBook(result.textbook), 0)).toMatchObject([
+      { type, answer: run.wrong, target: round.target, corrected: true, pending: true, count: 1 },
+    ]);
+  });
+
   it('restores each main lesson and group with its exact shuffled questions and choices', () => {
     let questions = 0;
     for (const volume of library) {

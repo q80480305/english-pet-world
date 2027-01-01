@@ -1,6 +1,7 @@
 import { assetUrl } from '../assets/manifest.js';
 import { pendingTargets, questionProgress, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
+import { focusRange } from './studyGuide.js';
 
 export function StudyMenu({ book, index, start, review, returned }) {
   const all = book.lessons[index].sets;
@@ -36,6 +37,9 @@ export function StudyMenu({ book, index, start, review, returned }) {
 }
 
 export function ReadLine({ en, zh, speak }) {
+  if (!speak) return <span className="study-read study-silent">
+    <span lang="en">{en}</span>{zh && <small>{zh}</small>}
+  </span>;
   return <button className="study-read" onClick={() => speak(en)}>
     <img src={assetUrl('icon.speaker')} alt="点读" />
     <span lang="en">{en}</span>
@@ -62,22 +66,42 @@ export function ModelCard({ word, speak, hints, teaching, examples }) {
   </>;
 }
 
-function ComparisonCard({ word, correct, speak, hints, reverse }) {
+export function GuideLine({ guide }) {
+  const { line, focus, type } = guide;
+  const range = focusRange(line, focus, type);
+  return <strong className="guide-line" lang={type === 'clue' && !focus && /[一-龥]/.test(line) ? 'zh-CN' : 'en'}>
+    {range ? <>{line.slice(0, range[0])}<mark>{line.slice(...range)}</mark>{line.slice(range[1])}</> : line}
+  </strong>;
+}
+
+function ComparisonCard({ word, correct, speak, hints, guide, review }) {
+  const { reverse, type } = guide;
+  const letterExample = type === 'letter' && word.example;
+  const extra = letterExample || (reverse ? word.en : word.sentence);
+  const translation = letterExample ? '' : reverse ? word.zh : word.translation;
   return <div className={correct ? 'study-right' : 'study-other'}>
-    <strong>{correct ? '✓ 这一题' : '刚才选的'}</strong>
+    <strong>{correct ? '✓ 这一题' : review ? '上次选的' : '刚才选的'}</strong>
     {!word.dialogue && <div className={correct ? 'book-model' : ''}><Art word={word} /></div>}
-    <ReadLine en={reverse ? word.sentence : word.en} zh={hints && (reverse ? word.translation : word.zh)} speak={speak} />
-    {hints && word.clue && <span>{word.clue}</span>}
-    {word.sentence && <ReadLine en={reverse ? word.en : word.sentence} zh={hints && (reverse ? word.zh : word.translation)} speak={speak} />}
+    <ReadLine en={correct ? guide.target : guide.selected} zh={hints && (reverse ? word.translation : word.zh)} speak={speak} />
+    {extra && <details>
+      <summary>{word.dialogue ? '看对话' : letterExample || reverse ? '看单词' : '看例句'}</summary>
+      {hints && word.clue && <span>{word.clue}</span>}
+      <ReadLine en={extra} zh={hints && translation} speak={speak} />
+    </details>}
   </div>;
 }
 
-export function Explanation({ card, choice, type, hints, speak, explain }) {
+export function Explanation({ card, choice, guide, hints, speak, explain, review, choiceFirst }) {
+  const slow = speak && (en => speak(en, { rate: .72 }));
   return <section className="study-explain" aria-label="错题讲解">
-    <ComparisonCard word={card} correct speak={speak} hints={hints} reverse={type === 'ask'} />
-    <ComparisonCard word={choice} speak={speak} hints={hints} reverse={type === 'ask'} />
-    {hints && card.clue && <button className="book-repeat" onClick={explain}>
-      <img src={assetUrl('icon.speaker')} alt="" /> 听讲解
-    </button>}
+    <header className="study-reason">
+      <div role="status"><GuideLine guide={guide} /><span lang={hints ? 'zh-CN' : 'en'}>{guide.reason}</span></div>
+      {speak && <button className="book-repeat" onClick={explain}>
+        <img src={assetUrl('icon.speaker')} alt="" /> 听讲解
+      </button>}
+    </header>
+    {(choiceFirst ? [choice, card] : [card, choice]).map(word =>
+      <ComparisonCard key={word.en} word={word} correct={word === card} speak={slow} hints={hints} guide={guide} review={review} />
+    )}
   </section>;
 }

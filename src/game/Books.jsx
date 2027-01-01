@@ -1,21 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { assetUrl } from '../assets/manifest.js';
 import { activeBook, allowed, reviewTargets } from '../content/curriculum/books.js';
 import { canStudy, mainCards, markCorrected, pendingTargets, questionProgress, recordStudyMiss, savePlace, studyStatus } from '../content/curriculum/studyProgress.js';
 import { Art } from './BookArt.jsx';
-import { Explanation, ModelCard, StudyMenu } from './StudyCards.jsx';
+import { Explanation, ModelCard, ReadLine, StudyMenu } from './StudyCards.jsx';
+import { explanationLines, studyGuide } from './studyGuide.js';
+import { PetPortrait } from './PetPortrait.jsx';
 import { bookModeName, chooseCourse, courseTitle, library, saveBook, series } from '../content/curriculum/library.js';
 import { completePractice, createPractice } from './bookPractice.js';
 import './books.css';
 
 function DialoguePreview({ scene, play, hints, active }) {
   return <section className="book-opening">
-    <strong>听对话 · {scene.title}</strong>
-    {scene.lines.map((line, i) => <button key={i} className={active === i ? 'is-playing' : ''}
+    <strong>{play ? '听对话' : '看对话'} · {scene.title}</strong>
+    {scene.lines.map((line, i) => <button key={i} disabled={!play} className={active === i ? 'is-playing' : ''}
       onClick={() => play(line.en)}>
       <img src={assetUrl(i % 2 ? 'pet.cat.happy' : 'pet.puppy.happy')} alt={i % 2 ? '可可' : '皮皮'} />
       <span><b lang="en">{line.en}</b>{hints && <small>{line.zh}</small>}</span>
-      <img src={assetUrl('icon.speaker')} alt="听一听" />
+      {play && <img src={assetUrl('icon.speaker')} alt="听一听" />}
     </button>)}
   </section>;
 }
@@ -60,7 +62,7 @@ function CourseProgress({ book, review, start }) {
   </section>;
 }
 
-function CourseMap({ book, review, start, message, onEndReview, state, save, play, onBooks, hints, returned }) {
+function CourseMap({ book, review, start, message, onEndReview, state, save, play, onBooks, hints, returned, pet }) {
   const next = book.lessons[book.completed];
   const limited = next && book.completed > book.location;
   const current = next && questionProgress(book, book.completed);
@@ -83,7 +85,10 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
         </label>}
         {onBooks && <button onClick={() => onBooks('collection')}>本册词卡</button>}
       </div>}
-      {message && <div role="status" className="book-success">{message}</div>}
+      {message && <div role="status" className="book-success">
+        <PetPortrait pet={pet} state="happy" className="book-buddy" motion={{ scene: 'lesson', action: 'wave' }} />
+        <span>{message}</span>
+      </div>}
       <CourseProgress book={book} review={review} start={start} />
       {onEndReview && <button className="book-action" onClick={onEndReview}>回到本册目录</button>}
       {review && !book.completed && <p>学完第一课后，就可以在这里复习。</p>}
@@ -97,11 +102,11 @@ function CourseMap({ book, review, start, message, onEndReview, state, save, pla
         <StudyMenu book={book} index={book.completed} start={start} returned={returned === book.completed} />
         <p>词卡练习 · {next.title}</p>
         <div className="course-cards">
-          {next.words.map(word => <button key={word.en} onClick={() => play(word.en)} aria-label={'听 ' + word.en}>
+          {next.words.map(word => <button key={word.en} disabled={!play} onClick={() => play(word.en)} aria-label={play ? '听 ' + word.en : undefined}>
             <Art word={word} /><strong lang="en">{word.en}</strong>{hints && <span>{word.zh}</span>}
           </button>)}
         </div>
-        {next.patterns[0] && <button className="book-repeat" onClick={() => play(next.patterns[0])}>🔊 {next.patterns[0]}</button>}
+        {next.patterns[0] && <ReadLine en={next.patterns[0]} speak={play} />}
       </section>}
       <h2 className="book-toc-heading">{review ? '已学课程' : '本册目录'}</h2>
       {book.lessons.map((lesson, i) => {
@@ -150,14 +155,40 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   const [wrongChoice, setWrongChoice] = useState(null);
   const [returned, setReturned] = useState(null);
   const voice = useRef(0);
+  const stage = useRef(null);
   const review = state.mode === 'review' || reviewOnly;
   const hints = settings.chineseHints !== false;
-  const visual = settings.muted || voiceUnavailable || fallback || pictureHint;
+  const silent = settings.muted || voiceUnavailable || fallback;
+  const visual = silent || pictureHint;
+  useEffect(() => { setFallback(false); }, [settings.muted]);
   useEffect(() => () => { voice.current++; onStop?.(); }, [onStop]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [session?.index, session?.opening, session?.step, book?.textbookId]);
+  useLayoutEffect(() => {
+    const panel = stage.current;
+    if (!panel || (!wrongChoice && !selected)) return;
+    const shell = panel.closest('.app-shell');
+    const barHeight = selector => {
+      const bar = shell?.querySelector(selector);
+      return bar && ['sticky', 'fixed'].includes(getComputedStyle(bar).position) ? bar.offsetHeight : 0;
+    };
+    // Keep the explanation in view on resume or rotation. After a choice
+    // requiring confirmation, prioritise the confirm button instead.
+    const reveal = () => {
+      const start = panel.querySelector(selected ? '.book-choice[aria-pressed=true]' : '.study-explain');
+      if (!start) return;
+      const bottom = window.innerHeight - barHeight('.mobile-nav');
+      const end = panel.getBoundingClientRect().bottom;
+      const top = start.getBoundingClientRect().top;
+      const offset = Math.min(top - barHeight('.topbar') - 8, Math.max(0, end - bottom + 8));
+      if (offset) document.scrollingElement?.scrollBy?.(0, offset);
+    };
+    reveal();
+    window.addEventListener('resize', reveal);
+    return () => window.removeEventListener('resize', reveal);
+  }, [wrongChoice, selected]);
   if (state.mode === 'extension') return <div className="page book-page"><div className="book-map">
     <header className="book-header"><h1>宠物拓展</h1></header>
     <p>照护、商店和词卡可以自由练习，不影响教材进度。</p>
@@ -167,11 +198,14 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   if (!book) return null;
 
   async function speak(text, options) {
+    if (silent) return;
     const id = ++voice.current;
+    setLineIndex(-1);
     const result = await play(text, options);
     if (voice.current === id && result?.fallback) setFallback(true);
   }
   async function readDialogue(scene, only) {
+    if (silent) return;
     const id = ++voice.current;
     for (const [i, line] of scene.lines.entries()) {
       if (only !== undefined && only !== line.en) continue;
@@ -199,7 +233,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     } else {
       voice.current++;
       onStop?.();
-      if (round && hints && (next.resumed || next.rounds[next.step - 1]?.type !== 'match')) {
+      if (round?.type === 'match' && hints && (next.resumed || next.rounds[next.step - 1]?.type !== 'match')) {
         speak('点一点喇叭，选出图片的声音。', { lang: 'zh-CN' });
       }
     }
@@ -218,9 +252,9 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     setSession({ ...next, opening: true });
     readDialogue(opening);
   }
-  if (!session) return <CourseMap hints={hints} state={state} returned={returned}
+  if (!session) return <CourseMap hints={hints} state={state} returned={returned} pet={pet}
     save={next => { setMessage(''); setReturned(null); onStop?.(); save(next); }}
-    play={play} onBooks={onExtension}
+    play={silent ? null : speak} onBooks={onExtension}
     onEndReview={reviewOnly && state.mode !== 'review' ? onEndReview : undefined}
     book={book} review={review} start={start} message={message} />;
   const { index, retry, step, rounds } = session;
@@ -233,12 +267,12 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
         <button className="book-exit" onClick={() => show(null)}>← 目录</button>
         <strong>{courseTitle(lesson)} {lesson.section}</strong>
       </header>
-      <DialoguePreview scene={lesson.opening} play={en => readDialogue(lesson.opening, en)}
+      <DialoguePreview scene={lesson.opening} play={silent ? null : en => readDialogue(lesson.opening, en)}
         hints={settings.chineseHints !== false} active={lineIndex} />
       <small>{visual ? '可以看图，和小伙伴一起练习' : '点一句听一听，试着跟小伙伴说一说'}</small>
-      <button className="book-repeat" onClick={() => readDialogue(lesson.opening)}>
+      {!silent && <button className="book-repeat" onClick={() => readDialogue(lesson.opening)}>
         <img src={assetUrl('icon.speaker')} alt="" /> 再听对话
-      </button>
+      </button>}
       <button className="book-action" onClick={() => {
         save(saveBook(state, savePlace(book, session)));
         show({ ...session, opening: false });
@@ -255,15 +289,12 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
   const previousChoice = previous && (set?.words || mainCards(lesson)).find(w => w.en === previous.answer);
   const comparison = wrongChoice || previousChoice;
   const comparisonType = wrongChoice ? type : previous?.type;
+  const guide = comparison && studyGuide(card, comparison, comparisonType,
+    comparisonType === 'pet' ? lesson.patterns[0] : prompt, hints);
   const promptOptions = type === 'clue' ? { lang: 'zh-CN' } : undefined;
 
   function explain() {
-    const chinese = { lang: 'zh-CN' };
-    readDialogue({ lines: [
-      { en: card.en }, { en: card.zh + '。' + card.clue, options: chinese },
-      { en: comparison.en }, { en: comparison.zh + '。' + comparison.clue, options: chinese },
-      { en: card.sentence }, { en: card.translation, options: chinese },
-    ] });
+    readDialogue({ lines: explanationLines(guide, card, comparison, hints) });
   }
 
   function advance(answer) {
@@ -276,7 +307,7 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
       save(saveBook(state, savePlace(updated, attempt)));
       setSession(attempt);
       setWrongChoice(choice);
-      setMessage('再听一次，看看有什么不同');
+      setMessage('');
       setSelected('');
       speak(prompt, promptOptions);
       return;
@@ -297,12 +328,22 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
     if (feedback) setMessage(feedback);
   }
 
-  const instruction = type === 'letter' ? (target === 'X' ? '找出单词的最后一个字母' : '找出单词的第一个字母') : instructions[type];
+  const reading = { teach: '看一看，试着说', ask: '读一读，前一句是什么？', reply: '读一读，怎么接话？' };
+  const instruction = type === 'letter' ? (target === 'X' ? '找出单词的最后一个字母' : '找出单词的第一个字母')
+    : (silent && reading[type]) || instructions[type];
   const textHint = card.dialogue && visual && !isTeaching;
-  const showPicture = visual && !isTeaching && !card.dialogue;
+  const showPicture = visual && !isTeaching && !card.dialogue && type !== 'example';
+  const showSentence = type === 'example' && (visual || wrongChoice);
+  const retryText = silent ? '比一比，再选一次' : '再听一听，选一选';
+  const repeat = !silent && !match && !(isTeaching && card.dialogue) && (
+    <button className="book-repeat" aria-label="再听一次" onClick={() => speak(prompt, promptOptions)}>
+      <img src={assetUrl('icon.speaker')} alt="" />{!wrongChoice && '再听一次'}
+    </button>
+  );
+  const reaction = wrongChoice ? 'curious' : message ? 'nod' : undefined;
   const options = wrongChoice ? choices.filter(w => w === card || w === wrongChoice) : choices;
   return <div className="page book-page">
-    <section className="book-stage">
+    <section ref={stage} className={'book-stage' + (wrongChoice ? ' book-retry-stage' : '')}>
       <header>
         <button className="book-exit" onClick={() => show(null)}>← 目录</button>
         <div><small>{courseTitle(lesson)} {lesson.section}</small>
@@ -316,26 +357,32 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
           <li key={n} className={n < completed ? 'answered' : ''} aria-current={!isTeaching && n === completed ? 'step' : undefined}
             aria-label={'第 ' + (n + 1) + ' 题' + (n < completed ? '已完成' : '未完成')}>{n < completed ? '✓' : n + 1}</li>)}</ol>
       </div>
-      {!isTeaching && <div role="status" className="book-feedback">{message || (retry ? '复习中' : '每题首次答对 +1 金币')}</div>}
-      {type === 'pet' && !wrongChoice && <img className="book-buddy" alt="小伙伴" src={assetUrl('pet.' + (pet?.species || 'puppy') + '.happy')} />}
-      <h2>{showPicture ? '找出相同的图卡' : instruction}</h2>
-      {showPicture && <small>{settings.muted ? '静音中' : pictureHint ? '图片提示' : '暂时没有语音'} · 看图配对也可以完成</small>}
+      {!isTeaching && <div className="book-feedback">
+        <PetPortrait pet={pet} state={wrongChoice ? 'surprised' : 'happy'} className="book-buddy"
+          motion={{ scene: 'lesson', action: reaction, sequence: step + ':' + (wrongChoice?.en || '') }} />
+        <div><span role="status">{wrongChoice ? retryText : message || (retry ? '复习中' : '每题首次答对 +1 金币')}</span>
+          {!wrongChoice && <h2>{showPicture ? '找出相同的图卡' : instruction}</h2>}
+        </div>
+        {wrongChoice && repeat}
+      </div>}
+      {isTeaching && <h2>{previousChoice ? '上次的难点，一起再看看' : instruction}</h2>}
+      {showPicture && !wrongChoice && <small>{settings.muted ? '静音中' : pictureHint ? '图片提示' : '暂时没有语音'} · 看图配对也可以完成</small>}
       {!comparison && (isTeaching || match || showPicture) &&
-        <ModelCard word={card} teaching={isTeaching} hints={hints} speak={speak} examples={Boolean(set)} />}
-      {comparison && <Explanation card={card} choice={comparison} type={comparisonType} hints={hints} speak={speak} explain={explain} />}
-      {!match && !(isTeaching && card.dialogue) && <button className="book-repeat" onClick={() => speak(prompt, promptOptions)}>
-        <img src={assetUrl('icon.speaker')} alt="" /> 再听一次
-      </button>}
-      {['pet', 'sentence', 'clue', 'letter', 'ask', 'reply'].includes(type) &&
+        <ModelCard word={card} teaching={isTeaching} hints={hints} speak={silent ? null : speak} examples={Boolean(set)} />}
+      {comparison && <Explanation key={'guide-' + step} card={card} choice={comparison} guide={guide} review={isTeaching}
+        hints={hints} speak={silent ? null : speak} explain={explain} choiceFirst={options[0] === comparison} />}
+      {!wrongChoice && repeat}
+      {!comparison && ['pet', 'sentence', 'clue', 'letter', 'ask', 'reply'].includes(type) &&
         <strong className="book-sentence" lang={type === 'clue' ? 'zh' : 'en'}>{prompt}</strong>}
-      {textHint && <small>接上这一句 · {type === 'ask' ? card.sentence : card.en}</small>}
+      {textHint && !comparison && <small>接上这一句 · {type === 'ask' ? card.sentence : card.en}</small>}
       {isTeaching ? <button className="book-action" onClick={() => advance()}>
         {rounds[step+1].type === 'teach' ? card.dialogue ? '下一段' : '下一个词' : '开始挑战'} →
-      </button> : <div className={'book-choices' + (card.dialogue ? ' reply-choices' : '')} key={step}>
+      </button> : <div className={'book-choices' + (card.dialogue || showSentence ? ' reply-choices' : '')} key={step}>
         {options.map((word, i) => {
           const voiceOnly = match && !visual;
           const text = ['ask', 'example'].includes(type) ? word.sentence : word.en;
-          const label = card.dialogue ? text : voiceOnly ? '试听 ' + (i + 1) : word.zh;
+          const showText = card.dialogue || showSentence || (voiceOnly && wrongChoice);
+          const label = showText ? text : voiceOnly ? '试听 ' + (i + 1) : word.zh;
           return <button key={word.en} className="book-choice" aria-pressed={confirm ? selected === word.en : undefined}
             aria-label={label} onClick={() => {
               if (!confirm) return advance(word.en);
@@ -343,19 +390,19 @@ export function BookPlayer({ state, save, onCorrect, play, onExtension, settings
               setMessage('');
               speak(text);
             }}>
-            {card.dialogue || voiceOnly ? <><img src={assetUrl('icon.speaker')} alt="" />
-              <span lang="en">{card.dialogue ? text : i + 1}</span></> : <Art word={word} />}
+            {showText || voiceOnly ? <>{!silent && <img src={assetUrl('icon.speaker')} alt="" />}
+              <span lang="en">{showText ? text : i + 1}</span></> : <Art word={word} />}
           </button>;
         })}
       </div>}
       {!isTeaching && confirm && <button className="book-action" disabled={!selected} onClick={() => advance(selected)}>
-        ✓ {card.dialogue ? '选这句话' : visual ? '选这张图' : '选这个声音'}
+        ✓ {card.dialogue || showSentence ? '选这句话' : visual ? '选这张图' : '选这个声音'}
       </button>}
-      {!visual && !isTeaching && <button className="book-hint" onClick={() => {
+      {!visual && !isTeaching && !wrongChoice && <button className="book-hint" onClick={() => {
         setPictureHint(true);
         save(saveBook(state, savePlace(book, { ...session, hint: true })));
       }}>
-        {card.dialogue ? '看接话提示' : '💡 看图提示'}
+        {card.dialogue ? '看接话提示' : type === 'example' ? '看例句选项' : '💡 看图提示'}
       </button>}
     </section>
   </div>;

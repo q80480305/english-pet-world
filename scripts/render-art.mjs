@@ -36,11 +36,16 @@ for (const room of ['room', 'kitchen', 'bath', 'classroom', 'market', 'closet'])
 }
 if (check) {
   const registered = new Set(files);
+  // These two directories contain separately sourced, local assets that are
+  // referenced by the curriculum and shop catalog. They are checked by their
+  // own manifest and integration tests, rather than the legacy redraw.csv.
+  const separatelyManaged = path => path.startsWith('public/assets/shop/') ||
+    path.startsWith('public/assets/study/');
   const entries = await readdir(join(project, 'public'), { recursive: true });
   const unlisted = entries
     .filter(name => /[.](svg|png|webp|jpe?g|gif|avif|ico)$/i.test(name))
     .map(name => 'public/' + name.split(sep).join('/'))
-    .filter(path => !registered.has(path));
+    .filter(path => !registered.has(path) && !separatelyManaged(path));
   if (unlisted.length) throw Error('Unlisted images: ' + unlisted.sort().join(', '));
 }
 
