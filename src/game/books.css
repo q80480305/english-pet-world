@@ -569,6 +569,21 @@
   background: #176f58;
   color: white;
 }
+.course-continue-copy {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.course-continue-copy strong {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.course-continue-copy small {
+  color: rgba(255,255,255,.86);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
 .course-continue b { flex: none; }
 .learning-page .course-meter { margin-bottom: 16px; }
 .learning-page .course-meter strong { font-size: 16px; }
@@ -584,6 +599,9 @@
   .app-page-learn .learning-page .lesson-row > button { min-width: 0; padding-inline: 4px; }
   .app-page-learn .learning-page .lesson-row > button span { display: none; }
   .app-page-learn .learning-page .lesson-copy p { margin-block: 3px; }
+  .course-continue { min-height: 62px; padding: 10px 12px; }
+  .course-continue-copy strong { font-size: 18px; }
+  .course-continue-copy small { font-size: 13px; }
 }
 .book-page .course-status-line { display: block; font-size: 14px; margin-top: 5px; font-weight: 700; color: #23624b; }
 .locked .course-status-line { color: #516577; }

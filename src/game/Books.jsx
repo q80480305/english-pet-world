@@ -30,14 +30,14 @@ function CourseProgress({ book, review, start }) {
     for (const set of [undefined, ...(lesson.sets || [])]) {
       const progress = questionProgress(book, index, set);
       if (review && !progress.done) continue;
-      groups.push({ ...progress, extra: !!set });
+      groups.push({ ...progress, extra: !!set, index, set });
       if (!canStudy(book, index, set?.id, progress.done)) continue;
       const status = studyStatus(book, index, set?.id);
       for (const mistakes of [false, true]) {
         const place = mistakes ? status.correctionPlace : status.place;
         if (!place || (latest && latest.time >= place.updatedAt)) continue;
         if (mistakes ? !progress.done || !pendingTargets(book, index, set).length : !progress.resumable) continue;
-        latest = { time: place.updatedAt, index, set, mistakes, done: progress.done };
+        latest = { time: place.updatedAt, index, set, mistakes, done: progress.done, progress };
       }
     }
   }
@@ -46,6 +46,17 @@ function CourseProgress({ book, review, start }) {
   const extra = groups.filter(g => g.extra);
   if (!total) return null;
   const percent = Math.floor(100 * answered / total);
+  const nextMainIndex = !review && book.completed < book.lessons.length && allowed(book, book.completed, false)
+    ? book.completed : null;
+  const nextMain = nextMainIndex === null ? null : groups.find(group => !group.extra && group.index === nextMainIndex);
+  const nextExtra = !review && nextMainIndex === null
+    ? groups.find(group => group.extra && !group.done && canStudy(book, group.index, group.set?.id, false))
+    : null;
+  const target = latest || (nextMain && { index: nextMain.index, set: undefined, mistakes: false, done: false, progress: nextMain }) ||
+    (nextExtra && { index: nextExtra.index, set: nextExtra.set, mistakes: false, done: false, progress: nextExtra });
+  const targetName = target && (target.mistakes ? '错题复习' : target.set?.title || '主课');
+  const targetProgress = target?.progress;
+  const targetStatus = target && (latest ? '继续上次学习' : '从这里开始学习');
   return <section className="course-meter" aria-label="本册学习进度">
     <div><strong>{review ? '已学内容' : '本册答题进度'}</strong>
       <b>{review ? answered + ' 题' : answered > 0 && !percent ? '不到 1%' : percent + '%'}</b>
@@ -54,10 +65,13 @@ function CourseProgress({ book, review, start }) {
     {!review && <div><span>已完成 {answered} / {total} 题</span><span>未完成 {total - answered} 题</span></div>}
     <div><span>主课已完成 {book.completed} / {book.lessons.length} 课</span>
       {!!extra.length && <span>练习已完成 {extra.filter(g => g.done).length} / {extra.length} 组</span>}</div>
-    {latest && <button className="course-continue"
-      onClick={() => start(latest.index, latest.done, latest.mistakes, latest.set?.id)}>
-      <span>接着上次 · 第 {latest.index + 1} 课 · {latest.mistakes ? '错题复习' : latest.set?.title || '主课'}</span>
-      <b>继续 →</b>
+    {target && <button className="course-continue" aria-label={'继续学习，第 ' + (target.index + 1) + ' 课，' + targetName}
+      onClick={() => start(target.index, target.done, target.mistakes, target.set?.id)}>
+      <span className="course-continue-copy">
+        <strong>继续学习</strong>
+        <small>{targetStatus} · 第 {target.index + 1} 课 · {targetName}{targetProgress ? ' · ' + targetProgress.completed + ' / ' + targetProgress.total + ' 题' : ''}</small>
+      </span>
+      <b>{latest ? '继续 →' : '开始 →'}</b>
     </button>}
   </section>;
 }

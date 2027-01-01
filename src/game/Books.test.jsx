@@ -40,6 +40,18 @@ describe('choosing and playing a public course', () => {
     host.remove();
   });
 
+  it('always exposes a clear continue-learning action for the first unfinished lesson', async () => {
+    await mount(vi.fn(async () => ({ played: false })));
+    await choose(library[0].textbookId);
+    const continueButton = find('.course-continue');
+    expect(continueButton).toBeTruthy();
+    expect(continueButton.getAttribute('aria-label')).toContain('继续学习');
+    expect(continueButton.textContent).toContain('第 1 课');
+    expect(continueButton.textContent).toContain('0 / 8 题');
+    await click(continueButton);
+    expect(find('.scene-practice')).toBeTruthy();
+  });
+
   it('uses the selected book for spoken prompts, records a miss and restricts review to completed lessons', async () => {
     const play = vi.fn(async () => ({ played: true }));
     const spoken = () => play.mock.calls.at(-1)[0];
